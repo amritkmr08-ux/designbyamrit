@@ -5596,5 +5596,26 @@ document.querySelectorAll('.ch > p.ch-n').forEach(function(n){ var h=n.nextEleme
   html body footer.rf .rf-row, html body footer.rf .rf-links a, html body footer.rf .rf-c, html body footer.rf .rf-b{font-size:14.00px !important; line-height:20.00px !important}
 }
 </style>
+<style>
+/* calmer page: more air between rows of cards and between sections, and a softer footer */
+@media (min-width:901px){
+  html body #chapters#chapters.lay-rows{row-gap:40px !important}
+  html body #work .blog{margin-top:168px !important}
+}
+@media (min-width:761px){
+  html body footer.rf .rf-h{font-size:48px !important; line-height:56px !important}
+  html body footer.rf .rf-in .rf-about{margin-top:44px !important}
+  html body footer.rf .rf-say{gap:12px}
+}
+/* footer text one step softer: grey heading, dimmer lines under it */
+html body footer.rf .rf-h{color:#BDBFBA !important}
+html body footer.rf .rf-d{color:#8F918B !important}
+html body footer.rf .rf-tel, html body footer.rf .rf-mail{color:#A6A8A2 !important}
+html body footer.rf .rf-tel:hover, html body footer.rf .rf-mail:hover{color:#E4E4E0 !important}
+html body footer.rf .rf-links a, html body footer.rf .rf-c{color:#A6A8A2 !important}
+html body footer.rf .rf-links a:hover{color:#E4E4E0 !important}
+html body footer.rf .rfa-h{color:#C9CAC4 !important}
+html body footer.rf .rf-b{color:#6F716A !important}
+</style>
 </body>
 </html>
