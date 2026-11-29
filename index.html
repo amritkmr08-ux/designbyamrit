@@ -2202,6 +2202,21 @@ html body .ex-btn.ex-btn.ex-btn{background:rgba(25,26,24,.075) !important}
 html body #chapters#chapters.lay-rows > .piece{background:#FDFDFB !important}
 html body .ex-btn.ex-btn.ex-btn:hover{background:rgba(25,26,24,.12) !important; color:#191A18 !important}
 </style>
+<style>
+/* full-width view: no outline; the chapter's colour band runs the full width, behind the text and the prototype */
+@media (min-width:901px){ html body #chapters#chapters:not(.lay-rows) > .piece.piece{border:0 !important; background:var(--band,#EEEEEA) !important; box-shadow:none !important; border-radius:28px !important} html body #chapters#chapters:not(.lay-rows) > .piece.piece > figure{background:transparent !important; border-radius:0 !important} }
+</style>
+<style>
+/* full-width view: the running prototype gets 60% of the chapter and less margin, so the screen inside reads larger */
+@media (min-width:901px){
+  html body #chapters#chapters:not(.lay-rows) > .piece.piece{grid-template-columns:minmax(0,4fr) minmax(0,6fr) !important}
+  html body #chapters#chapters:not(.lay-rows) > .piece.piece > figure{padding:28px 28px 28px 4px !important}
+}
+</style>
+<style>
+/* Reach: the document is drawn in a narrower frame, so the page fills it instead of sitting between wide grey margins */
+.fit #s2.specimen{width:720px !important}
+</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tone-hi" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncG type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncB type="table" tableValues="0 0.25 0.45 0.58 0.66"/></feComponentTransfer></filter></svg>
@@ -2212,7 +2227,7 @@ html body .ex-btn.ex-btn.ex-btn:hover{background:rgba(25,26,24,.12) !important; 
 /* landing credits line: a little larger on laptops */
 @media (min-width:761px){ html body #intro-creds, html body #intro-creds span{font-size:16px !important} }
 /* footer: more room between the line under the heading and the phone and email */
-@media (min-width:761px){ html body footer.rf .rf-in .rf-top{margin-bottom:62px !important} }
+@media (min-width:761px){ html body footer.rf .rf-in .rf-top{margin-bottom:0 !important; align-self:end !important} html body footer.rf .rf-in .rf-say{align-self:start !important; margin-top:0 !important; padding-top:112px} }
 /* footer heading: larger on laptops */
 @media (min-width:761px){ html body footer.rf .rf-h{font-size:56px !important; line-height:62px !important; letter-spacing:-.025em !important} }
 </style>
@@ -2317,7 +2332,7 @@ html body .ex-btn.ex-btn.ex-btn:hover{background:rgba(25,26,24,.12) !important; 
     <h2 class="r chap-q">If I accept it, what else changes?</h2>
     <p class="dek r">A change to one clause can create a problem somewhere else in the contract. Reviewers often have to find these knock-on effects&nbsp;themselves.</p><p class="rowmeta">End-to-end design</p>
     <button type="button" class="ex-btn r" data-open="wv" data-ex="reach" aria-label="Explain me: play a short narrated video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="12" cy="12" r="9"/><path d="M10.3 8.8v6.4l5-3.2z" fill="currentColor" stroke-linejoin="round"/></svg><span>Explain me</span></button>
-    <figure class="r"><span class="still"><img src="list-still-q4.webp" alt="Ask AI to draft a change to a confidentiality clause, with suggested wordings from earlier contracts" loading="lazy"><i class="still-tag">Partially built</i></span><div class="fit" data-h="657" data-cut="10"><iframe class="specimen" id="s2" src="proto-reach.html" loading="lazy" title="Working prototype" scrolling="no"></iframe><i class="bar"></i></div><figcaption><span class="fstat"><span class="dot"></span><span class="now">Playing</span></span></figcaption><p class="fmeta"><span class="fm-t"><span class="fm-a on">Hypothesis &middot; Partially built</span><span class="fm-b" aria-hidden="true">My role: end-to-end design.</span></span></p></figure>
+    <figure class="r"><span class="still"><img src="list-still-q4.webp" alt="Ask AI to draft a change to a confidentiality clause, with suggested wordings from earlier contracts" loading="lazy"><i class="still-tag">Partially built</i></span><div class="fit" data-h="660" data-cut="10" data-w="720"><iframe class="specimen" id="s2" src="proto-reach.html" loading="lazy" title="Working prototype" scrolling="no"></iframe><i class="bar"></i></div><figcaption><span class="fstat"><span class="dot"></span><span class="now">Playing</span></span></figcaption><p class="fmeta"><span class="fm-t"><span class="fm-a on">Hypothesis &middot; Partially built</span><span class="fm-b" aria-hidden="true">My role: end-to-end design.</span></span></p></figure>
     <div class="prose r"><p class="role">Product design &middot; AI-assisted editing&nbsp;interactions</p><p>We explored a redlining experience that shows the suggested edit in the text, explains where its wording came from, and points out other clauses that may no longer match, with a proposed fix ready to review. <span class="goal">The goal is to catch these conflicts before signing, not&nbsp;after.</span></p><p class="end"><span class="cs-note" title="The case study isn&rsquo;t public yet">Not public yet</span></p></div>
   </article>
   <article class="piece static note" id="q5">
@@ -2333,7 +2348,7 @@ html body .ex-btn.ex-btn.ex-btn:hover{background:rgba(25,26,24,.12) !important; 
     <div class="chap-head r"><span class="chap-n">06</span><div class="chap-meta"><p class="chap-name">Curiofinds</p><span class="chap-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div></div>
     <h2 class="r chap-q">What&rsquo;s worth reading next?</h2>
     <p class="dek r">Good ideas about design and research are spread across many sites. Curiofinds puts them on one wall, so you can understand one quickly and follow what catches your&nbsp;attention.</p><p class="rowmeta">Side project</p>
-    <figure class="r"><span class="still"><img src="list-still-q6.webp" alt="The Curiofinds wall: a search bar, topic filters and pastel cards, one idea per card" loading="lazy"><i class="still-tag">Live</i></span><div class="fit" data-h="900" data-w="1200" data-sm="740" data-nh="900"><iframe class="specimen" id="s6" src="proto-curiofinds.html" loading="lazy" title="Curiofinds, working prototype" style="height:900px"></iframe><i class="bar"></i></div><figcaption><span class="fstat"><span class="dot"></span><span class="now">Playing on a loop. Click to try it.</span></span></figcaption><p class="fmeta"><span class="fm-t"><span class="fm-a on">Side project &middot; Live</span><span class="fm-b" aria-hidden="true">Design and research ideas · One idea per card</span></span></p></figure>
+    <figure class="r"><span class="still"><img src="list-still-q6.webp" alt="The Curiofinds wall: a search bar, topic filters and pastel cards, one idea per card" loading="lazy"><i class="still-tag">Live</i></span><div class="fit" data-h="900" data-w="1080" data-sm="740" data-nh="900"><iframe class="specimen" id="s6" src="proto-curiofinds.html" loading="lazy" title="Curiofinds, working prototype" style="height:900px"></iframe><i class="bar"></i></div><figcaption><span class="fstat"><span class="dot"></span><span class="now">Playing on a loop. Click to try it.</span></span></figcaption><p class="fmeta"><span class="fm-t"><span class="fm-a on">Side project &middot; Live</span><span class="fm-b" aria-hidden="true">Design and research ideas · One idea per card</span></span></p></figure>
     <div class="prose r"><p class="role">Independent side&nbsp;project</p><p>A library of ideas for curious people, starting with design, product and AI. Each idea gets a short card and its own page that points back to the source. You can browse the wall, search, follow a trail, or ask it to surprise you. <span class="goal">Discovery is the main thing it&rsquo;s built&nbsp;for.</span></p><p class="end"><a href="https://getcuriofinds.com/" target="_blank" rel="noopener">Visit Curiofinds <i aria-hidden="true">&#8599;</i></a></p></div>
   </article>
   </div>
@@ -2359,7 +2374,7 @@ html body .ex-btn.ex-btn.ex-btn:hover{background:rgba(25,26,24,.12) !important; 
       <p class="rf-d">Have a complex problem or an idea taking shape? Let&rsquo;s think it through together.</p>
     </div>
     <div class="rf-say"><a class="rf-tel" href="tel:9560255168">9560255168</a><a class="rf-mail" href="mailto:amritkmr08@gmail.com">amritkmr08@gmail.com</a></div>
-    <a class="rf-about" href="about.html"><span class="rfa-pic"><img src="about-thumb.webp" alt="" width="80" height="82" loading="lazy"></span><span class="rfa-t"><span class="rfa-k">About me</span><span class="rfa-h">I design for difficult decisions.</span><span class="rfa-m">13 years in design &middot; 6 in product &middot; 3 on AI-native products</span></span><span class="rfa-go" aria-hidden="true">&rarr;</span></a>
+    
     <p class="rf-cap">illustration is my hand drawing and AI</p>
   </div>
   <div class="rf-row"><span class="rf-c">&copy; 2026 Amrit Kumar</span><nav class="rf-links" aria-label="Elsewhere"><a href="about.html">About</a><a href="sketchbook.html">Sketchbook</a><a href="sensitivity.html">Sensitivity</a><a href="https://www.linkedin.com/in/amritkumardesigns/" target="_blank" rel="noopener">LinkedIn</a><a href="https://www.behance.net/amritkmr/projects" target="_blank" rel="noopener">Behance</a><a href="https://medium.com/@amritkmr08" target="_blank" rel="noopener">Medium</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">Resume</a></nav><span class="rf-b">Page Built with Claude</span></div>
@@ -4441,7 +4456,7 @@ readAloud('tbar4','w4'); readAloud('tbar5','w5');
         setTimeout(function(){ ch.style.transition=''; ch.style.opacity=''; ch.style.transform=''; busy=false; }, 480); });
     }, 210); });
   /* every load starts on the side-by-side cards; the visitor can switch to full width, and the choice only lasts for the visit */
-  try{ localStorage.removeItem('work-layout'); }catch(e){} set('rows', false);   /* every screen opens on the grid of cards */
+  try{ localStorage.removeItem('work-layout'); }catch(e){} set(innerWidth>900 ? 'stack' : 'rows', false); addEventListener('load', function(){ if(typeof fit==='function') fit(); dispatchEvent(new Event('resize')); });   /* laptops open on the full-width chapters with their prototypes; phones keep the cards */
 })();
 </script>
 <script>
@@ -5603,8 +5618,8 @@ document.querySelectorAll('.ch > p.ch-n').forEach(function(n){ var h=n.nextEleme
   html body #work .blog{margin-top:168px !important}
 }
 @media (min-width:761px){
-  html body footer.rf .rf-h{font-size:48px !important; line-height:56px !important}
-  html body footer.rf .rf-in .rf-about{margin-top:44px !important}
+  html body footer.rf .rf-h{font-size:40px !important; line-height:48px !important}
+  html body footer.rf .rf-in .rf-about{margin-top:56px !important}
   html body footer.rf .rf-say{gap:12px}
 }
 /* footer text one step softer: grey heading, dimmer lines under it */
@@ -5621,79 +5636,114 @@ html body footer.rf .rf-b{color:#6F716A !important}
 /* landing: the black drawing and the stars give way to a slow network of dots that scatter, gather into a flow and connect */
 html body .intro#intro{background:#0A0907 !important; background-image:none !important}
 html body .intro#intro::before, html body .intro#intro::after{display:none !important}
-html body .intro#intro .intro-sky{display:none !important}
+html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !important}
 .intro-net{position:absolute; inset:0; width:100%; height:100%; z-index:0; pointer-events:none; opacity:0; transition:opacity 2.4s cubic-bezier(.22,.61,.36,1)}
 .intro-net.on{opacity:1}
 </style>
 <script>
-/* the dots: one source on the left, columns of smaller dots to the right, each joined to one in the column before.
-   every few seconds they let go and scatter, then gather again in a new order, so the links redraw themselves */
+/* the dots: about 130 points that keep re-forming into three shapes, joined by soft links, with small lights travelling along them.
+   1 a flow: one source on the left branching out to the right
+   2 a bloom: the same tree laid out in rings around a centre, turning slowly
+   3 a weave: three strands crossing the screen like threads
+   between shapes the links fade, the dots drift to their new places, and the links draw in again */
 (function(){
   var it=document.getElementById('intro'); if(!it) return;
   var cv=document.createElement('canvas'); cv.className='intro-net'; cv.setAttribute('aria-hidden','true'); it.insertBefore(cv,it.firstChild);
-  var ctx=cv.getContext('2d'), W=0, H=0, HV=0, dpr=1, nodes=[], edges=[], cols=[];
+  var ctx=cv.getContext('2d'), W=0, H=0, HV=0, dpr=1, nodes=[], cols=[], tree=[], weave=[], pulses=[];
   var calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  var COL=[[128,146,170],[136,140,186],[150,128,190],[176,128,166],[190,132,150]];   /* slate blue to violet to rose, left to right */
+  var COL=[[128,150,176],[132,140,196],[150,126,200],[182,124,170],[204,128,150]];
   function rnd(a,b){ return a+Math.random()*(b-a); }
   function build(){
-    var small=innerWidth<=760, counts=small?[1,6,9,13,16]:[1,10,15,22,30];
-    nodes=[]; edges=[]; cols=[];
-    counts.forEach(function(n,c){ var col=[]; for(var i=0;i<n;i++){ var nd={c:c, r:c===0?(small?10:15):[0,6.4,5,3.9,2.9][c]*(small?.8:1), x:rnd(0,1), y:rnd(0,1), tx:0, ty:0, sx:0, sy:0, ph:rnd(0,6.28), sp:rnd(.15,.35)}; nodes.push(nd); col.push(nd); } cols.push(col); });
-    for(var c=1;c<cols.length;c++) cols[c].forEach(function(nd){
-      var prev=cols[c-1], p=prev[Math.floor(Math.random()*prev.length)]; edges.push([p,nd,1]);
-      if(c>1 && Math.random()<.35){ var q=prev[Math.floor(Math.random()*prev.length)]; if(q!==p) edges.push([q,nd,.6]); } });
+    var small=innerWidth<=760, counts=small?[1,7,11,15,19]:[1,14,24,36,52];
+    nodes=[]; cols=[]; tree=[]; weave=[]; pulses=[];
+    counts.forEach(function(n,c){ var col=[]; for(var i=0;i<n;i++){ var nd={c:c, r:c===0?(small?9:13):[0,5,4,3.1,2.3][c]*(small?.85:1), x:rnd(0,1), y:rnd(0,1), sx:0, sy:0, tx:0, ty:0, ph:rnd(0,6.28), sp:rnd(.12,.3), key:Math.random(), g:Math.random()}; nodes.push(nd); col.push(nd); } cols.push(col); });
+    for(var c=1;c<cols.length;c++) cols[c].forEach(function(nd){ var prev=cols[c-1], p=prev[Math.floor(Math.random()*prev.length)]; nd.par=p; tree.push({a:p,b:nd,w:1}); if(c>1 && Math.random()<.25){ var q=prev[Math.floor(Math.random()*prev.length)]; if(q!==p) tree.push({a:q,b:nd,w:.5}); } });
   }
-  /* layouts, in 0..1 of the canvas */
-  function flow(){ var xs=[-.02,.17,.37,.57,.79];
-    cols.forEach(function(col,c){ var n=col.length, ys=[];
-      for(var i=0;i<n;i++) ys.push(c===0?.55:.12+.78*(i+.5)/n+rnd(-.35,.35)/n);
-      ys.sort(function(a,b){return a-b;});
-      var order=col.slice().sort(function(a,b){ return a.key-b.key; });
-      order.forEach(function(nd,i){ nd.tx=xs[c]+(c?rnd(-.012,.012):0); nd.ty=ys[i]; }); }); }
-  function scatter(){ nodes.forEach(function(nd){ if(nd.c===0){ nd.tx=-.02; nd.ty=.55; return; } nd.tx=rnd(.02,.98); nd.ty=rnd(.06,.94); }); }
-  function rekey(){ /* a new vertical order, kept close to each node's parent so the links stay soft */
-    cols.forEach(function(col,c){ col.forEach(function(nd){ var par=edges.filter(function(e){return e[1]===nd;})[0]; nd.key=(par&&par[0].key!=null?par[0].key*3:0)+Math.random()*2; }); }); }
-  var phase=0, t0=0, link=0, linkFrom=0, linkTo=1, DUR=calm?1:6500, HOLD=calm?1:5500;
-  function startMove(kind){ nodes.forEach(function(nd){ nd.sx=nd.x; nd.sy=nd.y; }); if(kind==='flow'){ rekey(); flow(); linkFrom=link; linkTo=1; } else { scatter(); linkFrom=link; linkTo=.12; } t0=performance.now(); }
+  function rekey(){ cols.forEach(function(col){ col.forEach(function(nd){ nd.key=(nd.par?nd.par.key*3:0)+Math.random()*1.4; }); }); }
+  /* the three shapes, as targets in 0..1 of the canvas width and height */
+  function layFlow(){ var XS=[-.02,.17,.39,.61,.85]; rekey();
+    cols.forEach(function(col,c){ var n=col.length, ys=[]; for(var i=0;i<n;i++) ys.push(c===0?.52:.09+.82*(i+.5)/n+rnd(-.3,.3)/n); ys.sort(function(a,b){return a-b;});
+      col.slice().sort(function(a,b){return a.key-b.key;}).forEach(function(nd,i){ nd.tx=XS[c]+(c?rnd(-1,1)*[0,.006,.012,.018,.024][c]:0); nd.ty=ys[i]; }); }); }
+  var bloomRot=0;
+  function layBloom(){ rekey(); var R=Math.min(W*.27, HV*.46), cx=.29, cy=.5, RS=[0,.26,.5,.75,1];
+    cols.forEach(function(col,c){ var n=col.length; col.slice().sort(function(a,b){return a.key-b.key;}).forEach(function(nd,i){ var an=(i+.5)/n*6.283+c*.35; nd.ang=an; nd.rad=RS[c]*R*(c?rnd(.96,1.04):1); nd.tx=cx+Math.cos(an)*nd.rad/W; nd.ty=cy+Math.sin(an)*nd.rad/HV; }); }); }
+  function layWeave(){ var rest=nodes.filter(function(n){return n.c>0;}).sort(function(a,b){return a.g-b.g;}); weave=[];
+    var strands=[[],[],[]]; rest.forEach(function(nd,i){ strands[i%3].push(nd); });
+    strands.forEach(function(st,s){ var n=st.length; st.forEach(function(nd,i){ var x=.03+.94*(i+.5)/n; nd.tx=x; nd.ty=.5+(s-1)*.07+.27*Math.sin(x*6.283*1.05+s*2.1); if(i) weave.push({a:st[i-1],b:nd,w:1}); }); });
+    var src=cols[0][0]; src.tx=-.02; src.ty=.5;
+    for(var i=0;i<strands[0].length;i+=4){ var a=strands[0][i], b=strands[1][Math.min(strands[1].length-1,i)], c2=strands[2][Math.min(strands[2].length-1,i+2)]; weave.push({a:a,b:b,w:.4}); weave.push({a:b,b:c2,w:.4}); } }
+  var shapes=['flow','bloom','weave'], si=0, prevShape='flow', t0=0, DUR=calm?1:6500, HOLD=calm?1:7000, moving=true;
+  function go(i){ prevShape=shapes[si]; si=i; nodes.forEach(function(nd){ nd.sx=nd.x; nd.sy=nd.y; }); ({flow:layFlow,bloom:layBloom,weave:layWeave})[shapes[si]](); t0=performance.now(); moving=true; pulses=[]; }
   function ease(k){ return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; }
-  function size(){ dpr=Math.min(devicePixelRatio||1,2); var r=it.getBoundingClientRect(); var z=r.width/(it.offsetWidth||1)||1; W=it.offsetWidth; H=it.offsetHeight; cv.width=W*dpr; cv.height=H*dpr;
-    var sh=document.getElementById('sheet'); if(sh && scrollY<=2){ var hv=(sh.getBoundingClientRect().top-r.top)/z; HV=hv>120?Math.min(H,hv):H; } else if(!HV) HV=H; }   /* the dots live in the part of the landing above the white card */
-  function textBox(){ var t=document.getElementById('intro-t'); if(!t) return null; var r=t.getBoundingClientRect(), ir=it.getBoundingClientRect(), k=ir.width/(W||1)||1; return {x:(r.left-ir.left)/k-40, y:(r.top-ir.top)/k-40, w:r.width/k+80, h:r.height/k+80}; }
+  function size(){ dpr=Math.min(devicePixelRatio||1,2); var r=it.getBoundingClientRect(), z=r.width/(it.offsetWidth||1)||1; W=it.offsetWidth; H=it.offsetHeight; cv.width=W*dpr; cv.height=H*dpr;
+    var sh=document.getElementById('sheet'); if(sh && scrollY<=2){ var hv=(sh.getBoundingClientRect().top-r.top)/z; HV=hv>120?Math.min(H,hv):H; } else if(!HV) HV=H; }
   var tb=null;
-  function fade(x,y){ /* quieter behind the heading so the words stay easy to read */
-    if(!tb) return 1; var dx=Math.max(tb.x-x,0,x-(tb.x+tb.w)), dy=Math.max(tb.y-y,0,y-(tb.y+tb.h)), d=Math.sqrt(dx*dx+dy*dy); return .28+.72*Math.min(1,d/120); }
-  function colOf(c,a){ var k=COL[c]; return 'rgba('+k[0]+','+k[1]+','+k[2]+','+a.toFixed(3)+')'; }
+  function textBox(){ var t=document.getElementById('intro-t'); if(!t) return null; var r=t.getBoundingClientRect(), ir=it.getBoundingClientRect(), k=ir.width/(W||1)||1; return {x:(r.left-ir.left)/k-36, y:(r.top-ir.top)/k-36, w:r.width/k+72, h:r.height/k+72}; }
+  function fade(x,y){ if(!tb) return 1; var dx=Math.max(tb.x-x,0,x-(tb.x+tb.w)), dy=Math.max(tb.y-y,0,y-(tb.y+tb.h)), d=Math.sqrt(dx*dx+dy*dy); return .2+.8*Math.min(1,d/140); }
+  function rgba(c,a){ var k=COL[c]; return 'rgba('+k[0]+','+k[1]+','+k[2]+','+a.toFixed(3)+')'; }
+  function ctrl(shape,a,b){ /* control points for each shape's links */
+    if(shape==='flow'){ var mx=(a.px+b.px)/2; return [mx,a.py,mx,b.py]; }
+    if(shape==='bloom'){ var cx=.29*W, cy=.5*HV, mx2=(a.px+b.px)/2, my2=(a.py+b.py)/2; return [mx2+(mx2-cx)*.08, my2+(my2-cy)*.08, mx2+(mx2-cx)*.08, my2+(my2-cy)*.08]; }
+    var m3=(a.px+b.px)/2; return [m3,a.py,m3,b.py]; }
+  function pt(shape,e,t){ var c=ctrl(shape,e.a,e.b), u=1-t, a=e.a, b=e.b; return [u*u*u*a.px+3*u*u*t*c[0]+3*u*t*t*c[2]+t*t*t*b.px, u*u*u*a.py+3*u*u*t*c[1]+3*u*t*t*c[3]+t*t*t*b.py]; }
+  function edgesOf(shape){ return shape==='weave'?weave:tree; }
+  var lastSpawn=0;
   function draw(now){
-    var k=Math.min(1,(now-t0)/DUR), e=ease(k);
-    link=linkFrom+(linkTo-linkFrom)*e;
-    nodes.forEach(function(nd){ var wob=calm?0:1, wx=Math.sin(now/1000*nd.sp+nd.ph)*.004*wob, wy=Math.cos(now/1000*nd.sp*.8+nd.ph)*.006*wob;
-      nd.x=nd.sx+(nd.tx-nd.sx)*e; nd.y=nd.sy+(nd.ty-nd.sy)*e; nd.px=(nd.x+(nd.c?wx:0))*W; nd.py=(nd.y+(nd.c?wy:0))*HV; });
-    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H);
-    ctx.lineWidth=1.1;
-    edges.forEach(function(ed){ var a=ed[0], b=ed[1], mx=(a.px+b.px)/2, f=Math.min(fade(a.px,a.py),fade(b.px,b.py));
-      var al=(.07+.27*link)*ed[2]*f; if(al<.01) return;
-      var g=ctx.createLinearGradient(a.px,0,b.px,0); g.addColorStop(0,colOf(a.c,al)); g.addColorStop(1,colOf(b.c,al));
-      ctx.strokeStyle=g; ctx.beginPath(); ctx.moveTo(a.px,a.py); ctx.bezierCurveTo(mx,a.py,mx,b.py,b.px,b.py); ctx.stroke(); });
-    nodes.forEach(function(nd){ var f=fade(nd.px,nd.py), al=(nd.c===0?.6:.78)*f;
-      if(nd.c===0){ var g=ctx.createRadialGradient(nd.px,nd.py,0,nd.px,nd.py,nd.r*3); g.addColorStop(0,'rgba(118,148,132,.55)'); g.addColorStop(1,'rgba(118,148,132,0)'); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(nd.px,nd.py,nd.r*3,0,6.283); ctx.fill(); ctx.fillStyle='rgba(118,148,132,.75)'; }
-      else ctx.fillStyle=colOf(nd.c,al);
-      ctx.beginPath(); ctx.arc(nd.px,nd.py,nd.r,0,6.283); ctx.fill(); });
+    var k=Math.min(1,(now-t0)/DUR), e=ease(k), shape=shapes[si];
+    /* links fade out as the dots leave, and draw in again as they arrive */
+    var showShape=k<.5?prevShape:shape, link=moving?Math.pow(Math.abs(1-2*k),1.5):1;
+    if(shape==='bloom'){ bloomRot=(now/1000)*.025; }
+    nodes.forEach(function(nd){ var tx=nd.tx, ty=nd.ty;
+      if(shape==='bloom' && nd.c){ var an=nd.ang+bloomRot*(nd.c%2?1:-1); tx=.29+Math.cos(an)*nd.rad/W; ty=.5+Math.sin(an)*nd.rad/HV; }
+      var wx=calm?0:Math.sin(now/1000*nd.sp+nd.ph)*.003, wy=calm?0:Math.cos(now/1000*nd.sp*.8+nd.ph)*.005;
+      nd.x=nd.sx+(tx-nd.sx)*e; nd.y=nd.sy+(ty-nd.sy)*e; if(k>=1){ nd.sx=nd.x; nd.sy=nd.y; nd.x=tx; nd.y=ty; nd.sx=tx; nd.sy=ty; }
+      nd.px=(nd.x+(nd.c?wx:0))*W; nd.py=(nd.y+(nd.c?wy:0))*HV; });
+    ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,H); ctx.globalCompositeOperation='lighter'; ctx.lineWidth=.9;
+    edgesOf(showShape).forEach(function(ed){ var a=ed.a, b=ed.b, f=Math.min(fade(a.px,a.py),fade(b.px,b.py)), al=(.04+.26*link)*ed.w*f; if(al<.008) return; var c=ctrl(showShape,a,b);
+      var g=ctx.createLinearGradient(a.px,a.py,b.px,b.py); g.addColorStop(0,rgba(a.c,al)); g.addColorStop(1,rgba(b.c,al)); ctx.strokeStyle=g;
+      ctx.beginPath(); ctx.moveTo(a.px,a.py); ctx.bezierCurveTo(c[0],c[1],c[2],c[3],b.px,b.py); ctx.stroke(); });
+    if(!calm && !moving && now-lastSpawn>130 && pulses.length<28){ var es=edgesOf(shape), cand=es[Math.floor(Math.random()*es.length)]; if(cand.w===1){ pulses.push({e:cand,t:0,s:rnd(.004,.008)}); lastSpawn=now; } }
+    var es2=edgesOf(shape);
+    pulses=pulses.filter(function(p){ p.t+=p.s; if(p.t>=1){ var nx=es2.filter(function(x){ return x.a===p.e.b && x.w===1; }); if(nx.length && !moving){ p.e=nx[Math.floor(Math.random()*nx.length)]; p.t=0; return true; } return false; } return true; });
+    pulses.forEach(function(p){ var q=pt(shape,p.e,p.t), c=p.t<.5?p.e.a.c:p.e.b.c, f=fade(q[0],q[1]);
+      var g=ctx.createRadialGradient(q[0],q[1],0,q[0],q[1],8); g.addColorStop(0,rgba(c,.6*f)); g.addColorStop(1,rgba(c,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(q[0],q[1],8,0,6.283); ctx.fill();
+      ctx.fillStyle='rgba(238,234,246,'+(.75*f).toFixed(3)+')'; ctx.beginPath(); ctx.arc(q[0],q[1],1.3,0,6.283); ctx.fill(); });
+    nodes.forEach(function(nd){ var f=fade(nd.px,nd.py);
+      if(nd.c===0){ var g0=ctx.createRadialGradient(nd.px,nd.py,0,nd.px,nd.py,nd.r*4); g0.addColorStop(0,'rgba(118,160,140,.5)'); g0.addColorStop(1,'rgba(118,160,140,0)'); ctx.fillStyle=g0; ctx.beginPath(); ctx.arc(nd.px,nd.py,nd.r*4,0,6.283); ctx.fill();
+        ctx.globalCompositeOperation='source-over'; ctx.fillStyle='rgba(118,160,140,.85)'; ctx.beginPath(); ctx.arc(nd.px,nd.py,nd.r,0,6.283); ctx.fill(); ctx.globalCompositeOperation='lighter'; return; }
+      var hr=nd.r*3.2, g=ctx.createRadialGradient(nd.px,nd.py,0,nd.px,nd.py,hr); g.addColorStop(0,rgba(nd.c,.24*f)); g.addColorStop(1,rgba(nd.c,0)); ctx.fillStyle=g; ctx.beginPath(); ctx.arc(nd.px,nd.py,hr,0,6.283); ctx.fill();
+      ctx.fillStyle=rgba(nd.c,.8*f); ctx.beginPath(); ctx.arc(nd.px,nd.py,nd.r,0,6.283); ctx.fill(); });
+    ctx.globalCompositeOperation='source-over';
+    if(k>=1 && moving){ moving=false; t0=now; }
   }
-  var seq=['flow','scatter'], si=0, holding=false, holdT=0, raf=0;
-  function loop(now){
-    raf=requestAnimationFrame(loop);
-    if(document.documentElement.classList.contains('intro-done') || document.hidden) return;   /* nothing to draw once the landing is gone */
-    if(now-t0>DUR && !holding){ holding=true; holdT=now; }
-    if(holding && now-holdT>(seq[si]==='flow'?HOLD:HOLD*.6)){ holding=false; si=(si+1)%seq.length; startMove(seq[si]); }
-    draw(now);
-  }
-  function init(){ size(); tb=textBox(); build(); nodes.forEach(function(nd){ nd.key=Math.random(); }); scatter(); nodes.forEach(function(nd){ nd.x=nd.sx=nd.tx; nd.y=nd.sy=nd.ty; }); startMove('flow'); link=.12; linkFrom=.12;
-    if(calm){ t0=-1e9; draw(performance.now()); } else { cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
+  var raf=0;
+  function loop(now){ raf=requestAnimationFrame(loop);
+    if(document.documentElement.classList.contains('intro-done') || document.hidden) return;
+    if(!moving && now-t0>HOLD) go((si+1)%shapes.length);
+    draw(now); }
+  function init(){ size(); tb=textBox(); build(); nodes.forEach(function(nd){ nd.x=nd.sx=rnd(.05,.95); nd.y=nd.sy=rnd(.08,.92); }); si=0; prevShape='flow'; layFlow(); t0=performance.now(); moving=true;
+    if(calm){ nodes.forEach(function(nd){ nd.sx=nd.tx; nd.sy=nd.ty; }); moving=false; draw(performance.now()); } else { cancelAnimationFrame(raf); raf=requestAnimationFrame(loop); }
     requestAnimationFrame(function(){ cv.classList.add('on'); }); }
   var rt=0; addEventListener('resize',function(){ clearTimeout(rt); rt=setTimeout(function(){ size(); tb=textBox(); if(calm) draw(performance.now()); },200); });
   addEventListener('load',function(){ tb=textBox(); });
   init();
 })();
 </script>
+<style>
+/* landing heading a step smaller on laptops */
+@media (min-width:901px){ html body .intro-t{font-size:34px !important; line-height:44px !important; width:min(470px, calc(100vw / var(--z,1) - 48px)) !important} }
+</style>
+<style>
+/* card actions use the same outline pill as "About me": "Read key decisions" gets the dark outline, "Explain me" a lighter one beside it */
+html body #chapters#chapters .piece.piece .prose p.end{display:flex !important; align-items:center; justify-content:flex-start !important; flex-wrap:wrap; gap:10px !important}
+html body #chapters#chapters .piece.piece .prose p.end > a{display:inline-flex !important; align-items:center; gap:8px; height:38px; padding:0 18px !important; border:1px solid #191A18 !important; border-radius:999px !important; background:transparent !important; color:#191A18 !important; font-family:'Inter',var(--font),sans-serif !important; font-size:14px !important; font-weight:500 !important; line-height:20px !important; text-decoration:none !important; transition:background-color .2s, color .2s}
+html body #chapters#chapters .piece.piece .prose p.end > a::after{content:"\2192"; font-size:15px; line-height:1}
+html body #chapters#chapters .piece.piece .prose p.end > a:hover{background:#191A18 !important; color:#F7F7F5 !important}
+html body #chapters#chapters .piece.piece .prose p.end > .cs-note{display:inline-flex; align-items:center; height:38px; padding:0 16px; border:1px dashed rgba(25,26,24,.28); border-radius:999px; font-size:13px !important}
+html body #chapters#chapters .piece.piece .prose p.end > .ex-btn{display:inline-flex !important; align-items:center; gap:7px; height:38px !important; margin:0 !important; padding:0 18px 0 12px !important; border:1px solid rgba(25,26,24,.25) !important; border-radius:999px !important; background:transparent !important; color:#3F413C !important; font-family:'Inter',var(--font),sans-serif !important; font-size:14px !important; font-weight:500 !important; line-height:20px !important; transition:border-color .2s, background-color .2s}
+html body #chapters#chapters .piece.piece .prose p.end > .ex-btn *{font-size:14px !important; line-height:20px !important}
+html body #chapters#chapters .piece.piece .prose p.end > .ex-btn svg{width:18px !important; height:18px !important}
+html body #chapters#chapters .piece.piece .prose p.end > .ex-btn:hover{border-color:#191A18 !important; background:rgba(25,26,24,.04) !important; color:#191A18 !important}
+</style>
 </body>
 </html>
