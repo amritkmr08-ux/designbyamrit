@@ -195,12 +195,11 @@ img,video{display:block;max-width:100%;height:auto}
 <body>
 <header class="nav" id="nav"><div class="w">
   <a class="mark" href="index.html" aria-label="Amrit Kumar, home">a</a>
-  <nav aria-label="Main"><a href="index.html#work">Work</a><a href="about.html" aria-current="page">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
-  <a class="pill" href="#connect">Connect</a>
+  <nav aria-label="Main"><a href="about.html" aria-current="page">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
 </div></header>
 
 <main id="about">
-<section class="hero"><div class="w">
+<section class="hero" id="ab-hero"><div class="w">
   <div class="hero-l">
     <h1 id="ab-title">I design for difficult decisions.</h1>
     <div class="hero-b">
@@ -222,7 +221,7 @@ img,video{display:block;max-width:100%;height:auto}
 <section class="sec"><div class="w car">
   <div>
     <h2>A career made of different materials</h2>
-    <ul class="car-l" role="tablist" aria-label="Career chapters"><li><button type="button" role="tab" id="ct0" aria-controls="cp0" aria-selected="true">Visual foundations</button><div class="car-m"><p class="lab">2013&ndash;2017 &middot; NIFT Chennai, Lee Cooper</p><p>Composition is not decoration. It decides what gets seen first, what waits and what disappears. A beautiful direction still has to survive production and the hands that make it.</p><p><b>What stayed:</b> hierarchy, typography, rhythm, respect for constraints, and the difference between a concept and a thing that ships.</p></div></li><li><button type="button" role="tab" id="ct1" aria-controls="cp1" aria-selected="false">Consumer scale</button><div class="car-m"><p class="lab">2019&ndash;2021 &middot; Airtel</p><p>At scale, one unclear choice becomes millions of moments of friction.</p><p><b>What stayed:</b> behavioural evidence, support that answers what someone meant rather than what they typed, and the knowledge that small interface choices compound.</p></div></li><li><button type="button" role="tab" id="ct2" aria-controls="cp2" aria-selected="false">Enterprise AI</button><div class="car-m"><p class="lab">2021&ndash;now &middot; Sirion.ai</p><p>AI can answer. A person still has to judge the evidence, consequence and next move.</p><p><b>What stayed:</b> decision systems, provenance, actions you can undo, human checkpoints, and interfaces that stay steady when the model is unsure.</p></div></li></ul>
+    <ul class="car-l" role="tablist" aria-label="Career chapters"><li><button type="button" role="tab" id="ct0" aria-controls="cp0" aria-selected="true"><span class="cn">01</span><span class="ct">Visual foundations</span><span class="ca" aria-hidden="true">&rarr;</span><span class="pg" aria-hidden="true"><i></i></span></button><div class="car-m"><p class="lab">2013&ndash;2017 &middot; NIFT Chennai, Lee Cooper</p><p>Composition is not decoration. It decides what gets seen first, what waits and what disappears. A beautiful direction still has to survive production and the hands that make it.</p><p><b>What stayed:</b> hierarchy, typography, rhythm, respect for constraints, and the difference between a concept and a thing that ships.</p></div></li><li><button type="button" role="tab" id="ct1" aria-controls="cp1" aria-selected="false"><span class="cn">02</span><span class="ct">Consumer scale</span><span class="ca" aria-hidden="true">&rarr;</span><span class="pg" aria-hidden="true"><i></i></span></button><div class="car-m"><p class="lab">2019&ndash;2021 &middot; Airtel</p><p>At scale, one unclear choice becomes millions of moments of friction.</p><p><b>What stayed:</b> behavioural evidence, support that answers what someone meant rather than what they typed, and the knowledge that small interface choices compound.</p></div></li><li><button type="button" role="tab" id="ct2" aria-controls="cp2" aria-selected="false"><span class="cn">03</span><span class="ct">Enterprise AI</span><span class="ca" aria-hidden="true">&rarr;</span><span class="pg" aria-hidden="true"><i></i></span></button><div class="car-m"><p class="lab">2021&ndash;now &middot; Sirion.ai</p><p>AI can answer. A person still has to judge the evidence, consequence and next move.</p><p><b>What stayed:</b> decision systems, provenance, actions you can undo, human checkpoints, and interfaces that stay steady when the model is unsure.</p></div></li></ul>
   </div>
   <div class="car-r"><div class="car-p on" id="cp0" role="tabpanel" aria-labelledby="ct0"><p class="lab">2013&ndash;2017 &middot; NIFT Chennai, Lee Cooper</p><p>Composition is not decoration. It decides what gets seen first, what waits and what disappears. A beautiful direction still has to survive production and the hands that make it.</p><p><b>What stayed:</b> hierarchy, typography, rhythm, respect for constraints, and the difference between a concept and a thing that ships.</p></div><div class="car-p" id="cp1" role="tabpanel" aria-labelledby="ct1"><p class="lab">2019&ndash;2021 &middot; Airtel</p><p>At scale, one unclear choice becomes millions of moments of friction.</p><p><b>What stayed:</b> behavioural evidence, support that answers what someone meant rather than what they typed, and the knowledge that small interface choices compound.</p></div><div class="car-p" id="cp2" role="tabpanel" aria-labelledby="ct2"><p class="lab">2021&ndash;now &middot; Sirion.ai</p><p>AI can answer. A person still has to judge the evidence, consequence and next move.</p><p><b>What stayed:</b> decision systems, provenance, actions you can undo, human checkpoints, and interfaces that stay steady when the model is unsure.</p></div></div>
 </div></section>
@@ -280,8 +279,14 @@ img,video{display:block;max-width:100%;height:auto}
   var nav=document.getElementById('nav'); function on(){ nav.classList.toggle('s',scrollY>8); } addEventListener('scroll',on,{passive:true}); on();
   /* career: the line you point at, focus or tap goes dark and its note shows on the right */
   var tabs=[].slice.call(document.querySelectorAll('.car-l button')), pans=[].slice.call(document.querySelectorAll('.car-p'));
-  function pick(i){ tabs.forEach(function(t,j){ t.setAttribute('aria-selected',j===i?'true':'false'); }); pans.forEach(function(p,j){ p.classList.toggle('on',j===i); }); }
-  tabs.forEach(function(t,i){ ['mouseenter','focus','click'].forEach(function(ev){ t.addEventListener(ev,function(){ pick(i); }); }); });
+  var list=document.querySelector('.car-l'), cur=0, held=false, timer=0, rmq=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function pick(i){ cur=i; tabs.forEach(function(t,j){ t.setAttribute('aria-selected',j===i?'true':'false'); }); pans.forEach(function(p,j){ p.classList.toggle('on',j===i); });
+    list.classList.remove('run'); void list.offsetWidth; if(!held && !rmq) list.classList.add('run'); }
+  function hold(){ held=true; clearInterval(timer); list.classList.remove('run'); list.classList.add('held'); }
+  tabs.forEach(function(t,i){ ['mouseenter','focus','click'].forEach(function(ev){ t.addEventListener(ev,function(){ hold(); pick(i); }); }); });
+  /* the chapters step on their own every six seconds while the section is on screen, so it's clear there are three; the first hover or tap stops it */
+  if(!rmq && 'IntersectionObserver' in window && innerWidth>640){ new IntersectionObserver(function(en){ if(held) return; clearInterval(timer);
+      if(en[0].isIntersecting){ pick(cur); timer=setInterval(function(){ if(!held) pick((cur+1)%tabs.length); },6000); } else list.classList.remove('run'); },{threshold:.4}).observe(list); }
   /* the opening line is written word by word, as on the home page */
   var h1=document.getElementById('ab-title'), rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   var ws=h1.textContent.trim().split(/\s+/); h1.setAttribute('aria-label',h1.textContent.trim()); h1.innerHTML=ws.map(function(x){ return '<i aria-hidden="true">'+x+'</i>'; }).join(' ');
@@ -365,6 +370,38 @@ html body .rf-d{color:#8F918B !important}
 html body .rf-tel, html body .rf-mail, html body .rf-links a, html body .rf-c{color:#A6A8A2 !important}
 html body .rf-tel:hover, html body .rf-mail:hover, html body .rf-links a:hover{color:#E4E4E0 !important}
 html body .rf-say{gap:12px !important}
+</style>
+<style>
+/* About opening: light, like the rest of the page; smaller heading and the photo in a rounded card, as on the home page */
+html body .hero .w{position:relative; grid-template-columns:minmax(0,1fr) 34% !important; min-height:0 !important; gap:64px; align-items:center; padding:56px 0 96px}
+html body .hero-l{padding:0 !important; justify-content:flex-start !important}
+html body .hero h1{font-size:48px !important; line-height:56px !important; letter-spacing:-.03em !important; max-width:8.5em}
+html body .hero-b{margin-top:40px !important}
+html body .hero-p{margin:0 !important; border-radius:24px !important; aspect-ratio:4/5; height:auto !important}
+html body .hero-p img{object-position:50% 100% !important}
+@media (max-width:1000px){ html body .hero .w{grid-template-columns:1fr !important; gap:40px; padding:40px 0 72px} html body .hero-p{max-width:420px; margin:0 !important} html body .hero h1{font-size:40px !important; line-height:48px !important} }
+@media (max-width:640px){ html body .hero h1{font-size:34px !important; line-height:42px !important} }
+/* career chapters: numbered, a marker beside the chosen one, an arrow on hover, and a thin line that fills while it waits to step on */
+html body .car{grid-template-columns:minmax(0,1fr) minmax(0,1fr) !important}
+html body .car-r{min-width:0}
+html body .car-l li{position:relative}
+html body .car-l button{display:flex !important; align-items:center; flex-wrap:wrap; column-gap:18px; transform:none !important; padding:6px 0 6px 28px; position:relative}
+html body .car-l button::before{content:""; position:absolute; left:0; top:calc(50% - 4px); width:14px; height:2px; background:var(--ink); transform:scaleX(0); transform-origin:left; transition:transform .45s var(--ease)}
+html body .car-l button[aria-selected="true"]::before{transform:scaleX(1)}
+html body .car-l .cn{font:500 13px/1 var(--font); letter-spacing:0; color:#A9A7A1; transition:color .45s var(--ease); align-self:center; margin-top:-8px}
+html body .car-l button[aria-selected="true"] .cn{color:var(--ink)}
+html body .car-l .ca{font:400 .55em/1 var(--font); opacity:0; transform:translateX(-8px); transition:opacity .3s, transform .3s var(--ease)}
+html body .car-l button:hover .ca{opacity:.55; transform:none}
+html body .car-l button[aria-selected="true"] .ca{opacity:1; transform:none}
+html body .car-l button:hover{color:#6F716A}
+html body .car-l button[aria-selected="true"]{color:var(--ink)}
+html body .car-l .pg{flex-basis:100%; height:2px; margin-top:6px; max-width:320px; background:rgba(25,26,24,.08); border-radius:2px; overflow:hidden; opacity:0; transition:opacity .3s}
+html body .car-l .pg i{display:block; height:100%; background:rgba(25,26,24,.5); transform:scaleX(0); transform-origin:left}
+html body .car-l.run button[aria-selected="true"] .pg{opacity:1}
+html body .car-l.run button[aria-selected="true"] .pg i{animation:cpg 6s linear forwards}
+@keyframes cpg{to{transform:scaleX(1)}}
+html body .car-p.on{animation:fd .6s var(--ease)}
+@media (max-width:640px){ html body .car-l button{padding-left:0} html body .car-l button::before, html body .car-l .ca, html body .car-l .pg{display:none} }
 </style>
 </body>
 </html>

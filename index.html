@@ -5672,8 +5672,8 @@ html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !impor
     strands.forEach(function(st,s){ var n=st.length; st.forEach(function(nd,i){ var x=.03+.94*(i+.5)/n; nd.tx=x; nd.ty=.5+(s-1)*.07+.27*Math.sin(x*6.283*1.05+s*2.1); if(i) weave.push({a:st[i-1],b:nd,w:1}); }); });
     var src=cols[0][0]; src.tx=.045; src.ty=.5;
     for(var i=0;i<strands[0].length;i+=4){ var a=strands[0][i], b=strands[1][Math.min(strands[1].length-1,i)], c2=strands[2][Math.min(strands[2].length-1,i+2)]; weave.push({a:a,b:b,w:.4}); weave.push({a:b,b:c2,w:.4}); } }
-  var shapes=['flow','bloom','weave'], si=0, prevShape='flow', t0=0, DUR=calm?1:6500, HOLD=calm?1:7000, moving=true;
-  function go(i){ prevShape=shapes[si]; si=i; nodes.forEach(function(nd){ nd.sx=nd.x; nd.sy=nd.y; }); ({flow:layFlow,bloom:layBloom,weave:layWeave})[shapes[si]](); t0=performance.now(); moving=true; pulses=[]; }
+  var shapeStart=performance.now(), shapes=['flow','spiral','weave','bloom','rose','wave'], si=0, prevShape='flow', t0=0, DUR=calm?1:6500, HOLD=calm?1:7000, moving=true;
+  function go(i){ prevShape=shapes[si]; si=i; nodes.forEach(function(nd){ nd.sx=nd.x; nd.sy=nd.y; }); ({flow:layFlow,bloom:layBloom,weave:layWeave,spiral:laySpiral,rose:layRose,wave:layWave})[shapes[si]](); t0=performance.now(); shapeStart=t0; moving=true; pulses.forEach(function(p){ p.dying=true; p.shape=prevShape; }); }
   function ease(k){ return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; }
   function size(){ dpr=Math.min(devicePixelRatio||1,1.5); var r=it.getBoundingClientRect(), z=r.width/(it.offsetWidth||1)||1; W=it.offsetWidth; H=it.offsetHeight; cv.width=W*dpr; cv.height=H*dpr;
     var sh=document.getElementById('sheet'); if(sh && scrollY<=2){ var hv=(sh.getBoundingClientRect().top-r.top)/z; HV=hv>120?Math.min(H,hv):H; } else if(!HV) HV=H; }
@@ -5682,11 +5682,32 @@ html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !impor
   function fade(x,y){ if(!tb) return 1; var dx=Math.max(tb.x-x,0,x-(tb.x+tb.w)), dy=Math.max(tb.y-y,0,y-(tb.y+tb.h)), d=Math.sqrt(dx*dx+dy*dy); return .2+.8*Math.min(1,d/140); }
   function rgba(c,a){ var k=COL[c]; return 'rgba('+k[0]+','+k[1]+','+k[2]+','+a.toFixed(3)+')'; }
   function ctrl(shape,a,b){ /* control points for each shape's links */
+    if(shape==='spiral'||shape==='rose'){ var qx=(a.px+b.px)/2, qy=(a.py+b.py)/2; return [qx,qy,qx,qy]; }
+    if(shape==='wave'){ var wm=(a.px+b.px)/2; return [wm,a.py,wm,b.py]; }
     if(shape==='flow'){ var mx=(a.px+b.px)/2; return [mx,a.py,mx,b.py]; }
     if(shape==='bloom'){ var cx=.29*W, cy=.5*HV, mx2=(a.px+b.px)/2, my2=(a.py+b.py)/2; return [mx2+(mx2-cx)*.08, my2+(my2-cy)*.08, mx2+(mx2-cx)*.08, my2+(my2-cy)*.08]; }
     var m3=(a.px+b.px)/2; return [m3,a.py,m3,b.py]; }
   function pt(shape,e,t){ var c=ctrl(shape,e.a,e.b), u=1-t, a=e.a, b=e.b; return [u*u*u*a.px+3*u*u*t*c[0]+3*u*t*t*c[2]+t*t*t*b.px, u*u*u*a.py+3*u*u*t*c[1]+3*u*t*t*c[3]+t*t*t*b.py]; }
-  function edgesOf(shape){ return shape==='weave'?weave:tree; }
+  function edgesOf(shape){ return shape==='weave'?weave:(shape==='flow'||shape==='bloom'?tree:(extra[shape]||tree)); }
+  /* three more patterns. each keeps the dots' colours and draws its own links */
+  var extra={}, CX=.27;
+  function others(){ return nodes.filter(function(n){return n.c>0;}).sort(function(a,b){return a.g-b.g;}); }
+  function polar(nd,an,rad){ nd.ang=an; nd.rad=rad; nd.tx=CX+Math.cos(an)*rad/W; nd.ty=.5+Math.sin(an)*rad/HV; }
+  /* a sunflower spiral: dots on the golden angle, each joined to the dots 8 and 13 places before it, which draws the two families of spirals */
+  function laySpiral(){ var L=others(), n=L.length, R=Math.min(W*.25,HV*.46), es=[];
+    L.sort(function(a,b){return a.c-b.c||a.g-b.g;});
+    L.forEach(function(nd,i){ polar(nd,i*2.39996,R*Math.sqrt((i+1.5)/n)); if(i>=8) es.push({a:L[i-8],b:nd,w:1}); if(i>=13) es.push({a:L[i-13],b:nd,w:.6}); });
+    var s=cols[0][0]; s.tx=CX; s.ty=.5; for(var i=0;i<6;i++) es.push({a:s,b:L[i],w:.8}); extra.spiral=es; }
+  /* a rose: dots along a six-petal curve, with a second, smaller rose inside */
+  function layRose(){ var L=others(), n=L.length, R=Math.min(W*.25,HV*.46), es=[], outer=Math.round(n*.62);
+    L.forEach(function(nd,i){ var inner=i>=outer, m=inner?n-outer:outer, j=inner?i-outer:i, th=j/m*6.283, k=inner?5:3, r=R*(inner?.55:1)*Math.abs(Math.cos(k*th))*.9+R*.08;
+      polar(nd,th+(inner?.3:0),r); if(j>0) es.push({a:L[i-1],b:nd,w:1}); });
+    es.push({a:L[outer-1],b:L[0],w:1}); es.push({a:L[n-1],b:L[outer],w:1});
+    var s=cols[0][0]; s.tx=CX; s.ty=.5; extra.rose=es; }
+  /* waves: rows of dots on gently offset sine waves, joined along each row */
+  function layWave(){ var L=others(), rows=7, per=Math.ceil(L.length/rows), es=[];
+    L.forEach(function(nd,i){ var r=Math.floor(i/per), j=i%per, x=.04+.92*j/(per-1||1); nd.tx=x; nd.ty=.14+r*.12+.05*Math.sin(x*6.283*1.3+r*.7); if(j>0) es.push({a:L[i-1],b:nd,w:1}); if(r>0 && j%3===0 && L[i-per]) es.push({a:L[i-per],b:nd,w:.35}); });
+    var s=cols[0][0]; s.tx=.045; s.ty=.5; extra.wave=es; }
   var lastSpawn=0, sprites={}, nextMap=new Map();
   /* glows are drawn once into small images and reused every frame, instead of building a new gradient per dot per frame */
   function sprite(key,col,a,r){ if(sprites[key]) return sprites[key]; var c=document.createElement('canvas'), s=Math.ceil(r*2*dpr)+2; c.width=c.height=s; var g=c.getContext('2d'), m=s/2, gr=g.createRadialGradient(m,m,0,m,m,m); gr.addColorStop(0,'rgba('+col+','+a+')'); gr.addColorStop(1,'rgba('+col+',0)'); g.fillStyle=gr; g.fillRect(0,0,s,s); return sprites[key]=c; }
@@ -5695,33 +5716,36 @@ html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !impor
   var nextFor=null;
   function draw(now){
     var k=Math.min(1,(now-t0)/DUR), e=ease(k), shape=shapes[si];
-    var showShape=k<.5?prevShape:shape, link=moving?Math.pow(Math.abs(1-2*k),1.5):1;
-    if(shape==='bloom'){ bloomRot=(now/1000)*.025; }
+    function sm(x){ x=Math.max(0,Math.min(1,x)); return x*x*(3-2*x); } var showShape=(moving && k<.5)?prevShape:shape, link=moving?(k<.5?1-sm(k/.38):sm((k-.62)/.38)):1;
+    bloomRot=((now-shapeStart)/1000)*.02;   /* turning starts from zero each time a shape forms, so parents and children stay lined up */
     for(var i=0;i<nodes.length;i++){ var nd=nodes[i], tx=nd.tx, ty=nd.ty;
-      if(shape==='bloom' && nd.c){ var an=nd.ang+bloomRot*(nd.c%2?1:-1); tx=.29+Math.cos(an)*nd.rad/W; ty=.5+Math.sin(an)*nd.rad/HV; }
+      if(shape==='bloom' && nd.c){ var an=nd.ang+bloomRot; tx=.29+Math.cos(an)*nd.rad/W; ty=.5+Math.sin(an)*nd.rad/HV; }
+      else if((shape==='spiral'||shape==='rose') && nd.c){ var an2=nd.ang+bloomRot*.6; tx=CX+Math.cos(an2)*nd.rad/W; ty=.5+Math.sin(an2)*nd.rad/HV; }   /* the round patterns turn slowly */
+      else if(shape==='wave' && nd.c){ ty=nd.ty+.012*Math.sin(now*.0009+nd.tx*9); }   /* the waves keep rolling */
       var wx=calm?0:Math.sin(now*.001*nd.sp+nd.ph)*.003, wy=calm?0:Math.cos(now*.0008*nd.sp+nd.ph)*.005;
       nd.x=nd.sx+(tx-nd.sx)*e; nd.y=nd.sy+(ty-nd.sy)*e; if(k>=1){ nd.x=nd.sx=tx; nd.y=nd.sy=ty; }
       nd.px=(nd.x+(nd.c?wx:0))*W; nd.py=(nd.y+(nd.c?wy:0))*HV; nd.f=fade(nd.px,nd.py); }
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,HV+20); ctx.lineWidth=.9;
     /* links: grouped by colour and strength, so each group is one stroke instead of one per link */
-    var es=edgesOf(showShape), base=.04+.26*link, groups={};
+    var es=edgesOf(showShape), base=.3*link, groups={};   /* links go all the way to nothing between shapes, so the switch from one set to the next can't be seen */
     for(var j=0;j<es.length;j++){ var ed=es[j], a=ed.a, b=ed.b, al=base*ed.w*Math.min(a.f,b.f); if(al<.008) continue;
-      var key=(ed.col||(ed.col=blend(a,b)))+','+(Math.round(al*40)/40).toFixed(3); (groups[key]||(groups[key]=[])).push(ed); }
+      var key=(ed.col||(ed.col=blend(a,b)))+','+(Math.round(al*200)/200).toFixed(3); (groups[key]||(groups[key]=[])).push(ed); }
     for(var gk in groups){ ctx.strokeStyle='rgba('+gk+')'; ctx.beginPath(); var gl=groups[gk];
       for(var m=0;m<gl.length;m++){ var e1=gl[m], c=ctrl(showShape,e1.a,e1.b); ctx.moveTo(e1.a.px,e1.a.py); ctx.bezierCurveTo(c[0],c[1],c[2],c[3],e1.b.px,e1.b.py); }
       ctx.stroke(); }
     var es2=edgesOf(shape); if(nextFor!==es2){ buildNext(es2); nextFor=es2; }
-    if(!calm && !moving && now-lastSpawn>130 && pulses.length<28){ var cand=es2[(Math.random()*es2.length)|0]; if(cand.w===1){ pulses.push({e:cand,t:0,s:rnd(.004,.008)}); lastSpawn=now; } }
-    for(var q=pulses.length-1;q>=0;q--){ var p=pulses[q]; p.t+=p.s; if(p.t>=1){ var nx=nextMap.get(p.e.b); if(nx && !moving){ p.e=nx[(Math.random()*nx.length)|0]; p.t=0; } else { pulses.splice(q,1); continue; } } }
+    if(!calm && !moving && now-lastSpawn>130 && pulses.length<28){ var cand=es2[(Math.random()*es2.length)|0]; if(cand.w===1){ pulses.push({e:cand,t:0,s:rnd(.004,.008),a:0,shape:shape}); lastSpawn=now; } }
+    for(var q=pulses.length-1;q>=0;q--){ var p=pulses[q]; p.t+=p.s; if(p.t>=1){ var nx=p.dying?null:nextMap.get(p.e.b); if(nx){ p.e=nx[(Math.random()*nx.length)|0]; p.t=0; } else { p.t=1; p.dying=true; } }
+      p.a+=((p.dying?0:1)-p.a)*.06; if(p.dying && p.a<.02){ pulses.splice(q,1); } }   /* every light eases in and eases out */
     ctx.globalCompositeOperation='lighter';
-    for(var q2=0;q2<pulses.length;q2++){ var pp=pulses[q2], pt2=pt(shape,pp.e,pp.t), cc=pp.t<.5?pp.e.a.c:pp.e.b.c, ff=fade(pt2[0],pt2[1]); if(ff<.05) continue;
-      ctx.globalAlpha=ff; ctx.drawImage(sprite('p'+cc,COL[cc].join(','),.6,8),pt2[0]-8,pt2[1]-8,16,16); ctx.fillStyle='rgba(238,234,246,.75)'; ctx.fillRect(pt2[0]-1,pt2[1]-1,2,2); }
+    for(var q2=0;q2<pulses.length;q2++){ var pp=pulses[q2], pt2=pt(pp.shape||shape,pp.e,pp.t), cc=pp.t<.5?pp.e.a.c:pp.e.b.c, ff=fade(pt2[0],pt2[1])*pp.a*(moving?link:1); if(ff<.02) continue;
+      ctx.globalAlpha=ff; ctx.drawImage(sprite('p'+cc,COL[cc].join(','),.6,8),pt2[0]-8,pt2[1]-8,16,16); ctx.fillStyle='rgba(238,234,246,.75)'; ctx.fillRect(pt2[0]-1,pt2[1]-1,2,2); } ctx.globalAlpha=1;
     for(var n2=0;n2<nodes.length;n2++){ var nd2=nodes[n2], f2=nd2.f;
       if(nd2.c===0){ ctx.globalAlpha=1; var R0=nd2.r*4; ctx.drawImage(sprite('src','118,160,140',.5,R0),nd2.px-R0,nd2.py-R0,R0*2,R0*2); continue; }
       var hr=nd2.r*3.2; ctx.globalAlpha=f2; ctx.drawImage(sprite('h'+nd2.c,COL[nd2.c].join(','),.24,hr),nd2.px-hr,nd2.py-hr,hr*2,hr*2); }
     ctx.globalAlpha=1; ctx.globalCompositeOperation='source-over';
     var dg={};
-    for(var n3=0;n3<nodes.length;n3++){ var nd3=nodes[n3], key2=nd3.c===0?'118,160,140,0.85':COL[nd3.c].join(',')+','+(Math.round(.8*nd3.f*20)/20).toFixed(2); (dg[key2]||(dg[key2]=[])).push(nd3); }
+    for(var n3=0;n3<nodes.length;n3++){ var nd3=nodes[n3], key2=nd3.c===0?'118,160,140,0.85':COL[nd3.c].join(',')+','+(Math.round(.8*nd3.f*100)/100).toFixed(2); (dg[key2]||(dg[key2]=[])).push(nd3); }
     for(var k2 in dg){ ctx.fillStyle='rgba('+k2+')'; ctx.beginPath(); var l2=dg[k2]; for(var z=0;z<l2.length;z++){ var o=l2[z]; ctx.moveTo(o.px+o.r,o.py); ctx.arc(o.px,o.py,o.r,0,6.283); } ctx.fill(); }
     if(k>=1 && moving){ moving=false; t0=now; }
   }
@@ -5753,6 +5777,16 @@ html body #chapters#chapters .piece.piece .prose p.end > .ex-btn{display:inline-
 html body #chapters#chapters .piece.piece .prose p.end > .ex-btn *{font-size:14px !important; line-height:20px !important}
 html body #chapters#chapters .piece.piece .prose p.end > .ex-btn svg{width:18px !important; height:18px !important}
 html body #chapters#chapters .piece.piece .prose p.end > .ex-btn:hover{border-color:#191A18 !important; background:rgba(25,26,24,.04) !important; color:#191A18 !important}
+</style>
+<style>
+/* closing drawing removed */
+html body section.closing .closing-bush{display:none !important}
+/* landing: the sentence, the chip and the credits sit in the middle of the dark opening */
+@media (min-width:761px){
+  html body #intro-t{left:50% !important; transform:translateX(-50%) !important; text-align:center}
+  html body #intro-t .intro-chip{margin-left:auto !important; margin-right:auto !important; width:max-content}
+  html body #intro-creds{left:50% !important; right:auto !important; transform:translateX(-50%) !important; justify-content:center !important; text-align:center; width:max-content; max-width:calc(100vw / var(--z,1) - 48px) !important}
+}
 </style>
 </body>
 </html>
