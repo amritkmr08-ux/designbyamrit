@@ -5781,12 +5781,13 @@ html body #chapters#chapters .piece.piece .prose p.end > .ex-btn:hover{border-co
 <style>
 /* closing drawing removed */
 html body section.closing .closing-bush{display:none !important}
-/* landing: the sentence, the chip and the credits sit in the middle of the dark opening */
-@media (min-width:761px){
-  html body #intro-t{left:50% !important; transform:translateX(-50%) !important; text-align:center}
-  html body #intro-t .intro-chip{margin-left:auto !important; margin-right:auto !important; width:max-content}
-  html body #intro-creds{left:50% !important; right:auto !important; transform:translateX(-50%) !important; justify-content:center !important; text-align:center; width:max-content; max-width:calc(100vw / var(--z,1) - 48px) !important}
-}
 </style>
+<script>/* landing: the sentence and chip sit halfway down the dark opening (between the top and the credits line); left position unchanged */
+(function(){ var t=document.getElementById('intro-t'), cr=document.getElementById('intro-creds'), it=document.getElementById('intro'); if(!t||!cr||!it) return;
+  function place(){ if(innerWidth<=760){ t.style.removeProperty('top'); return; }
+    var k=(it.getBoundingClientRect().height/(it.offsetHeight||1))||1, top=cr.offsetTop, h=t.offsetHeight;
+    if(!top||!h) return; t.style.setProperty('top', Math.max(40, Math.round((top-h)/2)-12)+'px', 'important'); }
+  place(); addEventListener('load',place); addEventListener('resize',place); setTimeout(place,600); setTimeout(place,1500);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(place); })();</script>
 </body>
 </html>
