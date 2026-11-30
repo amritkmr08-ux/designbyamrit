@@ -5672,8 +5672,8 @@ html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !impor
     strands.forEach(function(st,s){ var n=st.length; st.forEach(function(nd,i){ var x=.03+.94*(i+.5)/n; nd.tx=x; nd.ty=.5+(s-1)*.07+.27*Math.sin(x*6.283*1.05+s*2.1); if(i) weave.push({a:st[i-1],b:nd,w:1}); }); });
     var src=cols[0][0]; src.tx=.045; src.ty=.5;
     for(var i=0;i<strands[0].length;i+=4){ var a=strands[0][i], b=strands[1][Math.min(strands[1].length-1,i)], c2=strands[2][Math.min(strands[2].length-1,i+2)]; weave.push({a:a,b:b,w:.4}); weave.push({a:b,b:c2,w:.4}); } }
-  var shapeStart=performance.now(), shapes=['flow','spiral','weave','bloom','rose','wave'], si=0, prevShape='flow', t0=0, DUR=calm?1:6500, HOLD=calm?1:7000, moving=true;
-  function go(i){ prevShape=shapes[si]; si=i; nodes.forEach(function(nd){ nd.sx=nd.x; nd.sy=nd.y; }); ({flow:layFlow,bloom:layBloom,weave:layWeave,spiral:laySpiral,rose:layRose,wave:layWave})[shapes[si]](); t0=performance.now(); shapeStart=t0; moving=true; pulses.forEach(function(p){ p.dying=true; p.shape=prevShape; }); }
+  var shapeStart=performance.now(), shapes=['flow','spiral','weave','bloom','decide','wave','net'], si=0, prevShape='flow', t0=0, DUR=calm?1:6500, HOLD=calm?1:7000, moving=true;
+  function go(i){ prevShape=shapes[si]; si=i; nodes.forEach(function(nd){ nd.sx=nd.x; nd.sy=nd.y; nd.vt=1; }); ({flow:layFlow,bloom:layBloom,weave:layWeave,spiral:laySpiral,rose:layRose,wave:layWave,decide:layDecide,net:layNet})[shapes[si]](); t0=performance.now(); shapeStart=t0; moving=true; pulses.forEach(function(p){ p.dying=true; p.shape=prevShape; }); }
   function ease(k){ return k<.5?4*k*k*k:1-Math.pow(-2*k+2,3)/2; }
   function size(){ dpr=Math.min(devicePixelRatio||1,1.5); var r=it.getBoundingClientRect(), z=r.width/(it.offsetWidth||1)||1; W=it.offsetWidth; H=it.offsetHeight; cv.width=W*dpr; cv.height=H*dpr;
     var sh=document.getElementById('sheet'); if(sh && scrollY<=2){ var hv=(sh.getBoundingClientRect().top-r.top)/z; HV=hv>120?Math.min(H,hv):H; } else if(!HV) HV=H; }
@@ -5682,7 +5682,7 @@ html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !impor
   function fade(x,y){ if(!tb) return 1; var dx=Math.max(tb.x-x,0,x-(tb.x+tb.w)), dy=Math.max(tb.y-y,0,y-(tb.y+tb.h)), d=Math.sqrt(dx*dx+dy*dy); return .2+.8*Math.min(1,d/140); }
   function rgba(c,a){ var k=COL[c]; return 'rgba('+k[0]+','+k[1]+','+k[2]+','+a.toFixed(3)+')'; }
   function ctrl(shape,a,b){ /* control points for each shape's links */
-    if(shape==='spiral'||shape==='rose'){ var qx=(a.px+b.px)/2, qy=(a.py+b.py)/2; return [qx,qy,qx,qy]; }
+    if(shape==='spiral'||shape==='rose'||shape==='net'){ var qx=(a.px+b.px)/2, qy=(a.py+b.py)/2; return [qx,qy,qx,qy]; }
     if(shape==='wave'){ var wm=(a.px+b.px)/2; return [wm,a.py,wm,b.py]; }
     if(shape==='flow'){ var mx=(a.px+b.px)/2; return [mx,a.py,mx,b.py]; }
     if(shape==='bloom'){ var cx=.29*W, cy=.5*HV, mx2=(a.px+b.px)/2, my2=(a.py+b.py)/2; return [mx2+(mx2-cx)*.08, my2+(my2-cy)*.08, mx2+(mx2-cx)*.08, my2+(my2-cy)*.08]; }
@@ -5708,6 +5708,23 @@ html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !impor
   function layWave(){ var L=others(), rows=7, per=Math.ceil(L.length/rows), es=[];
     L.forEach(function(nd,i){ var r=Math.floor(i/per), j=i%per, x=.04+.92*j/(per-1||1); nd.tx=x; nd.ty=.14+r*.12+.05*Math.sin(x*6.283*1.3+r*.7); if(j>0) es.push({a:L[i-1],b:nd,w:1}); if(r>0 && j%3===0 && L[i-per]) es.push({a:L[i-per],b:nd,w:.35}); });
     var s=cols[0][0]; s.tx=.045; s.ty=.5; extra.wave=es; }
+  /* a decision tree: the answer (green) on the left splits in two at every step; one path to an end is lit and the lights travel only along it */
+  function layDecide(){ var L=others().sort(function(a,b){return a.c-b.c||a.g-b.g;}), n=L.length, es=[], X1=innerWidth<=760?.94:.46, lv=[], k=0;
+    for(var d=1;k<n;d++){ var cap=Math.pow(2,d), row=L.slice(k,k+cap); row.forEach(function(nd,j){ nd.lvl=d; nd.slot=j; nd.cap=cap; }); lv.push(row); k+=cap; }
+    var D=Math.min(lv.length,5), s=cols[0][0]; s.tx=.045; s.ty=.5;   /* five levels show; anything deeper is a pruned option, left faint */
+    L.forEach(function(nd,i){ var deep=nd.lvl>D; nd.tx=.045+(X1-.045)*Math.min(nd.lvl,D)/D+(deep?.028:0); nd.ty=.1+.8*(nd.slot+.5)/nd.cap; nd.up=i<2?s:L[Math.floor((i-2)/2)]; nd.vt=deep?.14:1; });
+    var cur=lv[D-1][(Math.random()*lv[D-1].length)|0], on=new Set(); while(cur && cur!==s){ on.add(cur); cur=cur.up; }
+    L.forEach(function(nd){ es.push({a:nd.up,b:nd,w:on.has(nd)?1:(nd.lvl>D?.12:.34)}); }); extra.decide=es; }
+  /* a neural network: the dots stand in layers, each joined to a few dots in the next layer, with signals passing left to right */
+  function layNet(){ var L=others().sort(function(a,b){return a.c-b.c||a.g-b.g;}), n=L.length, es=[], X1=innerWidth<=760?.94:.46, P=[.065,.16,.22,.22,.2,.135], sz=P.map(function(p){return Math.floor(p*n);}), lay=[], k=0;
+    sz[2]+=n-sz.reduce(function(a,b){return a+b;},0);
+    var mx=Math.max.apply(null,sz), gap=Math.min(.8/mx,.06), s=cols[0][0]; s.tx=.045; s.ty=.5;
+    sz.forEach(function(c,l){ var row=L.slice(k,k+c); k+=c; row.forEach(function(nd,j){ nd.tx=.11+(X1-.11)*l/(sz.length-1); nd.ty=.5+(j-(c-1)/2)*gap; }); lay.push(row); });
+    lay[0].forEach(function(nd){ es.push({a:s,b:nd,w:.6}); });
+    for(var l=0;l<lay.length-1;l++){ var A=lay[l], B=lay[l+1], hit=new Set();
+      A.forEach(function(a,i){ var c0=Math.round(i/(A.length-1||1)*(B.length-1)); for(var t=0;t<3;t++){ var j=Math.max(0,Math.min(B.length-1,c0+((Math.random()*5)|0)-2)); if(hit.has(a.g+'_'+j)) continue; hit.add(a.g+'_'+j); es.push({a:a,b:B[j],w:t===0&&Math.random()<.5?1:.3}); hit.add('in'+j); } });
+      B.forEach(function(b,j){ if(!hit.has('in'+j)) es.push({a:A[Math.round(j/(B.length-1||1)*(A.length-1))],b:b,w:.3}); }); }
+    extra.net=es; }
   var lastSpawn=0, sprites={}, nextMap=new Map();
   /* glows are drawn once into small images and reused every frame, instead of building a new gradient per dot per frame */
   function sprite(key,col,a,r){ if(sprites[key]) return sprites[key]; var c=document.createElement('canvas'), s=Math.ceil(r*2*dpr)+2; c.width=c.height=s; var g=c.getContext('2d'), m=s/2, gr=g.createRadialGradient(m,m,0,m,m,m); gr.addColorStop(0,'rgba('+col+','+a+')'); gr.addColorStop(1,'rgba('+col+',0)'); g.fillStyle=gr; g.fillRect(0,0,s,s); return sprites[key]=c; }
@@ -5724,7 +5741,7 @@ html body .intro#intro .intro-sky{opacity:0 !important; visibility:hidden !impor
       else if(shape==='wave' && nd.c){ ty=nd.ty+.012*Math.sin(now*.0009+nd.tx*9); }   /* the waves keep rolling */
       var wx=calm?0:Math.sin(now*.001*nd.sp+nd.ph)*.003, wy=calm?0:Math.cos(now*.0008*nd.sp+nd.ph)*.005;
       nd.x=nd.sx+(tx-nd.sx)*e; nd.y=nd.sy+(ty-nd.sy)*e; if(k>=1){ nd.x=nd.sx=tx; nd.y=nd.sy=ty; }
-      nd.px=(nd.x+(nd.c?wx:0))*W; nd.py=(nd.y+(nd.c?wy:0))*HV; nd.f=fade(nd.px,nd.py); }
+      nd.px=(nd.x+(nd.c?wx:0))*W; nd.py=(nd.y+(nd.c?wy:0))*HV; if(nd.v===undefined) nd.v=1; nd.v+=((nd.vt===undefined?1:nd.vt)-nd.v)*.04; nd.f=fade(nd.px,nd.py)*nd.v; }
     ctx.setTransform(dpr,0,0,dpr,0,0); ctx.clearRect(0,0,W,HV+20); ctx.lineWidth=.9;
     /* links: grouped by colour and strength, so each group is one stroke instead of one per link */
     var es=edgesOf(showShape), base=.3*link, groups={};   /* links go all the way to nothing between shapes, so the switch from one set to the next can't be seen */
