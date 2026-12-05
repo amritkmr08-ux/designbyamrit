@@ -2347,8 +2347,8 @@ html body .ex-btn.ex-btn.ex-btn:hover{background:rgba(25,26,24,.12) !important; 
   <article class="piece static note" id="q6">
     <div class="chap-head r"><span class="chap-n">06</span><div class="chap-meta"><p class="chap-name">Curiofinds</p><span class="chap-pips" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div></div>
     <h2 class="r chap-q">What&rsquo;s worth reading next?</h2>
-    <p class="dek r">Good ideas about design and research are spread across many sites. Curiofinds puts them on one wall, so you can understand one quickly and follow what catches your&nbsp;attention.</p><p class="rowmeta">Side project</p>
-    <figure class="r"><span class="still"><img src="list-still-q6.webp" alt="The Curiofinds wall: a search bar, topic filters and pastel cards, one idea per card" loading="lazy"><i class="still-tag">Live</i></span><div class="fit" data-h="900" data-w="1080" data-sm="740" data-nh="900"><iframe class="specimen" id="s6" src="proto-curiofinds.html" loading="lazy" title="Curiofinds, working prototype" style="height:900px"></iframe><i class="bar"></i></div><figcaption><span class="fstat"><span class="dot"></span><span class="now">Playing on a loop. Click to try it.</span></span></figcaption><p class="fmeta"><span class="fm-t"><span class="fm-a on">Side project &middot; Live</span><span class="fm-b" aria-hidden="true">Design and research ideas · One idea per card</span></span></p></figure>
+    <p class="dek r">Good ideas about design and research are spread across many sites. Curiofinds puts them on one wall, so you can understand one quickly and follow what catches your&nbsp;attention.</p><p class="rowmeta">Side project</p><div class="cf-film-wrap cf-reel-wrap"><video class="cf-film cf-reel" src="curiofinds-reel.mp4" poster="curiofinds-reel-poster.webp" muted loop playsinline preload="none" width="540" height="960" aria-label="Curiofinds in 30 seconds: saved articles pile up unread, then the same ideas appear as short cards"></video><button type="button" class="cf-snd" aria-pressed="false">Sound on</button></div>
+    <figure class="r"><span class="still"><img src="list-still-q6.webp" alt="The Curiofinds wall: a search bar, topic filters and pastel cards, one idea per card" loading="lazy"><i class="still-tag">Live</i></span><div class="fit cf-film-wrap" data-h="720" data-w="1280"><video class="specimen cf-film" src="curiofinds-promo.mp4" poster="curiofinds-promo-poster.webp" muted loop playsinline preload="none" width="1280" height="720" style="height:720px" aria-label="Curiofinds in 30 seconds: saved articles pile up unread, then the same ideas appear as short cards"></video><button type="button" class="cf-snd" aria-pressed="false">Sound on</button></div><figcaption><span class="fstat"><span class="dot"></span><span class="now">Curiofinds in 30 seconds</span></span></figcaption><p class="fmeta"><span class="fm-t"><span class="fm-a on">Side project &middot; Live</span><span class="fm-b" aria-hidden="true">Design and research ideas · One idea per card</span></span></p></figure>
     <div class="prose r"><p class="role">Independent side&nbsp;project</p><p>A library of ideas for curious people, starting with design, product and AI. Each idea gets a short card and its own page that points back to the source. You can browse the wall, search, follow a trail, or ask it to surprise you. <span class="goal">Discovery is the main thing it&rsquo;s built&nbsp;for.</span></p><p class="end"><a href="https://getcuriofinds.com/" target="_blank" rel="noopener">Visit Curiofinds <i aria-hidden="true">&#8599;</i></a></p></div>
   </article>
   </div>
@@ -5806,5 +5806,30 @@ html body section.closing .closing-bush{display:none !important}
     if(!top||!h) return; t.style.setProperty('top', Math.max(40, Math.round((top-h)/2)-12)+'px', 'important'); }
   place(); addEventListener('load',place); addEventListener('resize',place); setTimeout(place,600); setTimeout(place,1500);
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(place); })();</script>
+<style>
+/* Curiofinds chapter: the promo film in place of the prototype */
+.fit .cf-film{width:1280px !important; background:#F6F5F0; object-fit:cover; cursor:pointer}
+.cf-film-wrap{position:relative}
+.cf-snd{position:absolute; right:14px; bottom:14px; z-index:2; font:500 13px/1 var(--sans,inherit); color:#F2F1EC; background:rgba(20,20,18,.72); border:0; border-radius:999px; padding:9px 14px; cursor:pointer; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px)}
+.cf-snd:hover{background:rgba(20,20,18,.88)}
+.cf-snd:focus-visible{outline:2px solid #F2F1EC; outline-offset:2px}
+</style>
+<script>/* Curiofinds film: plays muted only while it is on screen; the button turns sound on or off; a click on the film pauses or plays it */
+(function(){ document.querySelectorAll('.cf-film-wrap').forEach(function(w){ var v=w.querySelector('video'), b=w.querySelector('.cf-snd'); if(!v) return;
+  var calm=matchMedia('(prefers-reduced-motion: reduce)').matches, held=false;
+  function play(){ if(held) return; if(v.preload==='none') v.preload='auto'; var p=v.play(); if(p&&p.catch) p.catch(function(){}); }
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting && !calm) play(); else if(!e.isIntersecting) v.pause(); }); },{threshold:.35}).observe(w); }
+  v.addEventListener('click', function(){ if(v.paused){ held=false; play(); } else { held=true; v.pause(); } });
+  if(b) b.addEventListener('click', function(){ v.muted=!v.muted; b.textContent=v.muted?'Sound on':'Sound off'; b.setAttribute('aria-pressed', String(!v.muted)); if(!v.muted){ held=false; play(); } });
+}); })();</script>
+<style>
+/* Curiofinds on phones: the vertical reel sits in the card, since phone cards show no prototype */
+.cf-reel-wrap{display:none}
+@media (max-width:760px){
+  .cf-reel-wrap{display:block; position:relative; width:min(100%,280px); margin:24px 0 8px; border-radius:18px; overflow:hidden; background:#F6F5F0; box-shadow:0 0 0 1px rgba(20,20,18,.08)}
+  .cf-reel{display:block; width:100%; height:auto; aspect-ratio:9/16; object-fit:cover; cursor:pointer}
+  .cf-reel-wrap .cf-snd{right:10px; bottom:10px; font-size:12px; padding:8px 12px}
+}
+</style>
 </body>
 </html>
