@@ -5946,7 +5946,7 @@ html body .w2 .ex-btn.w2-btn:hover{background:rgba(25,26,24,.06) !important}
 </style>
 <style>
 /* ===== deep green, minimal: the work sits in one dark green room ===== */
-:root{--w2-acc:#A9C8B6; --w2-ink:#EDE9E0; --w2-grey:#A3ADA6; --w2-line:rgba(237,233,224,.14); --w2-bg:#0A120E}
+:root{--w2-acc:#CFCAC0; --w2-ink:#EDE9E0; --w2-grey:#A09D96; --w2-line:rgba(237,233,224,.14); --w2-bg:#0B0B0A}
 html body .w2{max-width:none; --vw:calc(100vw / var(--z,1)); width:calc(var(--vw) - 48px); margin:40px 0 0 calc(50% - var(--vw)/2 + 24px); padding:110px max(40px,calc((var(--vw) - 48px - 1240px)/2)) 60px; background:var(--w2-bg); border-radius:32px; color:var(--w2-ink)}
 .w2-lbl{color:var(--w2-acc); opacity:.9}
 .w2-ov{margin-bottom:60px}
@@ -5972,22 +5972,22 @@ html body #w2 .ex-btn.w2-btn, html body #w2 .ex-btn.w2-btn *, html body #w2#w2 .
 .w2-vis .cf-snd:hover{background:rgba(237,233,224,.08); color:var(--w2-ink)}
 .w2-count{display:none !important} .w2-count b{color:var(--w2-acc)} .w2-count em{color:var(--w2-ink)}
 /* no pinning: chapters scroll normally, nothing scales or fades with the scroll */
-@media (min-width:901px){ html body .w2-ch{height:auto !important; padding:140px 0} html body .w2-pin{position:static !important; height:auto !important; min-height:0} }
+@media (min-width:901px){ html body .w2-ch{height:auto !important; padding:180px 0} html body .w2-pin{position:static !important; height:auto !important; min-height:0} }
 @media (max-width:900px){ html body .w2{width:calc(100vw - 24px); margin:24px 0 0 calc(50% - 50vw + 12px); padding:64px 20px 32px; border-radius:24px} .w2-ch{height:auto} .w2-num{font-size:64px} }
 </style>
 <style>
 /* mini chapter bar + light mark over the green work section */
-:root{--g-bg:#0A120E; --g-ink:#ECE8DF}
+:root{--g-bg:#0B0B0A; --g-ink:#ECE8DF}
 /* the chapter list, small and fixed at the top once you are inside the work: the same strip as the overview, compact */
-.w2-mini{position:fixed; top:0; left:0; right:0; z-index:60; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:0 max(40px,calc((100vw / var(--z,1) - 1360px)/2)); background:rgba(10,18,14,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid rgba(237,233,224,.12); transform:translateY(-100%); transition:transform .45s cubic-bezier(.22,.61,.36,1); pointer-events:none}
+.w2-mini{position:fixed; top:0; left:0; right:0; z-index:60; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:0 max(40px,calc((100vw / var(--z,1) - 1360px)/2)); background:rgba(11,11,10,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid rgba(237,233,224,.12); transform:translateY(-100%); transition:transform .45s cubic-bezier(.22,.61,.36,1); pointer-events:none}
 .w2-mini.on{transform:none; pointer-events:auto}
-.w2-mini a{position:relative; display:flex; align-items:baseline; gap:10px; padding:16px 18px 15px; border-left:1px solid rgba(237,233,224,.12); font:500 13px/1 'Inter',sans-serif; color:#A3ADA6; text-decoration:none; white-space:nowrap; overflow:hidden; transition:background .25s, color .25s}
+.w2-mini a{position:relative; display:flex; align-items:baseline; gap:10px; padding:16px 18px 15px; border-left:1px solid rgba(237,233,224,.12); font:500 13px/1 'Inter',sans-serif; color:#A09D96; text-decoration:none; white-space:nowrap; overflow:hidden; transition:background .25s, color .25s}
 .w2-mini a:first-child{border-left:0}
 html body.mini-on .mark{opacity:0 !important; pointer-events:none}
-.w2-mini a b{font:200 20px/1 'Poppins',sans-serif; color:#A9C8B6}
+.w2-mini a b{font:200 20px/1 'Poppins',sans-serif; color:#CFCAC0}
 .w2-mini a:hover{background:rgba(237,233,224,.05); color:#EDE9E0}
 .w2-mini a.cur{background:rgba(237,233,224,.07); color:#EDE9E0}
-.w2-mini a.cur::after{content:""; position:absolute; left:18px; bottom:0; width:24px; height:1px; background:#A9C8B6}
+.w2-mini a.cur::after{content:""; position:absolute; left:18px; bottom:0; width:24px; height:1px; background:#CFCAC0}
 @media (max-width:900px){ .w2-mini{display:none} }
 /* chapter text rhythm: number and label as one group, then question, line, actions on an 8px scale */
 html body #w2 .w2-num{line-height:.82 !important}
@@ -6012,7 +6012,7 @@ html body footer.rf .rf-row, html body footer.rf .rf-row a, html body footer.rf 
 /* prototype frames: clean rounded corners, no light edge showing through */
 html body #w2 .w2-frame{border-radius:14px !important; background:transparent !important; box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 50px 100px -40px rgba(0,0,0,.6) !important; overflow:hidden; isolation:isolate; -webkit-mask-image:-webkit-radial-gradient(white,black); mask-image:radial-gradient(white,black)}
 html body #w2 .w2-fit{border-radius:14px; overflow:hidden}
-html body #w2 .w2-frame::after{content:""; position:absolute; inset:0; border-radius:14px; box-shadow:inset 0 0 0 2px #0A120E; pointer-events:none; z-index:3}
+html body #w2 .w2-frame::after{content:""; position:absolute; inset:0; border-radius:14px; box-shadow:inset 0 0 0 2px #0B0B0A; pointer-events:none; z-index:3}
 html body #w2 .w2-frame{position:relative}
 /* the round mark turns light when it sits over a dark part of the page */
 html body .mark.on-dark{background:var(--g-ink) !important; color:var(--g-bg) !important}
