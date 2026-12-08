@@ -2231,7 +2231,7 @@ html body .ex-btn.ex-btn.ex-btn:hover{background:rgba(25,26,24,.12) !important; 
 /* footer heading: larger on laptops */
 @media (min-width:761px){ html body footer.rf .rf-h{font-size:56px !important; line-height:62px !important; letter-spacing:-.025em !important} }
 </style>
-<div class="intro" id="intro" aria-label="Introduction"><i class="intro-dim" aria-hidden="true"></i><canvas class="intro-sky" id="intro-sky" aria-hidden="true"></canvas><p class="intro-t" id="intro-t">I watch how people decide what to do with an AI answer. Then I design for that moment.<span class="intro-chip"><i aria-hidden="true"></i>Available for Lead and Staff roles</span></p><span class="intro-cue" id="intro-cue" aria-hidden="true">Scroll<i></i></span><p class="intro-creds" id="intro-creds"><span>Selected for a Lightning Talk, UX India 2023</span><b aria-hidden="true"></b><span>Sirion</span><span>Bharti Airtel</span><b aria-hidden="true"></b><span>NIFT</span><span>XLRI</span></p></div>
+<div class="intro" id="intro" aria-label="Introduction"><i class="intro-dim" aria-hidden="true"></i><canvas class="intro-sky" id="intro-sky" aria-hidden="true"></canvas><p class="intro-t" id="intro-t">I watch how people decide what to do with an AI answer. Then I design for that moment.<span class="intro-chip"><i aria-hidden="true"></i>Available for Lead and Staff roles</span></p><span class="intro-cue" id="intro-cue" aria-hidden="true">Scroll<i></i></span><p class="intro-creds" id="intro-creds"><a href="about.html#talk" style="color:inherit; text-decoration:underline; text-decoration-color:rgba(232,231,227,.35); text-underline-offset:4px">Selected for a Lightning Talk, UX India 2023</a><b aria-hidden="true"></b><span>Sirion</span><span>Bharti Airtel</span><b aria-hidden="true"></b><span>NIFT</span><span>XLRI</span></p></div>
 
 
 
@@ -6014,6 +6014,26 @@ html body #w2 .w2-frame{border-radius:14px !important; background:transparent !i
 html body #w2 .w2-fit{border-radius:14px; overflow:hidden}
 html body #w2 .w2-frame::after{content:""; position:absolute; inset:0; border-radius:14px; box-shadow:inset 0 0 0 2px #0B0B0A; pointer-events:none; z-index:3}
 html body #w2 .w2-frame{position:relative}
+/* ===== phone fixes, work section only (laptop unchanged) ===== */
+@media (max-width:760px){
+  /* 5 the overview: one compact list instead of a full screen of tiles */
+  html body .w2-ov{grid-template-columns:1fr !important; margin-bottom:64px !important}
+  html body .w2-o{display:grid !important; grid-template-columns:44px 1fr; grid-template-rows:auto auto; column-gap:12px; row-gap:2px; padding:14px 0 !important; border-left:0 !important; border-top:1px solid var(--w2-line) !important; min-height:44px}
+  html body .w2-o:first-child{border-top:0 !important}
+  html body .w2-on{grid-row:1/3; font-size:28px !important; line-height:1 !important}
+  html body .w2-oname{border-top:0 !important; padding-top:0 !important; width:auto !important; font-size:15px !important}
+  html body .w2-oq{font-size:14px !important; line-height:1.4}
+  /* 2 pictures cropped to their key moment */
+  html body #w2 .w2-still{aspect-ratio:4/3; width:100%; height:auto; object-fit:cover; transform:scale(var(--z,1.3)); transform-origin:var(--o,50% 50%)}
+  html body #w2-q1 .w2-still{--z:1.55; --o:92% 55%}
+  html body #w2-q2 .w2-still{--z:1.6; --o:90% 42%}
+  html body #w2-q3 .w2-still{--z:1.35; --o:40% 40%}
+  html body #w2-q4 .w2-still{--z:1.5; --o:72% 90%}
+  html body #w2-q5 .w2-still{--z:1.4; --o:50% 50%}
+  /* 8 the reel's sound button sits on the video */
+  html body .w2-vis{position:relative}
+  html body .w2-vis .cf-reel-wrap + .cf-snd, html body .w2-vis > .cf-snd{position:absolute !important; top:12px; left:calc(min(100%, 300px) - 56px); margin:0 !important; background:rgba(11,11,10,.72) !important; color:#fff !important; border:0 !important; width:44px !important; height:44px !important}
+}
 /* the round mark turns light when it sits over a dark part of the page */
 html body .mark.on-dark{background:var(--g-ink) !important; color:var(--g-bg) !important}
 </style>
