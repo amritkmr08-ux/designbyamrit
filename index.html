@@ -6024,12 +6024,40 @@ html body #w2 .w2-frame{position:relative}
   html body .w2-oname{border-top:0 !important; padding-top:0 !important; width:auto !important; font-size:15px !important}
   html body .w2-oq{font-size:14px !important; line-height:1.4}
   /* 2 pictures cropped to their key moment */
-  html body #w2 .w2-still{aspect-ratio:4/3; width:100%; height:auto; object-fit:cover; transform:scale(var(--z,1.3)); transform-origin:var(--o,50% 50%)}
-  html body #w2-q1 .w2-still{--z:1.55; --o:92% 55%}
-  html body #w2-q2 .w2-still{--z:1.6; --o:90% 42%}
-  html body #w2-q3 .w2-still{--z:1.35; --o:40% 40%}
-  html body #w2-q4 .w2-still{--z:1.5; --o:72% 90%}
-  html body #w2-q5 .w2-still{--z:1.4; --o:50% 50%}
+  html body #w2 .w2-still{display:block; position:absolute; max-width:none; height:auto; transform:none; cursor:zoom-in}
+  html body #w2-q1 .w2-frame{height:auto !important; aspect-ratio:426/268}
+  html body #w2-q1 .w2-still{width:211.268%; left:-109.155%; top:-104.478%}
+  html body #w2-q2 .w2-frame{height:auto !important; aspect-ratio:575/415}
+  html body #w2-q2 .w2-still{width:191.304%; left:-84.348%; top:-54.217%}
+  html body #w2-q3 .w2-frame{height:auto !important; aspect-ratio:248/104; max-width:300px; margin:0 auto}
+  html body #w2-q3 .w2-still{width:362.903%; left:-115.726%; top:-243.269%}
+  html body #w2-q4 .w2-frame{height:auto !important; aspect-ratio:400/173}
+  html body #w2-q4 .w2-still{width:225.000%; left:-87.750%; top:-119.653%}
+  html body #w2-q5 .w2-frame{height:auto !important; aspect-ratio:600/270}
+  html body #w2-q5 .w2-still{width:150.000%; left:-25.000%; top:-44.444%}
+  html body #w2 .w2-ful{display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:4px; padding:0; border:0; background:none; color:#A09D96; font:500 12px/1 Inter,sans-serif; cursor:pointer}
+  html body .w2-lb{position:fixed; inset:0; z-index:9999; background:#0B0B0A; overflow:auto; display:flex; flex-direction:column; justify-content:center; touch-action:pinch-zoom pan-x pan-y}
+  html body .w2-lb img{width:100%; height:auto; display:block}
+  html body .w2-lb p{color:#A09D96; font:400 13px/1.4 Inter,sans-serif; text-align:center; margin:14px 16px 0}
+  html body .w2-lb button{position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:22px; border:0; background:rgba(255,255,255,.14); color:#fff; font-size:22px; line-height:1}
+  /* phone pass 2: tighter rhythm, picture right after the question, one shared panel */
+  html body #w2 .w2-ch{margin-bottom:128px !important}
+  html body #w2 .w2-pin{display:flex !important; flex-direction:column; align-items:stretch !important; gap:0 !important}
+  html body #w2 .w2-pin > *, html body #w2 .w2-txt > *{align-self:stretch !important}
+  html body #w2 .w2-btns{align-self:flex-start !important}
+  html body #w2 .w2-txt{display:contents !important}
+  html body #w2 .w2-num{order:1; font-size:36px !important; line-height:1 !important}
+  html body #w2 .w2-name{order:2; margin-top:12px !important}
+  html body #w2 .w2-q{order:3; margin-top:14px !important}
+  html body #w2 .w2-vis{order:4; width:100% !important; box-sizing:border-box; margin-top:24px !important; padding-top:0 !important}
+  html body #w2 .w2-d{order:5; margin-top:24px !important}
+  html body #w2 .w2-stat{order:6}
+  html body #w2 .w2-btns{order:7; margin-top:24px !important}
+  html body #w2-q1 .w2-vis, html body #w2-q2 .w2-vis, html body #w2-q3 .w2-vis, html body #w2-q4 .w2-vis, html body #w2-q5 .w2-vis{background:#1F1F1C; border-radius:16px; padding:44px 12px 12px !important; position:relative}
+  html body #w2-q1 .w2-frame, html body #w2-q2 .w2-frame, html body #w2-q3 .w2-frame, html body #w2-q4 .w2-frame, html body #w2-q5 .w2-frame{border-radius:10px !important; box-shadow:0 0 0 1px rgba(255,255,255,.07), 0 16px 32px -16px rgba(0,0,0,.7) !important}
+  html body #w2-q1 .w2-frame::after, html body #w2-q2 .w2-frame::after, html body #w2-q3 .w2-frame::after, html body #w2-q4 .w2-frame::after, html body #w2-q5 .w2-frame::after{border-radius:10px; box-shadow:inset 0 0 0 1px #1F1F1C}
+  html body #w2 .w2-ful{position:absolute; top:6px; right:8px; z-index:4; width:32px; height:32px; min-height:0 !important; margin:0 !important; padding:0 !important; justify-content:center; border-radius:50%; background:transparent !important; color:#A09D96 !important}
+  html body #w2 .w2-ful::before{content:""; position:absolute; inset:-6px}
   /* 8 the reel's sound button sits on the video */
   html body .w2-vis{position:relative}
   html body .w2-vis .cf-reel-wrap + .cf-snd, html body .w2-vis > .cf-snd{position:absolute !important; top:12px; left:calc(min(100%, 300px) - 56px); margin:0 !important; background:rgba(11,11,10,.72) !important; color:#fff !important; border:0 !important; width:44px !important; height:44px !important}
@@ -6045,6 +6073,11 @@ html body .mark.on-dark{background:var(--g-ink) !important; color:var(--g-bg) !i
     links.forEach(function(a,i){ a.classList.toggle('cur', i===cur); if(i===cur) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current'); }); }
   links.forEach(function(a){ a.addEventListener('click', function(e){ var t=document.getElementById(a.dataset.id); if(!t) return; e.preventDefault(); t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth', block:'start'}); }); });
   addEventListener('scroll', upd, {passive:true}); addEventListener('resize', upd); upd(); })();</script>
+<script>(function(){ if(!matchMedia('(max-width:760px)').matches) return;
+  document.querySelectorAll('#w2 .w2-still').forEach(function(im){ var f=im.closest('.w2-frame'); var b=document.createElement('button'); b.type='button'; b.className='w2-ful'; b.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg>'; b.setAttribute('aria-label','See the full screen'); im.loading='eager'; f.parentNode.insertBefore(b,f.nextSibling);
+    function open(){ var lb=document.createElement('div'); lb.className='w2-lb'; lb.innerHTML='<button type="button" aria-label="Close">&times;</button><img alt="" src="'+im.getAttribute('src')+'"><p>Pinch to zoom</p>'; document.body.appendChild(lb); document.body.style.overflow='hidden';
+      function shut(){ lb.remove(); document.body.style.overflow=''; } lb.querySelector('button').onclick=shut; lb.addEventListener('click',function(e){ if(e.target===lb) shut(); }); }
+    b.addEventListener('click',open); im.addEventListener('click',open); }); })();</script>
 <script>(function(){ var mk=document.querySelector('.mark'); if(!mk) return; var darks=[document.getElementById('w2'), document.querySelector('footer.rf')];
   function chk(){ var r=mk.getBoundingClientRect(), y=r.top+r.height/2, x=r.left+r.width/2, els=document.elementsFromPoint(x,y), top=null; for(var i=0;i<els.length;i++){ if(els[i]!==mk && !mk.contains(els[i])){ top=els[i]; break; } } mk.classList.toggle('on-dark', !!(top && top.closest('#w2, footer.rf, #intro'))); }
   addEventListener('scroll', chk, {passive:true}); addEventListener('resize', chk); chk(); })();</script>
