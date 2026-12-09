@@ -5946,7 +5946,7 @@ html body .w2 .ex-btn.w2-btn:hover{background:rgba(25,26,24,.06) !important}
 </style>
 <style>
 /* ===== deep green, minimal: the work sits in one dark green room ===== */
-:root{--w2-acc:#CFCAC0; --w2-ink:#EDE9E0; --w2-grey:#A09D96; --w2-line:rgba(237,233,224,.14); --w2-bg:#0B0B0A}
+:root{--w2-acc:#A9C8B6; --w2-ink:#EDE9E0; --w2-grey:#A3ADA6; --w2-line:rgba(237,233,224,.14); --w2-bg:#0A120E}
 html body .w2{max-width:none; --vw:calc(100vw / var(--z,1)); width:calc(var(--vw) - 48px); margin:40px 0 0 calc(50% - var(--vw)/2 + 24px); padding:110px max(40px,calc((var(--vw) - 48px - 1240px)/2)) 60px; background:var(--w2-bg); border-radius:32px; color:var(--w2-ink)}
 .w2-lbl{color:var(--w2-acc); opacity:.9}
 .w2-ov{margin-bottom:60px}
@@ -5977,9 +5977,9 @@ html body #w2 .ex-btn.w2-btn, html body #w2 .ex-btn.w2-btn *, html body #w2#w2 .
 </style>
 <style>
 /* mini chapter bar + light mark over the green work section */
-:root{--g-bg:#0B0B0A; --g-ink:#ECE8DF}
+:root{--g-bg:#0A120E; --g-ink:#ECE8DF}
 /* the chapter list, small and fixed at the top once you are inside the work: the same strip as the overview, compact */
-.w2-mini{position:fixed; top:0; left:0; right:0; z-index:60; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:0 max(40px,calc((100vw / var(--z,1) - 1360px)/2)); background:rgba(11,11,10,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid rgba(237,233,224,.12); transform:translateY(-100%); transition:transform .45s cubic-bezier(.22,.61,.36,1); pointer-events:none}
+.w2-mini{position:fixed; top:0; left:0; right:0; z-index:60; display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:0 max(40px,calc((100vw / var(--z,1) - 1360px)/2)); background:rgba(10,18,14,.94); -webkit-backdrop-filter:blur(10px); backdrop-filter:blur(10px); border-bottom:1px solid rgba(237,233,224,.12); transform:translateY(-100%); transition:transform .45s cubic-bezier(.22,.61,.36,1); pointer-events:none}
 .w2-mini.on{transform:none; pointer-events:auto}
 .w2-mini a{position:relative; display:flex; align-items:baseline; gap:10px; padding:16px 18px 15px; border-left:1px solid rgba(237,233,224,.12); font:500 13px/1 'Inter',sans-serif; color:#A09D96; text-decoration:none; white-space:nowrap; overflow:hidden; transition:background .25s, color .25s}
 .w2-mini a:first-child{border-left:0}
@@ -6012,7 +6012,7 @@ html body footer.rf .rf-row, html body footer.rf .rf-row a, html body footer.rf 
 /* prototype frames: clean rounded corners, no light edge showing through */
 html body #w2 .w2-frame{border-radius:14px !important; background:transparent !important; box-shadow:0 0 0 1px rgba(0,0,0,.35), 0 50px 100px -40px rgba(0,0,0,.6) !important; overflow:hidden; isolation:isolate; -webkit-mask-image:-webkit-radial-gradient(white,black); mask-image:radial-gradient(white,black)}
 html body #w2 .w2-fit{border-radius:14px; overflow:hidden}
-html body #w2 .w2-frame::after{content:""; position:absolute; inset:0; border-radius:14px; box-shadow:inset 0 0 0 2px #0B0B0A; pointer-events:none; z-index:3}
+html body #w2 .w2-frame::after{content:""; position:absolute; inset:0; border-radius:14px; box-shadow:inset 0 0 0 2px #0A120E; pointer-events:none; z-index:3}
 html body #w2 .w2-frame{position:relative}
 /* ===== phone fixes, work section only (laptop unchanged) ===== */
 @media (max-width:760px){
@@ -6036,7 +6036,7 @@ html body #w2 .w2-frame{position:relative}
   html body #w2-q5 .w2-frame{height:auto !important; aspect-ratio:600/270}
   html body #w2-q5 .w2-still{width:150.000%; left:-25.000%; top:-44.444%}
   html body #w2 .w2-ful{display:inline-flex; align-items:center; gap:6px; min-height:44px; margin-top:4px; padding:0; border:0; background:none; color:#A09D96; font:500 12px/1 Inter,sans-serif; cursor:pointer}
-  html body .w2-lb{position:fixed; inset:0; z-index:9999; background:#0B0B0A; overflow:auto; display:flex; flex-direction:column; justify-content:center; touch-action:pinch-zoom pan-x pan-y}
+  html body .w2-lb{position:fixed; inset:0; z-index:9999; background:#0A120E; overflow:auto; display:flex; flex-direction:column; justify-content:center; touch-action:pinch-zoom pan-x pan-y}
   html body .w2-lb img{width:100%; height:auto; display:block}
   html body .w2-lb p{color:#A09D96; font:400 13px/1.4 Inter,sans-serif; text-align:center; margin:14px 16px 0}
   html body .w2-lb button{position:fixed; top:12px; right:12px; width:44px; height:44px; border-radius:22px; border:0; background:rgba(255,255,255,.14); color:#fff; font-size:22px; line-height:1}
@@ -6053,9 +6053,9 @@ html body #w2 .w2-frame{position:relative}
   html body #w2 .w2-d{order:5; margin-top:24px !important}
   html body #w2 .w2-stat{order:6}
   html body #w2 .w2-btns{order:7; margin-top:24px !important}
-  html body #w2-q1 .w2-vis, html body #w2-q2 .w2-vis, html body #w2-q3 .w2-vis, html body #w2-q4 .w2-vis, html body #w2-q5 .w2-vis{background:#1F1F1C; border-radius:16px; padding:44px 12px 12px !important; position:relative}
+  html body #w2-q1 .w2-vis, html body #w2-q2 .w2-vis, html body #w2-q3 .w2-vis, html body #w2-q4 .w2-vis, html body #w2-q5 .w2-vis{background:#15211B; border-radius:16px; padding:44px 12px 12px !important; position:relative}
   html body #w2-q1 .w2-frame, html body #w2-q2 .w2-frame, html body #w2-q3 .w2-frame, html body #w2-q4 .w2-frame, html body #w2-q5 .w2-frame{border-radius:10px !important; box-shadow:0 0 0 1px rgba(255,255,255,.07), 0 16px 32px -16px rgba(0,0,0,.7) !important}
-  html body #w2-q1 .w2-frame::after, html body #w2-q2 .w2-frame::after, html body #w2-q3 .w2-frame::after, html body #w2-q4 .w2-frame::after, html body #w2-q5 .w2-frame::after{border-radius:10px; box-shadow:inset 0 0 0 1px #1F1F1C}
+  html body #w2-q1 .w2-frame::after, html body #w2-q2 .w2-frame::after, html body #w2-q3 .w2-frame::after, html body #w2-q4 .w2-frame::after, html body #w2-q5 .w2-frame::after{border-radius:10px; box-shadow:inset 0 0 0 1px #15211B}
   html body #w2 .w2-ful{position:absolute; top:6px; right:8px; z-index:4; width:32px; height:32px; min-height:0 !important; margin:0 !important; padding:0 !important; justify-content:center; border-radius:50%; background:transparent !important; color:#A09D96 !important}
   html body #w2 .w2-ful::before{content:""; position:absolute; inset:-6px}
   /* 8 the reel's sound button sits on the video */
@@ -6074,10 +6074,10 @@ html body .mark.on-dark{background:var(--g-ink) !important; color:var(--g-bg) !i
   links.forEach(function(a){ a.addEventListener('click', function(e){ var t=document.getElementById(a.dataset.id); if(!t) return; e.preventDefault(); t.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth', block:'start'}); }); });
   addEventListener('scroll', upd, {passive:true}); addEventListener('resize', upd); upd(); })();</script>
 <script>(function(){ if(!matchMedia('(max-width:760px)').matches) return;
-  document.querySelectorAll('#w2 .w2-still').forEach(function(im){ var f=im.closest('.w2-frame'); var b=document.createElement('button'); b.type='button'; b.className='w2-ful'; b.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg>'; b.setAttribute('aria-label','See the full screen'); im.loading='eager'; f.parentNode.insertBefore(b,f.nextSibling);
+  document.querySelectorAll('#w2 .w2-still').forEach(function(im){ var f=im.closest('.w2-frame'); var b=document.createElement('button'); b.type='button'; b.className='w2-ful'; b.innerHTML='<svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8.5 1.5h4v4M5.5 12.5h-4v-4M12.5 1.5 8 6M1.5 12.5 6 8"/></svg>'; b.setAttribute('aria-label','Explain me: play a short narrated video'); im.loading='eager'; f.parentNode.insertBefore(b,f.nextSibling);
     function open(){ var lb=document.createElement('div'); lb.className='w2-lb'; lb.innerHTML='<button type="button" aria-label="Close">&times;</button><img alt="" src="'+im.getAttribute('src')+'"><p>Pinch to zoom</p>'; document.body.appendChild(lb); document.body.style.overflow='hidden';
       function shut(){ lb.remove(); document.body.style.overflow=''; } lb.querySelector('button').onclick=shut; lb.addEventListener('click',function(e){ if(e.target===lb) shut(); }); }
-    b.addEventListener('click',open); im.addEventListener('click',open); }); })();</script>
+    function go(){ var ex=f.closest('.w2-ch').querySelector('.ex-btn'); if(ex) ex.click(); else open(); } b.addEventListener('click',go); im.addEventListener('click',go); }); })();</script>
 <script>(function(){ var mk=document.querySelector('.mark'); if(!mk) return; var darks=[document.getElementById('w2'), document.querySelector('footer.rf')];
   function chk(){ var r=mk.getBoundingClientRect(), y=r.top+r.height/2, x=r.left+r.width/2, els=document.elementsFromPoint(x,y), top=null; for(var i=0;i<els.length;i++){ if(els[i]!==mk && !mk.contains(els[i])){ top=els[i]; break; } } mk.classList.toggle('on-dark', !!(top && top.closest('#w2, footer.rf, #intro'))); }
   addEventListener('scroll', chk, {passive:true}); addEventListener('resize', chk); chk(); })();</script>
