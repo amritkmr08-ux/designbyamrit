@@ -201,7 +201,15 @@ img,video{display:block;max-width:100%;height:auto}
 .edu-l b{display:block;font:500 15px/22px var(--display);letter-spacing:-.01em}
 .edu-l p{margin:2px 0 0;font:400 14px/22px var(--font);color:var(--muted)}
 </style>
-</head>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style id="one-look">/* same headings and paper as the new home page */
+:root{--bg:#FAF9F6;--page:#FAF9F6}
+html body{background:#FAF9F6 !important}
+html body h1,html body h2,html body h3,html body blockquote,html body .stat-num,html body .decision-num,html body .cmp-t,html body .ct,html body .case>p.tension{font-family:'Crimson Pro',Georgia,serif !important;letter-spacing:-.005em !important}
+html body h1,html body h2{font-weight:500 !important}
+html body h2:has(+ .car-l){font-family:Inter,sans-serif !important}
+</style>
+<style id="mark-name">html body a.mark{overflow:visible !important}html body a.mark::after{content:"Amrit";position:absolute;left:calc(100% + 14px);top:50%;transform:translateY(-50%);white-space:nowrap;font:500 18px/1 'Inter',sans-serif;letter-spacing:-.01em;color:#191A18;background:none;pointer-events:auto}html body a.mark:hover::after{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:1px}@media(max-width:420px){html body a.mark::after{font-size:16px;left:calc(100% + 10px)}}</style></head>
 <body>
 <header class="nav" id="nav"><div class="w">
   <a class="mark" href="index.html" aria-label="Amrit Kumar, home">a</a>
