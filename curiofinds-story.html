@@ -216,6 +216,10 @@ ul.evo i{font-style:normal;font:500 12px/18px 'Inter',sans-serif;color:#435C48;b
 .rules,ul.evo,.bars{max-width:680px !important}
 .rules li:last-child{border-bottom:1px solid #E4E1D9}
 .flow .under{max-width:none !important}
+/* picture references: one quiet picture where the text talks about a feature */
+figure.pic{max-width:none !important;margin-left:0;margin-right:0}
+figure.pic img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid #E4E1D9}
+figure.pic.card img{width:400px;max-width:100%}
 /* the film gets more room on desktop: it runs out to the menu's right edge */
 @media(min-width:1200px){.zp > .top{margin-right:-95px;grid-template-columns:1fr 460px !important}}
 /* each arrow stays with the step before it, so no line starts with an arrow */
@@ -413,6 +417,7 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 
 <h2 id="rules">I wrote the rules before the screens</h2>
 <p>AI tools forget. Every new chat with Claude or Codex could bring back an old decision or make up a new rule. So one master page holds <b>140 rules</b>, and a shorter rulebook ranks the 8 that matter most. When two clash, the lower number wins.</p>
+<figure class="pic card"><img src="curiofinds/cf-card.webp" alt="A Curiofinds card from Explore: a drawing, the topic, the title Progressive Onboarding, a short example, the takeaway in bold and a link to the source." loading="lazy"><figcaption>A card from Explore: one idea, an example, the takeaway, and its source.</figcaption></figure>
 <ol class="rules">
 <li><span><b>Every card is true <em>Hard gate</em></b>No exact quote from the source, no card. Every number in a card must appear in that quote.</span></li>
 <li><span><b>The source is one tap away <em>Hard gate</em></b>The link opens the article at the quoted passage where the browser allows it, and the plain article where it doesn&rsquo;t.</span></li>
@@ -457,6 +462,7 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 </div>
 <p class="under">13 &middot; A budget, model choice and recovery around every paid step</p>
 </div>
+<figure class="pic"><img src="curiofinds/cf-explore.webp" alt="The Explore screen: search on top, today's card in the feed, Curiocast on the right and a box to paste a link or text." loading="lazy"><figcaption>Explore: today&rsquo;s card in the feed, and the box where a reader pastes a link.</figcaption></figure>
 <p>The main choice was to split the jobs. One part finds, another writes, and a separate checker reads every card against the article, because the writer can&rsquo;t grade its own work.</p>
 
 <p class="lbl">The rules, turned into tests</p>

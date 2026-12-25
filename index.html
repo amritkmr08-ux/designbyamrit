@@ -3616,11 +3616,22 @@ html body aside.rail .rail-in{position:relative !important}
 html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
 }
 </style><style id="hv-go-css">/* one clear way on per block: dark, with an arrow. -> a page on this site, down-arrow = further down this page */
-html body .hv p.hv-go{margin:20px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;font:500 16px/24px 'Inter',sans-serif;color:#191A18}
-html body .hv p.hv-go a{color:#191A18;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;border-bottom:1px solid #191A18;padding-bottom:3px}
+html body .hv p.hv-go{margin:24px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;font:500 16px/24px 'Inter',sans-serif;color:#191A18}
+/* the links read at the same size as the paragraph above them. Inter runs larger than Crimson Pro, so 16px Inter sits level with 20px Crimson Pro */
+html body .hv p.hv-go{font-size:16px !important;line-height:24px !important}
+@media(max-width:980px){html body .hv p.hv-go{font-size:15px !important;line-height:24px !important}}
+html body .hv p.hv-go a{position:relative;color:#191A18;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;border-bottom:1px solid transparent;padding-bottom:3px;transition:border-color .15s}
+/* the underline shows on hover and on keyboard focus; the arrow is what marks these as links */
+html body .hv p.hv-go a:hover,html body .hv p.hv-go a:focus-visible{border-bottom-color:#191A18}
+/* a little extra room to tap, without moving anything */
+html body .hv p.hv-go a::after{content:"";position:absolute;left:-6px;right:-6px;top:-5px;bottom:-5px}
 html body .hv p.hv-go a svg{display:inline-block;vertical-align:-1px;margin-left:7px;transition:transform .2s}
 html body .hv p.hv-go a:hover svg{transform:translateX(3px)}
 html body .hv p.hv-go a[href^="#"]:hover svg{transform:translateY(3px)}
+</style>
+<style id="tree-birds-css">/* click the tree: birds fly out. The canvas sits above the page and lets clicks through */
+canvas.tree-birds{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:90}
+html body .hv-art{cursor:pointer}
 </style>
 </head>
 <body>
@@ -6680,5 +6691,186 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 document.querySelectorAll(".cc-lang button").forEach(function(x){x.classList.toggle("on",x===b)});
 document.querySelectorAll("#curiocast .cc-ep").forEach(function(ep){var pb=ep.querySelector(".cc-play");var src=pb.getAttribute("data-src").replace("-hi.mp3",".mp3");var k=src.split("/").pop().replace(".mp3","");var m=M[k];if(!m)return;
 pb.setAttribute("data-src",l==="hi"?src.replace(".mp3","-hi.mp3"):src);ep.querySelector(".cc-tx b").textContent=l==="hi"?m[2]:m[0];ep.querySelector(".cc-tx > span").textContent=l==="hi"?m[3]+" \u00b7 Hinglish":m[1];
-if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});});})();</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.to-cc");if(!a)return;var t=document.getElementById("curiocast");if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});});</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.to-sec");if(!a)return;var t=document.querySelector(a.getAttribute("href"));if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});});</script></body>
+if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});});})();</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.to-cc");if(!a)return;var t=document.getElementById("curiocast");if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});});</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.to-sec");if(!a)return;var t=document.querySelector(a.getAttribute("href"));if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});});</script><script id="tree-birds-js">
+/* Click the tree: a few startled birds burst out and fly off the screen.
+   Drawn in ink on a canvas above the page. The tree itself never moves. */
+(function(){
+  var fig=document.querySelector('.hv-art'); if(!fig) return;
+  var img=fig.querySelector('img'); if(!img) return;
+  if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var cv=null, ctx=null, K=1, birds=[], raf=0, last=0, AC=null, noise=null, master=null;
+  var INK='#1b1c1a', TAU=Math.PI*2, MASTER=0.9, HIT=1, FLAP=0.9;
+  function rnd(a,b){ return a+Math.random()*(b-a); }
+  function clamp(v,a,b){ return v<a?a:v>b?b:v; }
+  function smooth(a,b,v){ v=clamp((v-a)/(b-a),0,1); return v*v*(3-2*v); }
+  function angDiff(a,b){ var d=(b-a)%TAU; if(d>Math.PI) d-=TAU; if(d<-Math.PI) d+=TAU; return d; }
+  /* smooth 1-d noise, so a bird wanders instead of jittering */
+  function wob(seed,t){ var i=Math.floor(t), f=t-i, u=f*f*(3-2*f);
+    function h(n){ var x=Math.sin(n*127.1+seed*311.7)*43758.5453; return (x-Math.floor(x))*2-1; }
+    return h(i)*(1-u)+h(i+1)*u; }
+
+  function canvas(){
+    if(cv) return;
+    cv=document.createElement('canvas'); cv.className='tree-birds'; cv.setAttribute('aria-hidden','true');
+    document.body.appendChild(cv); ctx=cv.getContext('2d'); size(); addEventListener('resize',size);
+  }
+  function size(){ if(!cv) return; var r=cv.getBoundingClientRect(), d=Math.min(window.devicePixelRatio||1,2);
+    cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); K=cv.width/r.width; }
+  function paper(){ var c=getComputedStyle(document.body).backgroundColor; return (!c||c==='rgba(0, 0, 0, 0)'||c==='transparent')?'#F8F7F3':c; }
+
+  /* ---------- sound: a rustle, then soft wing beats that fade as the birds leave ---------- */
+  function audio(){
+    if(AC) return AC; var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
+    try{ AC=new C(); }catch(e){ return null; }
+    master=AC.createGain(); master.gain.value=MASTER;
+    /* a soft limiter, so five birds flapping at once never clip */
+    if(AC.createDynamicsCompressor){ var lim=AC.createDynamicsCompressor(); lim.threshold.value=-10; lim.knee.value=8; lim.ratio.value=6; lim.attack.value=0.004; lim.release.value=0.14; master.connect(lim); lim.connect(AC.destination); }
+    else master.connect(AC.destination);
+    var n=AC.sampleRate, d; noise=AC.createBuffer(1,n,AC.sampleRate); d=noise.getChannelData(0);
+    for(var i=0;i<n;i++) d[i]=Math.random()*2-1; return AC;
+  }
+  /* one burst of filtered noise: quick rise, then it dies away over about `dur` seconds */
+  function puff(when,dur,type,freq,q,gain,pan){
+    if(!AC||AC.state==='closed') return;
+    var s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(), out=g, att=Math.min(0.012,dur*0.2);
+    s.buffer=noise; s.loop=true; f.type=type; f.frequency.value=freq; f.Q.value=q;
+    g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(gain,when+att); g.gain.setTargetAtTime(0,when+att,dur/3);
+    s.connect(f); f.connect(g);
+    if(pan&&AC.createStereoPanner){ var p=AC.createStereoPanner(); p.pan.value=clamp(pan,-1,1); g.connect(p); out=p; }
+    out.connect(master); s.start(when,Math.random()*0.8); s.stop(when+dur*1.7+0.05);
+  }
+
+  /* ---------- one bird ---------- */
+  function Bird(x,y,cx,cy,delay,o){
+    var side=(x-cx)/Math.max(1,Math.abs(x-cx)); if(Math.random()<0.22) side=-side;
+    if(o.side) side=o.side;
+    var a=-Math.PI/2+side*rnd(o.lo||0.45,o.hi||1.2), sp=rnd(520,760)*K;
+    this.x=x; this.y=y; this.vx=Math.cos(a)*sp; this.vy=Math.sin(a)*sp; this.h=a;
+    this.t=-delay; this.seed=rnd(0,99); this.len=rnd(15,20)*K; this.esc=o.esc+rnd(-0.22,0.22);
+    this.esc0=(o.esc0==null)?null:o.esc0+rnd(-0.2,0.2); this.tSw=o.tSw||0; this.turnK=o.turnK||1; this.far=o.far?420:0; this.face=Math.cos(a)<0?-1:1; this.f=this.face;
+    this.ph=rnd(0,TAU); this.hz=rnd(12.5,15); this.cruise=rnd(330,400)*K;
+    this.flap=true; this.modeT=rnd(0.7,1.0); this.tuck=0; this.bn=Math.floor((this.ph-Math.PI/2)/TAU); this.j=[]; this.jt=0; this.dead=false;
+  }
+  Bird.prototype.step=function(dt,all,w,h){
+    this.t+=dt; if(this.t<0) return; var t=this.t;
+    /* where it wants to go: panic first, then the shared way out, with less and less wandering */
+    var wander=wob(this.seed,t*1.6)*(0.95-0.7*smooth(0.2,1.6,t));
+    var goal=(this.esc0!==null&&t<this.tSw)?this.esc0:this.esc;
+    var want=goal+wander, blend=smooth(0.18,0.95,t);
+    var turn=angDiff(this.h,want)*blend, maxTurn=(5.5-3.2*smooth(0.3,1.5,t))*this.turnK*dt;
+    this.h+=clamp(turn,-maxTurn,maxTurn);
+    var sp=Math.sqrt(this.vx*this.vx+this.vy*this.vy), target=this.cruise*(this.flap?1:0.93);
+    sp+=(target-sp)*Math.min(1,dt/0.5);
+    /* small birds flap in bursts and fold their wings between them, so the path rises and dips */
+    this.modeT-=dt;
+    if(this.modeT<=0){ this.flap=!this.flap; this.modeT=this.flap?rnd(0.34,0.6):(t>0.8?rnd(0.11,0.2):0); if(!this.flap&&this.modeT===0) this.flap=true; }
+    this.tuck+=((this.flap?0:1)-this.tuck)*Math.min(1,dt/0.05);
+    var lift=this.flap?-1:1;
+    this.vx=Math.cos(this.h)*sp; this.vy=Math.sin(this.h)*sp+lift*60*K*smooth(0.5,1.2,t);
+    /* keep a little air between neighbours */
+    for(var i=0;i<all.length;i++){ var o=all[i]; if(o===this||o.t<0) continue; var dx=this.x-o.x, dy=this.y-o.y, d2=dx*dx+dy*dy, r=70*K;
+      if(d2>1&&d2<r*r){ var d=Math.sqrt(d2), push=(1-d/r)*260*K; this.vx+=dx/d*push*dt*4; this.vy+=dy/d*push*dt*4; } }
+    this.x+=this.vx*dt; this.y+=this.vy*dt;
+    var hc=Math.cos(this.h); if(hc>0.14) this.face=1; else if(hc<-0.14) this.face=-1;
+    this.f+=clamp(this.face-this.f,-dt/0.065,dt/0.065);
+    this.hz+=((7.2+2*wob(this.seed+7,t))-this.hz)*Math.min(1,dt/0.7);
+    if(this.flap) this.ph+=TAU*this.hz*dt;
+    var bn=Math.floor((this.ph-Math.PI/2)/TAU);   /* a new down-stroke each time this number changes */
+    this.beat=this.flap&&bn!==this.bn; this.bn=bn;
+    this.jt-=dt; if(this.jt<=0){ this.jt=0.12; for(var k=0;k<24;k++) this.j[k]=rnd(-1,1); }
+    var m=140*K, mt=m+this.far*K; if(t>0.35&&(this.x<-m||this.x>w+m||this.y<-mt||this.y>h+m)) this.dead=true;
+  };
+  Bird.prototype.draw=function(c,fill){
+    if(this.t<0) return; var t=this.t, far=smooth(0.4,3.6,t), s=this.len*(1-0.36*far)*smooth(-0.02,0.12,t), j=this.j, e=0.022;
+    function J(k){ return (j[k]||0)*e; }
+    var ph=this.ph+0.35*Math.sin(this.ph), th=Math.sin(ph)*1.12*(1-this.tuck)+(-0.25)*this.tuck;
+    var fold=Math.max(0,Math.cos(ph))*0.75*(1-this.tuck)+0.9*this.tuck, span=1-0.5*this.tuck;
+    /* the body tilts with the climb but never stands on its tail; a change of side is a quick turn */
+    var pitch=clamp(Math.atan2(-Math.sin(this.h),Math.abs(Math.cos(this.h))),-0.9,1.02), fq=Math.abs(this.f)<0.2?(this.f<0?-0.2:0.2):this.f;
+    c.save(); c.translate(this.x,this.y); c.scale(fq,1); c.rotate(-pitch); c.scale(s,s);
+    c.lineJoin='round'; c.lineCap='round'; c.strokeStyle=INK; c.fillStyle=fill;
+    c.globalAlpha=1-0.25*far; var lw=(1.3*K)/s; c.lineWidth=lw;
+    function wing(dx,dy,k){
+      var sx=0.2+dx, sy=-0.15+dy, L1=0.78*k*span, L2=1.18*k*span, th2=th-fold;
+      var wx=sx+L1*(-0.2), wy=sy-L1*Math.sin(th);
+      var tx=wx+L2*(-0.4-0.12*(1-Math.abs(Math.sin(th2)))), ty=wy-L2*Math.sin(th2);
+      var bx=-0.46+dx, by=-0.03+dy, sgn=(ty<sy)?1:-1, i, u, px, py, qx, qy, n=5;
+      c.beginPath(); c.moveTo(sx,sy);
+      c.quadraticCurveTo(wx+0.26,wy-0.02*sgn,wx,wy);
+      c.quadraticCurveTo(wx+0.05+(tx-wx)*0.45,wy+(ty-wy)*0.62,tx,ty);
+      for(i=1;i<=n;i++){ u=i/n; px=tx+(bx-tx)*u; py=ty+(by-ty)*u; qx=tx+(bx-tx)*(u-0.5/n); qy=ty+(by-ty)*(u-0.5/n);
+        c.quadraticCurveTo(qx-0.13,qy+0.1*sgn,px,py); }
+      c.closePath(); c.fill(); c.stroke();
+      c.beginPath();
+      for(i=1;i<n;i++){ u=i/n; px=tx+(bx-tx)*u; py=ty+(by-ty)*u; qx=sx+(wx-sx)*(1-u)*0.9+0.05; qy=sy+(wy-sy)*(1-u)*0.9;
+        c.moveTo(px,py); c.lineTo(px+(qx-px)*0.62,py+(qy-py)*0.62); }
+      c.moveTo(sx-0.08,sy+(wy-sy)*0.1); c.quadraticCurveTo(wx-0.05,wy+(sy-wy)*0.35,wx+(tx-wx)*0.3,wy+(ty-wy)*0.3+(sy-wy)*0.12);
+      c.lineWidth=lw*0.7; c.stroke(); c.lineWidth=lw;
+    }
+    /* far wing, behind the body */
+    c.globalAlpha*=0.8; wing(0.1,-0.03,0.9); c.globalAlpha=1-0.25*far;
+    /* tail */
+    c.beginPath(); c.moveTo(-0.7,-0.1); c.lineTo(-1.3+J(0),-0.2+J(1)); c.lineTo(-1.42+J(2),-0.06); c.lineTo(-1.4+J(3),0.08+J(4)); c.lineTo(-1.26,0.18); c.lineTo(-0.7,0.1); c.closePath(); c.fill(); c.stroke();
+    c.beginPath(); c.moveTo(-0.82,-0.03); c.lineTo(-1.36,-0.09); c.moveTo(-0.82,0.05); c.lineTo(-1.34,0.08); c.lineWidth=lw*0.7; c.stroke(); c.lineWidth=lw;
+    /* body and head */
+    c.beginPath(); c.moveTo(1.06,0.03);
+    c.quadraticCurveTo(0.9+J(5),-0.16+J(6),0.7,-0.24+J(7));
+    c.quadraticCurveTo(0.42,-0.3+J(8),0.05,-0.24+J(9));
+    c.quadraticCurveTo(-0.4,-0.22+J(10),-0.78,-0.08);
+    c.lineTo(-0.78,0.1);
+    c.quadraticCurveTo(-0.35,0.3+J(11),0.15,0.3+J(12));
+    c.quadraticCurveTo(0.62,0.28+J(13),0.86,0.1+J(14));
+    c.closePath(); c.fill(); c.stroke();
+    /* beak, eye, a few ink strokes on the belly */
+    c.beginPath(); c.moveTo(0.88,-0.06); c.lineTo(1.1,0.03); c.lineTo(0.86,0.1); c.stroke();
+    c.beginPath(); c.arc(0.74,-0.07,0.04,0,TAU); c.fillStyle=INK; c.fill(); c.fillStyle=fill;
+    c.beginPath(); c.lineWidth=lw*0.65;
+    c.moveTo(-0.3,0.16); c.lineTo(-0.05,0.21+J(15)); c.moveTo(-0.1,0.12); c.lineTo(0.2,0.17+J(16)); c.moveTo(0.15,0.1); c.lineTo(0.42,0.13+J(17));
+    c.stroke(); c.lineWidth=lw;
+    /* near wing, in front */
+    wing(0,0,1);
+    c.restore();
+  };
+
+  function frame(now){
+    var dt=Math.min(0.034,(now-last)/1000||0.016); last=now; var w=cv.width, h=cv.height, fill=paper(), i, b;
+    ctx.clearRect(0,0,w,h);
+    for(i=0;i<birds.length;i++){ b=birds[i]; b.step(dt,birds,w,h);
+      if(b.beat&&AC&&b.t<3){ var vol=Math.pow(1-b.t/3,1.6); puff(AC.currentTime,0.055,'bandpass',rnd(650,1000),0.55,FLAP*vol,((b.x/w)*2-1)*0.8); } }
+    birds=birds.filter(function(q){ return !q.dead; });
+    birds.sort(function(a,q){ return q.t-a.t; });
+    for(i=0;i<birds.length;i++) birds[i].draw(ctx,fill);
+    if(birds.length) raf=requestAnimationFrame(frame); else { raf=0; ctx.clearRect(0,0,w,h); }
+  }
+
+  var lastP=-1;
+  function scare(ev){
+    canvas(); if(birds.length>14) return;
+    var cr=cv.getBoundingClientRect(), r=img.getBoundingClientRect();
+    function X(v){ return (v-cr.left)*K; } function Y(v){ return (v-cr.top)*K; }
+    var cx=X(r.left+r.width*0.48), cy=Y(r.top+r.height*0.36), rx=r.width*0.34*K, ry=r.height*0.24*K;
+    var hx=ev&&ev.clientX!=null?X(ev.clientX):cx, hy=ev&&ev.clientY!=null?Y(ev.clientY):cy;
+    var n=Math.random()<0.5?4:5, i, p, q, o, dd;
+    do{ q=Math.random(); p=q<0.34?0:q<0.60?1:q<0.82?2:3; }while(p===lastP);
+    lastP=p;
+    var elev=rnd(0.12,0.42), R=-elev, L=-Math.PI+elev;
+    var away=(hx<cx)?1:-1; if(Math.abs(hx-cx)<rx*0.2) away=Math.random()<0.5?1:-1;
+    var dir=(Math.random()<0.65)?away:-away, k=Math.random()<0.5?2:3, stray=Math.random()<0.35;
+    for(i=0;i<n;i++){ var a=rnd(0,TAU), d=Math.sqrt(Math.random());
+      var x=cx+Math.cos(a)*rx*d, y=cy+Math.sin(a)*ry*d;
+      x+=(hx-x)*0.25; y+=(hy-y)*0.2; y=Math.min(y,cy+ry*0.7);
+      if(p===0){ dd=(stray&&i===n-1)?-dir:dir; o={esc:dd>0?R:L}; }                    /* all one way, now and then one loner */
+      else if(p===1){ dd=(i<k)?dir:-dir; o={esc:dd>0?R:L,side:dd}; }                  /* the group splits left and right */
+      else if(p===2){ o={esc:dir>0?R:L,esc0:dir>0?-Math.PI+0.06:-0.06,tSw:rnd(0.34,0.52),turnK:0.8,side:-dir,lo:0.95,hi:1.4,far:1}; }  /* out one side, wheel over the tree, leave the other */
+      else { o={esc:-Math.PI/2+rnd(-0.8,0.8),lo:0.15,hi:0.8}; }                         /* straight up and out the top, fanning apart */
+      birds.push(new Bird(x,y,cx,cy,i*rnd(0.04,0.1)+(i?0.03:0),o)); }
+    if(audio()){ if(AC.state==='suspended') AC.resume(); var t0=AC.currentTime;
+      puff(t0,0.16,'bandpass',700,0.7,0.55*HIT,0); puff(t0,0.38,'highpass',2200,0.5,0.42*HIT,0);   /* the knock, then the leaves */
+      puff(t0+0.07,0.5,'bandpass',4800,0.8,0.22*HIT,0); puff(t0+0.16,0.25,'highpass',3000,0.5,0.2*HIT,0); }
+    if(!raf){ last=performance.now(); raf=requestAnimationFrame(frame); }
+  }
+  fig.addEventListener('click',scare);
+})();
+</script>
+</body>
 </html>
