@@ -418,9 +418,37 @@ p.end-ai a.ai-proto{color:#191A18!important;font-weight:500}
   .mc-sheet{padding-bottom:calc(28px + env(safe-area-inset-bottom))}
 }
 </style>
-</head>
-<body><aside class="rail"><div class="rail-in">
-<a class="mark" href="index.html" aria-label="Amrit Kumar, home">a</a>
+<style id="nav-sync">
+/* one logo and one menu on every page: same size, same place, same three links */
+:root{--nz:1}
+@media(min-width:1200px){:root{--nz:.9}}
+html body a.site-mark,html body header#nav a.mark{position:fixed !important;z-index:60 !important;top:calc(34px*var(--nz)) !important;left:max(calc(24px*var(--nz)),calc(50% - 660px*var(--nz))) !important;width:calc(40px*var(--nz)) !important;height:calc(40px*var(--nz)) !important;font-size:calc(20px*var(--nz)) !important;line-height:1 !important;margin:0 !important;overflow:visible !important}
+html body aside.rail a.mark{position:relative !important;width:calc(40px*var(--nz)) !important;height:calc(40px*var(--nz)) !important;font-size:calc(20px*var(--nz)) !important;line-height:1 !important;overflow:visible !important;flex:none !important}
+html body a.site-mark::after,html body header#nav a.mark::after,html body aside.rail a.mark::after{content:"Amrit";position:absolute;left:calc(100% + 14px*var(--nz));top:50%;transform:translateY(-50%);font:500 calc(18px*var(--nz))/1 'Inter',sans-serif;letter-spacing:0;color:#191A18;white-space:nowrap}
+html body nav.site-menu,html body header#nav nav,html body nav.sn-menu{position:absolute !important;z-index:61 !important;top:calc(50px*var(--nz)) !important;right:max(calc(24px*var(--nz)),calc(50% - 540px*var(--nz))) !important;left:auto !important;bottom:auto !important;display:flex !important;gap:calc(28px*var(--nz)) !important;margin:0 !important;padding:0 !important;font:400 calc(15.5px*var(--nz))/calc(22px*var(--nz)) 'Inter',sans-serif !important;letter-spacing:0 !important;text-transform:none !important;background:none !important}
+html body nav.site-menu a,html body header#nav nav a,html body nav.sn-menu a{font:inherit !important;letter-spacing:0 !important;color:#5F625C !important;text-decoration:none !important}
+html body nav.menu a,html body nav.site-menu a,html body header#nav nav a,html body nav.sn-menu a{padding:10px 0 !important;margin:-10px 0 !important}
+html body nav.menu a:hover,html body nav.site-menu a:hover,html body header#nav nav a:hover,html body nav.sn-menu a:hover{color:#191A18 !important}
+html body nav.menu a[aria-current],html body nav.site-menu a[aria-current],html body header#nav nav a[aria-current],html body nav.sn-menu a[aria-current]{color:#191A18 !important;text-decoration:underline !important;text-decoration-thickness:1px !important;text-underline-offset:7px !important}
+html body header#nav{position:static !important;background:transparent !important;border:0 !important;box-shadow:none !important;-webkit-backdrop-filter:none !important;backdrop-filter:none !important}
+html body header#nav .w{min-height:76px}
+html body nav.sn-menu.sn-rail{display:none !important}
+html body nav.site-menu,html body header#nav nav,html body nav.sn-menu{-webkit-backdrop-filter:none !important;backdrop-filter:none !important;box-shadow:none !important;border:0 !important;border-radius:0 !important}
+html body nav.site-menu::before,html body nav.site-menu::after{display:none !important}
+@media(min-width:761px){html body .modeswitch{top:calc(92px*var(--nz)) !important}}
+.zp .meta a,.crumb{color:inherit;text-decoration:none;border-bottom:1px solid #9A988F}
+@media(max-width:760px){
+html body a.site-mark,html body header#nav a.mark{position:absolute !important;top:25px !important;left:24px !important;width:52px !important;height:52px !important;font-size:25px !important}
+html body aside.rail a.mark{width:36px !important;height:36px !important;font-size:18px !important}
+html body a.site-mark::after,html body header#nav a.mark::after,html body aside.rail a.mark::after{font-size:16px;left:calc(100% + 10px)}
+html body nav.site-menu,html body header#nav nav,html body nav.sn-menu{top:38px !important;gap:18px !important}
+html body nav.sn-menu.sn-page.has-rail{display:none !important}
+html body aside.rail .rail-in{position:relative !important}
+html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
+}
+</style></head>
+<body><nav class="sn-menu sn-page has-rail" aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav><aside class="rail"><div class="rail-in">
+<a class="mark" href="index.html" aria-label="Amrit Kumar, home">a</a><nav class="sn-menu sn-rail" aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
 <ol class="toc">
 <li class="st"><span class="dot" aria-hidden="true"></span><a href="#chapter-1">Where it started</a></li>
 <li class="st"><span class="dot" aria-hidden="true"></span><a href="#chapter-2">Same finding, different urgency</a></li>
