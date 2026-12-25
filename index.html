@@ -3631,7 +3631,13 @@ html body .hv p.hv-go a[href^="#"]:hover svg{transform:translateY(3px)}
 </style>
 <style id="tree-birds-css">/* click the tree: birds fly out. The canvas sits above the page and lets clicks through */
 canvas.tree-birds{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:90}
-html body .hv-art{cursor:pointer}
+html body .hv-art{cursor:pointer;position:relative}
+/* the line under the tree. On wide screens it hangs below the root without moving the tree; on phones it sits in the flow */
+html body .hv-art figcaption.tree-count{margin:14px auto 0;max-width:300px;min-height:54px;text-align:center;font:italic 400 18px/27px 'Crimson Pro',Georgia,serif;color:#6F716A;-webkit-user-select:none;user-select:none}
+@media(min-width:981px){html body .hv-art figcaption.tree-count{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:300px;margin-top:16px}}
+html body .hv-art figcaption.tree-count b{font-style:normal;font-weight:600;color:#191A18}
+html body .hv-art .tree-reset{-webkit-appearance:none;appearance:none;background:none;border:0;border-bottom:1px solid transparent;padding:0 0 1px;margin-left:10px;font:500 13px/18px 'Inter',sans-serif;font-style:normal;color:#6F716A;cursor:pointer;transition:color .15s,border-color .15s}
+html body .hv-art .tree-reset:hover,html body .hv-art .tree-reset:focus-visible{color:#191A18;border-bottom-color:#191A18}
 </style>
 </head>
 <body>
@@ -6699,7 +6705,7 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
   var img=fig.querySelector('img'); if(!img) return;
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var cv=null, ctx=null, K=1, birds=[], raf=0, last=0, AC=null, noise=null, master=null;
-  var INK='#1b1c1a', TAU=Math.PI*2, MASTER=0.9, HIT=1, FLAP=0.9;
+  var INK='#1b1c1a', TAU=Math.PI*2, MASTER=1, NOTE=0.085, AIR=0.12;
   function rnd(a,b){ return a+Math.random()*(b-a); }
   function clamp(v,a,b){ return v<a?a:v>b?b:v; }
   function smooth(a,b,v){ v=clamp((v-a)/(b-a),0,1); return v*v*(3-2*v); }
@@ -6718,26 +6724,38 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     cv.width=Math.round(r.width*d); cv.height=Math.round(r.height*d); K=cv.width/r.width; }
   function paper(){ var c=getComputedStyle(document.body).backgroundColor; return (!c||c==='rgba(0, 0, 0, 0)'||c==='transparent')?'#F8F7F3':c; }
 
-  /* ---------- sound: a rustle, then soft wing beats that fade as the birds leave ---------- */
+  /* ---------- sound: a soft run of plucked notes, one per bird, over a breath of air ---------- */
+  var SCALE=[392,440,493.88,587.33,659.25,783.99,880,987.77,1174.66];   /* G major pentatonic, G4 to D6: a warm, low music-box range */
   function audio(){
     if(AC) return AC; var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
     try{ AC=new C(); }catch(e){ return null; }
-    master=AC.createGain(); master.gain.value=MASTER;
-    /* a soft limiter, so five birds flapping at once never clip */
-    if(AC.createDynamicsCompressor){ var lim=AC.createDynamicsCompressor(); lim.threshold.value=-10; lim.knee.value=8; lim.ratio.value=6; lim.attack.value=0.004; lim.release.value=0.14; master.connect(lim); lim.connect(AC.destination); }
-    else master.connect(AC.destination);
+    var out=AC.createGain(), dl=AC.createDelay(1), lp=AC.createBiquadFilter(), fb=AC.createGain(), wet=AC.createGain();
+    master=AC.createGain(); master.gain.value=MASTER; out.gain.value=1;
+    /* a faint echo, so the notes ring a little instead of stopping dead */
+    dl.delayTime.value=0.23; lp.type='lowpass'; lp.frequency.value=2600; fb.gain.value=0.3; wet.gain.value=0.22;
+    master.connect(out); master.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(out); out.connect(AC.destination);
     var n=AC.sampleRate, d; noise=AC.createBuffer(1,n,AC.sampleRate); d=noise.getChannelData(0);
     for(var i=0;i<n;i++) d[i]=Math.random()*2-1; return AC;
   }
-  /* one burst of filtered noise: quick rise, then it dies away over about `dur` seconds */
-  function puff(when,dur,type,freq,q,gain,pan){
+  /* one note, like a small music box: a pure tone with a quick bright edge that fades first */
+  function note(when,f,gain,pan){
     if(!AC||AC.state==='closed') return;
-    var s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(), out=g, att=Math.min(0.012,dur*0.2);
-    s.buffer=noise; s.loop=true; f.type=type; f.frequency.value=freq; f.Q.value=q;
-    g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(gain,when+att); g.gain.setTargetAtTime(0,when+att,dur/3);
-    s.connect(f); f.connect(g);
+    var o1=AC.createOscillator(), o2=AC.createOscillator(), g=AC.createGain(), g2=AC.createGain(), out=g;
+    o1.type='sine'; o1.frequency.value=f; o2.type='sine'; o2.frequency.value=f*2;
+    g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(gain,when+0.008); g.gain.setTargetAtTime(0,when+0.008,0.2);
+    g2.gain.setValueAtTime(0.25,when); g2.gain.setTargetAtTime(0,when,0.05);
+    o1.connect(g); o2.connect(g2); g2.connect(g);
     if(pan&&AC.createStereoPanner){ var p=AC.createStereoPanner(); p.pan.value=clamp(pan,-1,1); g.connect(p); out=p; }
-    out.connect(master); s.start(when,Math.random()*0.8); s.stop(when+dur*1.7+0.05);
+    out.connect(master); o1.start(when); o2.start(when); o1.stop(when+1.5); o2.stop(when+1.5);
+  }
+  /* the air the wings move: very quiet, rises and fades, no sharp start */
+  function air(when){
+    if(!AC||AC.state==='closed') return;
+    var s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain();
+    s.buffer=noise; s.loop=true; f.type='bandpass'; f.Q.value=0.7;
+    f.frequency.setValueAtTime(500,when); f.frequency.exponentialRampToValueAtTime(1500,when+0.55);
+    g.gain.setValueAtTime(0,when); g.gain.linearRampToValueAtTime(AIR,when+0.1); g.gain.setTargetAtTime(0,when+0.1,0.22);
+    s.connect(f); f.connect(g); g.connect(master); s.start(when,Math.random()*0.5); s.stop(when+1.5);
   }
 
   /* ---------- one bird ---------- */
@@ -6749,7 +6767,7 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     this.t=-delay; this.seed=rnd(0,99); this.len=rnd(15,20)*K; this.esc=o.esc+rnd(-0.22,0.22);
     this.esc0=(o.esc0==null)?null:o.esc0+rnd(-0.2,0.2); this.tSw=o.tSw||0; this.turnK=o.turnK||1; this.far=o.far?420:0; this.face=Math.cos(a)<0?-1:1; this.f=this.face;
     this.ph=rnd(0,TAU); this.hz=rnd(12.5,15); this.cruise=rnd(330,400)*K;
-    this.flap=true; this.modeT=rnd(0.7,1.0); this.tuck=0; this.bn=Math.floor((this.ph-Math.PI/2)/TAU); this.j=[]; this.jt=0; this.dead=false;
+    this.flap=true; this.modeT=rnd(0.7,1.0); this.tuck=0; this.j=[]; this.jt=0; this.dead=false;
   }
   Bird.prototype.step=function(dt,all,w,h){
     this.t+=dt; if(this.t<0) return; var t=this.t;
@@ -6775,8 +6793,6 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     this.f+=clamp(this.face-this.f,-dt/0.065,dt/0.065);
     this.hz+=((7.2+2*wob(this.seed+7,t))-this.hz)*Math.min(1,dt/0.7);
     if(this.flap) this.ph+=TAU*this.hz*dt;
-    var bn=Math.floor((this.ph-Math.PI/2)/TAU);   /* a new down-stroke each time this number changes */
-    this.beat=this.flap&&bn!==this.bn; this.bn=bn;
     this.jt-=dt; if(this.jt<=0){ this.jt=0.12; for(var k=0;k<24;k++) this.j[k]=rnd(-1,1); }
     var m=140*K, mt=m+this.far*K; if(t>0.35&&(this.x<-m||this.x>w+m||this.y<-mt||this.y>h+m)) this.dead=true;
   };
@@ -6835,13 +6851,21 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
   function frame(now){
     var dt=Math.min(0.034,(now-last)/1000||0.016); last=now; var w=cv.width, h=cv.height, fill=paper(), i, b;
     ctx.clearRect(0,0,w,h);
-    for(i=0;i<birds.length;i++){ b=birds[i]; b.step(dt,birds,w,h);
-      if(b.beat&&AC&&b.t<3){ var vol=Math.pow(1-b.t/3,1.6); puff(AC.currentTime,0.055,'bandpass',rnd(650,1000),0.55,FLAP*vol,((b.x/w)*2-1)*0.8); } }
+    for(i=0;i<birds.length;i++){ b=birds[i]; b.step(dt,birds,w,h); }
     birds=birds.filter(function(q){ return !q.dead; });
     birds.sort(function(a,q){ return q.t-a.t; });
     for(i=0;i<birds.length;i++) birds[i].draw(ctx,fill);
     if(birds.length) raf=requestAnimationFrame(frame); else { raf=0; ctx.clearRect(0,0,w,h); }
   }
+
+  /* ---------- the line under the tree: an invitation first, then a running count with a reset ---------- */
+  var count=0, gen=0, cap=document.createElement('figcaption');
+  cap.className='tree-count'; cap.setAttribute('aria-live','polite');
+  cap.innerHTML='<span class="tree-ask">Shake the tree to see how many birds are hiding inside.</span><span class="tree-got" style="display:none"><b class="tree-n">0</b> birds were hiding inside <button type="button" class="tree-reset">Reset</button></span>';
+  var ask=cap.querySelector('.tree-ask'), got=cap.querySelector('.tree-got'), num=cap.querySelector('.tree-n');
+  function showCount(){ num.textContent=count; ask.style.display=count?'none':''; got.style.display=count?'':'none'; }
+  cap.querySelector('.tree-reset').addEventListener('click',function(e){ e.stopPropagation(); gen++; count=0; showCount(); });
+  fig.appendChild(cap);
 
   var lastP=-1;
   function scare(ev){
@@ -6856,6 +6880,7 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     var elev=rnd(0.12,0.42), R=-elev, L=-Math.PI+elev;
     var away=(hx<cx)?1:-1; if(Math.abs(hx-cx)<rx*0.2) away=Math.random()<0.5?1:-1;
     var dir=(Math.random()<0.65)?away:-away, k=Math.random()<0.5?2:3, stray=Math.random()<0.35;
+    var gap=rnd(0.075,0.095), starts=[];
     for(i=0;i<n;i++){ var a=rnd(0,TAU), d=Math.sqrt(Math.random());
       var x=cx+Math.cos(a)*rx*d, y=cy+Math.sin(a)*ry*d;
       x+=(hx-x)*0.25; y+=(hy-y)*0.2; y=Math.min(y,cy+ry*0.7);
@@ -6863,10 +6888,14 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
       else if(p===1){ dd=(i<k)?dir:-dir; o={esc:dd>0?R:L,side:dd}; }                  /* the group splits left and right */
       else if(p===2){ o={esc:dir>0?R:L,esc0:dir>0?-Math.PI+0.06:-0.06,tSw:rnd(0.34,0.52),turnK:0.8,side:-dir,lo:0.95,hi:1.4,far:1}; }  /* out one side, wheel over the tree, leave the other */
       else { o={esc:-Math.PI/2+rnd(-0.8,0.8),lo:0.15,hi:0.8}; }                         /* straight up and out the top, fanning apart */
-      birds.push(new Bird(x,y,cx,cy,i*rnd(0.04,0.1)+(i?0.03:0),o)); }
-    if(audio()){ if(AC.state==='suspended') AC.resume(); var t0=AC.currentTime;
-      puff(t0,0.16,'bandpass',700,0.7,0.55*HIT,0); puff(t0,0.38,'highpass',2200,0.5,0.42*HIT,0);   /* the knock, then the leaves */
-      puff(t0+0.07,0.5,'bandpass',4800,0.8,0.22*HIT,0); puff(t0+0.16,0.25,'highpass',3000,0.5,0.2*HIT,0); }
+      var dly=i?Math.max(0,i*gap+rnd(-0.012,0.012)):0; starts.push([dly,x]);
+      birds.push(new Bird(x,y,cx,cy,dly,o)); }
+    /* the count goes up by one as each bird leaves */
+    (function(g){ starts.forEach(function(q){ setTimeout(function(){ if(g===gen){ count++; showCount(); } },q[0]*1000); }); })(gen);
+    /* one note as each bird leaves, climbing the scale; where it starts and which steps it skips change every click */
+    if(audio()){ if(AC.state==='suspended') AC.resume(); var t0=AC.currentTime+0.02, ni=Math.floor(rnd(0,3.99));
+      air(t0);
+      for(i=0;i<starts.length;i++){ note(t0+starts[i][0],SCALE[Math.min(ni,SCALE.length-1)],NOTE*(1-0.07*i),((starts[i][1]/cv.width)*2-1)*0.5); ni+=(Math.random()<0.3)?2:1; } }
     if(!raf){ last=performance.now(); raf=requestAnimationFrame(frame); }
   }
   fig.addEventListener('click',scare);
