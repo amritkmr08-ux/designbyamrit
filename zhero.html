@@ -59,7 +59,7 @@ body::after{content:""; position:fixed; inset:0; pointer-events:none; z-index:90
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='3'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E")}
 html body a.mark{position:fixed;top:34px;left:max(24px,calc(50% - 660px));width:40px;height:40px;font-size:20px;color:#fff}
 .menu{top:50px;right:max(24px,calc(50% - 540px));gap:28px;font:400 15.5px/22px 'Inter',sans-serif}
-.zp{max-width:938px;padding-top:120px;--sp-s:12px;--sp-m:16px;--sp-l:28px;--sp-xl:48px;--sp-2xl:88px}
+.zp{max-width:938px;padding-top:120px;--sp-s:14px;--sp-m:24px;--sp-l:40px;--sp-xl:64px;--sp-2xl:128px}
 .zp h1{font:420 44px/50px 'Crimson Pro',Georgia,serif;letter-spacing:-1.2px}
 .zp > p,.zp > h2,.zp > ul.facts,.zp .lede{max-width:680px}
 /* lists end with a closing line */
@@ -75,14 +75,14 @@ html body a.mark{position:fixed;top:34px;left:max(24px,calc(50% - 660px));width:
 .zp > p.lbl + *{margin-top:0 !important}
 .zp > p.note{margin-top:var(--sp-s) !important}
 .zp > figure + figure,.zp > figure + div.two,.zp > div.two + figure,.zp > div.two + div.two{margin-top:var(--sp-xl) !important}
-.zp > .sw + .sw,.zp > .loop + .backs,.zp > .scroll + .key{margin-top:var(--sp-m) !important}
+.zp > .sw + .sw,.zp > .loop + .backs,.zp > .scroll + .key{margin-top:16px !important}
 .zp > .wm{margin-top:var(--sp-xl) !important}
 .zp > p.back{margin-top:var(--sp-m) !important}
 .zp > p.back:last-child{margin-top:var(--sp-xl) !important}
 .zp .two{margin-top:0}
 .zp figcaption{margin-top:10px}
 .zp > h2 + *,.zp > h2 + figure,.zp > h2 + div,.zp > .top{margin-top:0 !important}
-@media(max-width:860px){.zp{--sp-l:24px;--sp-xl:36px;--sp-2xl:64px}}
+@media(max-width:860px){.zp{--sp-m:20px;--sp-l:32px;--sp-xl:48px;--sp-2xl:96px}}
 @media(max-width:760px){:root{--page:#EFEFEC}html body a.mark{position:absolute;top:25px;left:24px;width:52px;height:52px;font-size:25px}.menu{top:38px;gap:18px;font-size:15.5px;line-height:22px}.zp{padding-top:96px}.zp h1{font-size:36px;line-height:42px;letter-spacing:-.8px}}
 </style><style id="nav-sync">
 /* one logo and one menu on every page: same size, same place, same three links */
@@ -112,6 +112,9 @@ html body aside.rail .rail-in{position:relative !important}
 html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
 }
 </style><style id="zh-inside">.zp b{font-weight:500;color:var(--ink)}.zp svg.venn-m{display:none}@media(max-width:760px){.zp svg.venn-d{display:none !important}.zp svg.venn-m{display:block}}</style>
+<style id="mark-scroll">/* below 1200px wide the fixed logo sat on top of the text while scrolling: let it scroll away */
+@media(max-width:1199px){html body a.mark,html body a.site-mark,html body header#nav a.mark{position:absolute !important}}
+</style>
 </head><body>
 <a class="mark" href="index.html" aria-label="Amrit Kumar, home">a</a>
 <nav class="menu"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>

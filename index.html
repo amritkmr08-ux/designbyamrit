@@ -3580,6 +3580,14 @@ html body footer.rf2 > img.rf2-w{width:260px !important}
 html body .cc-head .cc-more{display:none}
 html body main#work section#curiocast{margin-top:90px !important}
 }
+/* 25 Dec: more air between the big blocks on desktop, and the logo scrolls away so it never sits on the text */
+@media(min-width:761px){
+html body a.mark.mark{position:absolute !important}
+html body main#work section.hv.hv{margin-top:150px !important;row-gap:96px !important}
+html body main#work section#writing{margin-top:262px !important}
+html body main#work section#curiocast{margin-top:256px !important}
+html body footer.rf2{padding-top:280px !important}
+}
 </style><style id="nav-sync">
 /* one logo and one menu on every page: same size, same place, same three links */
 :root{--nz:1}
@@ -3607,7 +3615,14 @@ html body nav.sn-menu.sn-page.has-rail{display:none !important}
 html body aside.rail .rail-in{position:relative !important}
 html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
 }
-</style></head>
+</style><style id="hv-go-css">/* one clear way on per block: dark, with an arrow. -> a page on this site, down-arrow = further down this page */
+html body .hv p.hv-go{margin:20px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 24px;font:500 16px/24px 'Inter',sans-serif;color:#191A18}
+html body .hv p.hv-go a{color:#191A18;white-space:nowrap;text-decoration:none;display:inline-flex;align-items:center;border-bottom:1px solid #191A18;padding-bottom:3px}
+html body .hv p.hv-go a svg{display:inline-block;vertical-align:-1px;margin-left:7px;transition:transform .2s}
+html body .hv p.hv-go a:hover svg{transform:translateX(3px)}
+html body .hv p.hv-go a[href^="#"]:hover svg{transform:translateY(3px)}
+</style>
+</head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tone-hi" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncG type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncB type="table" tableValues="0 0.25 0.45 0.58 0.66"/></feComponentTransfer></filter></svg>
 
@@ -3691,11 +3706,11 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 <main id="work">
   
 <section class="hv" aria-label="In short">
-<div class="hv-b hv-work"><h3>work</h3><p>I&rsquo;m a Senior UX Designer at <a href="https://www.sirion.ai/" target="_blank" rel="noopener">Sirion</a>, where legal teams at companies like IBM and Vodafone manage <b>7M+ contracts</b>. I design how they check AI answers before they act on them. The AI contract review I designed took month-four retention <b>from 5% to 23%</b>.</p><p>Before that, at <a href="https://www.airtel.in/" target="_blank" rel="noopener">Airtel Thanks</a>, I redesigned help and support, used by <b>3M+ people a day</b>. Calls dropped <b>9%</b>.</p><p class="hv-m">The <a href="work.html">work page</a> has the projects.</p></div>
+<div class="hv-b hv-work"><h3>work</h3><p>I&rsquo;m a Senior UX Designer at Sirion, where legal teams at companies like IBM and Vodafone manage <b>7M+ contracts</b>. I design how they check AI answers before they act on them. The AI contract review I designed took month-four retention <b>from 5% to 23%</b>.</p><p>Before that, at Airtel Thanks, I redesigned help and support, used by <b>3M+ people a day</b>. Calls dropped <b>9%</b>.</p><p class="hv-go"><a href="work.html" title="Opens the Work page">See the projects<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a></p></div>
 <figure class="hv-art"><img src="closing-tree.webp" alt="My own ink drawing of a tree" style="width:100%;display:block;animation:none;transform:none"></figure>
-<div class="hv-b hv-writing"><h3>writing</h3><p>I write about designing for AI: when an AI should speak, and what the screen should show when AI does the work. The essays are on <a href="https://medium.com/@amritkmr08" target="_blank" rel="noopener">Medium</a> and <a href="https://getcuriofinds.com" target="_blank" rel="noopener">Curiofinds</a>.</p><p class="hv-m">The latest three are just below.</p></div>
-<div class="hv-b hv-talks"><h3>talks</h3><p>My concept for AI-assisted contract redlining was picked for a <b>Lightning Talk at UX India 2023</b> in Bengaluru. I also make <a href="#curiocast" class="to-cc">Curiocast</a>, a short podcast on design and AI, in English and Hinglish.</p><p class="hv-m">The <a href="about.html#talk">concept video</a> is on the About page.</p></div>
-<div class="hv-b hv-side"><h3>side projects</h3><p>When there&rsquo;s time left over, I build. <a href="https://getcuriofinds.com/about" target="_blank" rel="noopener">Curiofinds</a> puts good ideas about design, product and AI on one wall, each linked to its source; I designed it and built it with Claude and ChatGPT. Before all this, I co-founded <a href="zhero.html">Zhero Denim</a>, a bag brand.</p><p class="hv-m">The <a href="zhero.html">Zhero story</a> has the launch photos.</p></div>
+<div class="hv-b hv-writing"><h3>writing</h3><p>I write about designing for AI: when an AI should speak, and what the screen should show when AI does the work. The essays are on Medium and Curiofinds.</p><p class="hv-go"><a href="#writing" class="to-sec" title="Jumps down to the essays on this page">Read the latest three<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v10M3 8l4 4 4-4"/></svg></a></p></div>
+<div class="hv-b hv-talks"><h3>talks</h3><p>My concept for AI-assisted contract redlining was picked for a <b>Lightning Talk at UX India 2023</b> in Bengaluru. I also make Curiocast, a short podcast on design and AI, in English and Hinglish.</p><p class="hv-go"><a href="about.html#talk" title="Opens the About page at the video">Watch the concept video<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a><a href="#curiocast" class="to-cc" title="Jumps down to the podcast on this page">Listen to Curiocast<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v10M3 8l4 4 4-4"/></svg></a></p></div>
+<div class="hv-b hv-side"><h3>side projects</h3><p>When there&rsquo;s time left over, I build. Curiofinds puts good ideas about design, product and AI on one wall, each linked to its source; I designed it and built it with Claude and ChatGPT. Before all this, I co-founded Zhero Denim, a bag brand.</p><p class="hv-go"><a href="curiofinds-story.html" title="Opens the Curiofinds case study">Curiofinds story<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a><a href="zhero.html" title="Opens the Zhero case study">Zhero story<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a></p></div>
 </section>
 
   
@@ -6665,5 +6680,5 @@ document.addEventListener("click",function(e){var b=e.target.closest&&e.target.c
 document.querySelectorAll(".cc-lang button").forEach(function(x){x.classList.toggle("on",x===b)});
 document.querySelectorAll("#curiocast .cc-ep").forEach(function(ep){var pb=ep.querySelector(".cc-play");var src=pb.getAttribute("data-src").replace("-hi.mp3",".mp3");var k=src.split("/").pop().replace(".mp3","");var m=M[k];if(!m)return;
 pb.setAttribute("data-src",l==="hi"?src.replace(".mp3","-hi.mp3"):src);ep.querySelector(".cc-tx b").textContent=l==="hi"?m[2]:m[0];ep.querySelector(".cc-tx > span").textContent=l==="hi"?m[3]+" \u00b7 Hinglish":m[1];
-if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});});})();</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.to-cc");if(!a)return;var t=document.getElementById("curiocast");if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});});</script></body>
+if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});});})();</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.to-cc");if(!a)return;var t=document.getElementById("curiocast");if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});});</script><script>document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest("a.to-sec");if(!a)return;var t=document.querySelector(a.getAttribute("href"));if(!t)return;e.preventDefault();window.scrollTo({top:t.getBoundingClientRect().top+scrollY-90,behavior:"smooth"});});</script></body>
 </html>

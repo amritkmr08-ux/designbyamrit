@@ -3506,7 +3506,10 @@ html body nav.sn-menu.sn-page.has-rail{display:none !important}
 html body aside.rail .rail-in{position:relative !important}
 html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
 }
-</style></head>
+</style><style id="mark-scroll">/* below 1200px wide the fixed logo sat on top of the text while scrolling: let it scroll away */
+@media(max-width:1199px){html body a.mark,html body a.site-mark,html body header#nav a.mark{position:absolute !important}}
+</style>
+</head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tone-hi" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncG type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncB type="table" tableValues="0 0.25 0.45 0.58 0.66"/></feComponentTransfer></filter></svg>
 
