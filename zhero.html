@@ -215,4 +215,12 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 <p class="back"><a href="work.html">Back to the work page.</a></p>
 </main>
 <footer class="mini-f" aria-label="Footer"><p>Amrit Kumar &middot; <a href="mailto:amritkmr08@gmail.com">amritkmr08@gmail.com</a> &middot; &copy; 2026 &middot; drawings by hand</p></footer>
+<style id="grid-edges">/* the logo and the menu sit the same distance from the centre, on the edges of the home page's four blocks */
+@media(min-width:761px){
+html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#nav a.mark{left:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important}
+html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
+}
+/* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
+html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
+</style>
 </body></html>

@@ -236,6 +236,17 @@ html body nav.sn-menu.sn-page.has-rail{display:none !important}
 html body aside.rail .rail-in{position:relative !important}
 html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
 }
+</style><style id="about-how-css">
+@media(min-width:1001px){
+html body .how-line{position:relative;padding-top:84px;margin-top:8px}
+html body .how-line .how-g{margin:0;column-gap:32px;border-top:1.3px solid #191A18;position:relative}
+html body .how-line .how-g li{border-top:0;padding-top:22px;position:relative}
+html body .how-line .how-g li::before{content:'';position:absolute;left:0;top:-5.5px;width:10px;height:10px;border-radius:50%;background:#191A18}
+html body .how-line .how-g li:not(:last-child)::after{content:'';position:absolute;right:-20px;top:-5px;width:8px;height:8px;border-top:1.3px solid #191A18;border-right:1.3px solid #191A18;transform:rotate(45deg);background:#F8F7F3}
+html body .how-line .how-ret{position:absolute;left:0;top:14px;width:100%;height:70px;overflow:visible}
+html body .how-line .how-ret-tip{position:absolute;left:-1px;top:63px;width:12px;height:12px}
+}
+@media(max-width:1000px){ html body .how-line .how-ret,html body .how-line .how-ret-tip{display:none} }
 </style></head>
 <body>
 <header class="nav" id="nav"><div class="w">
@@ -273,7 +284,7 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 
 <section class="sec" id="process" style="padding-top:0"><div class="w">
   <p class="lab">How I work now</p>
-  <ol class="how-g"><li class="rv"><p class="lab">01 &middot; What do I believe?</p><h3>Hypothesis</h3><p>I sit with the people doing the work and write down what I think is true, before I draw anything.</p></li><li class="rv"><p class="lab">02 &middot; Make it real</p><h3>Build</h3><p>A working prototype in HTML, built with AI tools, so people react to the real thing instead of a picture of it.</p></li><li class="rv"><p class="lab">03 &middot; What happens?</p><h3>Test</h3><p>The people who do the work try it on their own tasks. What they do counts for more than what they say.</p></li><li class="rv"><p class="lab">04 &middot; Change it</p><h3>Iterate</h3><p>Change the solution, not the slide. Then start the next round.</p></li></ol>
+  <div class="how-line"><svg class="how-ret" viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true" fill="none" stroke="#191A18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"><path d="M773 66C773 10 760 6 700 6H60C14 6 4 20 4 54" vector-effect="non-scaling-stroke"/></svg><svg class="how-ret-tip" viewBox="0 0 12 12" aria-hidden="true" fill="none" stroke="#191A18" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M1 4l5 6 5-6"/></svg><ol class="how-g"><li class="rv"><p class="lab">01 &middot; What do I believe?</p><h3>Hypothesis</h3><p>I sit with the people doing the work and write down what I think is true, before I draw anything.</p></li><li class="rv"><p class="lab">02 &middot; Make it real</p><h3>Build</h3><p>A working prototype in HTML, built with AI tools, so people react to the real thing instead of a picture of it.</p></li><li class="rv"><p class="lab">03 &middot; What happens?</p><h3>Test</h3><p>The people who do the work try it on their own tasks. What they do counts for more than what they say.</p></li><li class="rv"><p class="lab">04 &middot; Change it</p><h3>Iterate</h3><p>Change the solution, not the slide. Then start the next round.</p></li></ol></div>
   <div class="pics">
     <figure class="rv"><img src="process-whiteboard.webp" width="1900" height="1255" loading="lazy" decoding="async" alt="Amrit at a whiteboard mapping smart data capture for real-world contracts: upload and OCR, extraction, key attributes, an AI engine, reasoning that explains why a value was extracted, human-in-the-loop review with confidence scores, repository, integrations and continuous learning, all radiating from a single starting point." /><figcaption>Most of the hard calls are settled on a wall like this, weeks before anyone opens a design tool.</figcaption></figure>
     <figure class="rv"><img src="team-sirion.webp" width="1600" height="996" loading="lazy" decoding="async" alt="Amrit with four colleagues from the Sirion product team, in the office." /><figcaption>With the Sirion product team. Most of what is on this site was argued out with people like these before it was drawn.</figcaption></figure>
@@ -447,6 +458,12 @@ html body .car-l.run button[aria-selected="true"] .pg i{animation:cpg 6s linear 
 @keyframes cpg{to{transform:scaleX(1)}}
 html body .car-p.on{animation:fd .6s var(--ease)}
 @media (max-width:640px){ html body .car-l button{padding-left:0} html body .car-l button::before, html body .car-l .ca, html body .car-l .pg{display:none} }
+</style>
+<style id="grid-edges">/* the logo and the menu sit the same distance from the centre, on the edges of the home page's four blocks */
+@media(min-width:761px){
+html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#nav a.mark{left:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important}
+html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
+}
 </style>
 </body>
 </html>

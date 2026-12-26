@@ -701,4 +701,10 @@ readAloud('tbar-ae','.case');
   addEventListener('scroll',upd,{passive:true}); upd();
 })();
 </script>
+<style id="grid-edges">/* the logo and the menu sit the same distance from the centre, on the edges of the home page's four blocks */
+@media(min-width:761px){
+html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#nav a.mark{left:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important}
+html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
+}
+</style>
 </body></html>

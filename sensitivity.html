@@ -4712,5 +4712,13 @@ html body .ov .w5c figcaption, html body .ov .w5c p.tst-note{font-size:13px !imp
 <script>/* copy each section number into its heading so they share one line */
 document.querySelectorAll('.ch > p.ch-n').forEach(function(n){ var h=n.nextElementSibling; if(!h || h.tagName!=='H3') return;
   var t=''; n.childNodes.forEach(function(c){ if(c.nodeType===3) t+=c.textContent; }); t=t.trim(); if(t) h.setAttribute('data-n', t); });</script>
+<style id="grid-edges">/* the logo and the menu sit the same distance from the centre, on the edges of the home page's four blocks */
+@media(min-width:761px){
+html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#nav a.mark{left:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important}
+html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
+}
+/* on these two pages the text starts close to the left edge, so the logo scrolls away with the page instead of floating over the text */
+@media(min-width:1200px){html body a.site-mark,html body a.mark{position:absolute !important}}
+</style>
 </body>
 </html>

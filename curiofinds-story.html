@@ -319,6 +319,48 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 </style><style id="mark-scroll">/* below 1200px wide the fixed logo sat on top of the text while scrolling: let it scroll away */
 @media(max-width:1199px){html body a.mark,html body a.site-mark,html body header#nav a.mark{position:absolute !important}}
 </style>
+<style id="cf-find-css">/* end of the page: the Instagram icon (Amrit's own file) and one line, both one link to Instagram */
+.zp > p.find{margin-top:var(--sp-xl) !important;margin-bottom:0 !important}
+.zp > p.find + p.back:last-child{margin-top:var(--sp-l) !important}
+.zp p.find a{display:inline-flex;align-items:center;gap:14px;text-decoration:none;color:var(--ink)}
+.zp p.find img{width:44px;height:44px;display:block;flex:none}
+.zp p.find span{display:flex;flex-direction:column;align-items:flex-start}
+.zp p.find b{display:inline-flex;align-items:center;gap:7px;font:500 16px/22px 'Inter',sans-serif;color:var(--ink);border-bottom:1px solid transparent;transition:border-color .15s}
+.zp p.find i{font:400 13px/18px 'Inter',sans-serif;font-style:normal;color:#767972;margin-top:2px}
+.zp p.find svg{transition:transform .2s}
+.zp p.find a:hover b,.zp p.find a:focus-visible b{border-bottom-color:var(--ink)}
+.zp p.find a:hover svg{transform:translate(2px,-2px)}
+</style>
+<style id="cf-films-css">/* top of the page: two films in one strip. The film in front is full size and a slice of the next one
+   shows beside it, so it is plain there is more. Swipe, click the slice, or use the arrows and dots.
+   --fw film width, --pk how much of the next film shows, --gp the gap between them */
+.zp .films{--fw:460px;--gp:16px;--pk:88px}
+@media(max-width:1199px){.zp .films{--fw:280px;--gp:12px;--pk:calc(48px + clamp(0px,50vw - 453px,60px))}}
+@media(max-width:860px){.zp .films{max-width:none !important;--fw:min(340px,calc(100vw - 92px));--pk:calc(min(424px,100vw - 24px) - var(--fw) - 12px)}}
+.zp .films .films-track{display:flex;gap:var(--gp);width:calc(var(--fw) + var(--gp) + var(--pk));overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 34px),transparent)}
+.zp .films .films-track::-webkit-scrollbar{display:none}
+.zp .films .films-track::after{content:"";flex:0 0 var(--pk)}
+.zp .films .films-track:focus-visible{outline:2px solid #191A18;outline-offset:3px}
+.zp .films .films-slide{flex:0 0 var(--fw);min-width:0;scroll-snap-align:start;scroll-snap-stop:always;transition:opacity .25s}
+.zp .films .films-slide:not(.is-on){opacity:.6;cursor:pointer}
+.zp .films .films-slide:not(.is-on):hover{opacity:.85}
+.zp .films .films-slide:not(.is-on) video{pointer-events:none}
+.zp .films .films-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:12px;width:var(--fw);max-width:100%}
+.zp .films .films-nav > button{-webkit-appearance:none;appearance:none;background:none;border:0;padding:0;width:32px;height:32px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#191A18;cursor:pointer;transition:background .15s,opacity .15s}
+.zp .films .films-nav > button:hover{background:rgba(25,26,24,.07)}
+.zp .films .films-nav > button:disabled{opacity:.28;cursor:default;background:none}
+.zp .films .films-dots{display:inline-flex;align-items:center;gap:8px}
+.zp .films .films-dots button{-webkit-appearance:none;appearance:none;border:0;padding:0;width:7px;height:7px;border-radius:50%;background:#C9CAC4;cursor:pointer;position:relative;transition:background .15s}
+.zp .films .films-dots button::after{content:"";position:absolute;left:-7px;right:-7px;top:-12px;bottom:-12px}
+.zp .films .films-dots button.on{background:#191A18}
+/* the third film is tall (9:16); it is shown in the same 4:5 frame, cut a little more at the bottom than the top so its captions stay in view. Full screen shows all of it */
+.zp .films .films-slide.v916 video{object-position:50% 28%}
+.zp .films figcaption{display:block !important;padding:0 !important;text-align:center;min-height:44px;margin-top:6px !important;width:var(--fw);max-width:100%}
+</style>
+<style id="video-fs-css">/* full screen: show the whole film, centred, with black around it. Without this the film keeps its cropped shape and gets cut */
+video:fullscreen{object-fit:contain !important;aspect-ratio:auto !important;border-radius:0 !important;outline:0 !important;background:#000 !important}
+video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !important;border-radius:0 !important;outline:0 !important;background:#000 !important}
+</style>
 </head><body>
 <a class="mark" href="index.html" aria-label="Amrit Kumar, home">a</a>
 <nav class="menu"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
@@ -329,7 +371,7 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 <p class="lede">A discovery feed for designers and product people. AI turns good articles into short idea cards, and code checks each card against its article before it goes live. I designed it, wrote its rules, and built it with Claude, ChatGPT and Codex.</p>
 <p class="links"><a href="https://getcuriofinds.com" target="_blank" rel="noopener">Visit Curiofinds &#8599;</a><a href="https://getcuriofinds.com/about" target="_blank" rel="noopener">How a card is made &#8599;</a></p>
 </div>
-<figure class="topfilm"><video src="curiofinds/cf-brand-film.mp4" poster="curiofinds/cf-brand-film.webp" controls playsinline preload="metadata"></video><figcaption>An introduction to Curiofinds, with Curio. 19 seconds, sound on.</figcaption></figure>
+<figure class="topfilm films" role="group" aria-roledescription="carousel" aria-label="Three Curiofinds films"><div class="films-track" tabindex="0"><div class="films-slide is-on" data-cap="An introduction to Curiofinds, with Curio. 19 seconds, sound on."><video src="curiofinds/cf-brand-film.mp4" poster="curiofinds/cf-brand-film.webp" controls playsinline preload="metadata"></video></div><div class="films-slide" data-cap="Save an idea, share it, and it becomes a board. 22 seconds, sound on."><video src="curiofinds/cf-board-film.mp4" poster="curiofinds/cf-board-film.webp" controls playsinline preload="none"></video></div><div class="films-slide v916" data-cap="Late at night, one window is still lit, and an idea finds its way in. 23 seconds, sound on."><video src="curiofinds/cf-night-film.mp4" poster="curiofinds/cf-night-film.webp" controls playsinline preload="none"></video></div></div><div class="films-nav"><button type="button" class="films-prev" aria-label="Previous film" disabled><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M9 2L4 7l5 5"/></svg></button><span class="films-dots"><button type="button" class="on" aria-label="Film 1 of 3"></button><button type="button" aria-label="Film 2 of 3"></button><button type="button" aria-label="Film 3 of 3"></button></span><button type="button" class="films-next" aria-label="Next film"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 2l5 5-5 5"/></svg></button></div><figcaption aria-live="polite">An introduction to Curiofinds, with Curio. 19 seconds, sound on.</figcaption></figure>
 </div>
 
 <h2>It started as about 50 design ideas, picked by hand</h2>
@@ -589,7 +631,41 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 <h2>What I learned</h2>
 <p>Here the rules mattered more than the screens. A card is only useful if it&rsquo;s true, so most of my decisions were about what a card may say and what gets checked before anyone reads it. I&rsquo;d rather show fewer cards than fill the feed with weak ones.</p>
 
+<p class="find"><a href="https://www.instagram.com/getcuriofinds/" target="_blank" rel="noopener" title="Opens Instagram in a new tab"><img src="curiofinds/instagram-icon.png" alt="" width="44" height="44"><span><b>Find Curiofinds on Instagram<svg aria-hidden="true" width="13" height="13" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10l6-6M5 4h5v5"/></svg></b><i>@getcuriofinds</i></span></a></p>
 <p class="back"><a href="https://getcuriofinds.com" target="_blank" rel="noopener">Open Curiofinds &#8599;</a> &nbsp;&middot;&nbsp; <a href="index.html#curiocast">Listen to Curiocast</a> &nbsp;&middot;&nbsp; <a href="work.html">Back to the work page</a></p>
 </main>
 <footer class="mini-f" aria-label="Footer"><p>Amrit Kumar &middot; <a href="mailto:amritkmr08@gmail.com">amritkmr08@gmail.com</a> &middot; &copy; 2026 &middot; drawings by hand</p></footer>
+<script id="cf-films-js">
+/* the two films at the top: arrows, dots and a swipe all move the same strip; the caption and dots follow it,
+   and a film that slides out of view is paused */
+(function(){
+  var fig=document.querySelector('.films'); if(!fig) return;
+  var track=fig.querySelector('.films-track'), slides=fig.querySelectorAll('.films-slide'), dots=fig.querySelectorAll('.films-dots button');
+  var prev=fig.querySelector('.films-prev'), next=fig.querySelector('.films-next'), cap=fig.querySelector('figcaption'), cur=0, tick=0;
+  function go(i){ i=Math.max(0,Math.min(slides.length-1,i)); track.scrollTo({left:slides[i].offsetLeft-slides[0].offsetLeft,behavior:'smooth'}); }
+  function show(i){
+    if(i===cur) return; cur=i;
+    for(var k=0;k<slides.length;k++){ dots[k].classList.toggle('on',k===i); slides[k].classList.toggle('is-on',k===i); var v=slides[k].querySelector('video'); if(v){ v.controls=(k===i); if(k!==i&&!v.paused) v.pause(); } }
+    prev.disabled=i===0; next.disabled=i===slides.length-1; cap.textContent=slides[i].getAttribute('data-cap');
+  }
+  track.addEventListener('scroll',function(){ if(tick) return; tick=requestAnimationFrame(function(){ tick=0; var w=slides[0].getBoundingClientRect().width||1; show(Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/(slides.length>1?(slides[1].offsetLeft-slides[0].offsetLeft)||w:w))))); }); },{passive:true});
+  /* only the film in front shows its play bar; the slice of the next one stays a clean picture */
+  for(var n=1;n<slides.length;n++){ var nv=slides[n].querySelector('video'); if(nv) nv.controls=false; }
+  prev.addEventListener('click',function(){ go(cur-1); }); next.addEventListener('click',function(){ go(cur+1); });
+  for(var d=0;d<dots.length;d++) (function(i){ dots[i].addEventListener('click',function(){ go(i); });
+    /* the slice of the next film is itself a way to get to it */
+    slides[i].addEventListener('click',function(){ if(i!==cur) go(i); }); })(d);
+})();
+</script>
+<style id="grid-edges">/* the logo and the menu sit the same distance from the centre, on the edges of the home page's four blocks */
+@media(min-width:761px){
+html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#nav a.mark{left:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important}
+html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
+}
+/* the film at the top still ends on the menu edge */
+@media(min-width:1200px){html body .zp > .top{margin-right:-145px !important}}
+@media(min-width:1200px) and (max-width:1299px){html body .zp .films{--pk:40px}}
+/* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
+html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
+</style>
 </body></html>

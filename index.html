@@ -3629,17 +3629,69 @@ html body .hv p.hv-go a svg{display:inline-block;vertical-align:-1px;margin-left
 html body .hv p.hv-go a:hover svg{transform:translateX(3px)}
 html body .hv p.hv-go a[href^="#"]:hover svg{transform:translateY(3px)}
 </style>
+<style id="cc-big-css">/* Curiocast: three covers and an "All episodes" tile, four across on a wide screen, so the row fills the column edge to edge. Title under each cover, play button on the cover */
+@media(min-width:761px){
+html body .cc-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px 24px}
+html body .cc-ep{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:16px;padding:0;align-items:start;align-content:start}
+}
+/* on a phone the same tiles sit in a row you swipe, with the next one showing */
+@media(max-width:760px){
+html body .cc-list{display:flex;gap:14px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;padding-bottom:4px}
+html body .cc-list::-webkit-scrollbar{display:none}
+html body .cc-ep{flex:0 0 68%;min-width:0;scroll-snap-align:start;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;gap:12px;padding:0;align-items:start;align-content:start}
+}
+html body .cc-ep .cc-cov{grid-area:1/1;width:100%;height:auto;aspect-ratio:1/1;border-radius:20px}
+html body .cc-ep .cc-tx{grid-area:2/1;min-width:0}
+html body .cc-ep .cc-play{grid-area:1/1;align-self:end;justify-self:end;margin:0 14px 14px 0;width:46px;height:46px;background:#fff;color:#191A18;box-shadow:0 1px 2px rgba(0,0,0,.10),0 8px 20px -8px rgba(0,0,0,.35);z-index:1;transition:transform .15s}
+html body .cc-ep:hover .cc-play{box-shadow:0 1px 2px rgba(0,0,0,.10),0 8px 20px -8px rgba(0,0,0,.35);transform:scale(1.06)}
+html body .cc-ep.on .cc-play{background:#191A18;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.10),0 8px 20px -8px rgba(0,0,0,.35)}
+html body a.cc-all{display:flex;flex-direction:column;justify-content:flex-end;align-self:start;aspect-ratio:1/1;border-radius:20px;border:1px solid #D9D5CC;padding:20px;box-sizing:border-box;text-decoration:none;color:#191A18;transition:border-color .15s,background .15s}
+html body a.cc-all:hover,html body a.cc-all:focus-visible{border-color:#191A18;background:rgba(25,26,24,.03)}
+html body a.cc-all b{font:420 22px/28px 'Crimson Pro',Georgia,serif;color:#191A18}
+html body a.cc-all span{font:400 14px/20px 'Inter',sans-serif;color:#6B6A65;margin-top:4px}
+@media(min-width:761px){html body .cc-head .cc-more,html body p.cc-open{display:none !important}}
+@media(max-width:760px){html body a.cc-all{flex:0 0 68%;padding:18px}}
+/* footer: more room above and below the row of links */
+html body footer.rf2 .rf2-l{margin-top:64px !important}
+html body footer.rf2 > img.rf2-b{margin-top:140px !important}
+</style>
+<style id="video-fs-css">/* full screen: show the whole film, centred, with black around it. Without this the film keeps its cropped shape and gets cut */
+video:fullscreen{object-fit:contain !important;aspect-ratio:auto !important;border-radius:0 !important;outline:0 !important;background:#000 !important}
+video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !important;border-radius:0 !important;outline:0 !important;background:#000 !important}
+</style>
 <style id="tree-birds-css">/* click the tree: birds fly out. The canvas sits above the page and lets clicks through */
 canvas.tree-birds{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:90}
 html body .hv-art{cursor:pointer;position:relative}
+/* the tree can be dragged side to side. Up and down still scrolls the page on a phone */
+html body .hv-art img{cursor:pointer;touch-action:pan-y;-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+html body .hv-art.is-held img{cursor:grabbing}
 /* the line under the tree. On wide screens it hangs below the root without moving the tree; on phones it sits in the flow */
-html body .hv-art figcaption.tree-count{margin:14px auto 0;max-width:300px;min-height:54px;text-align:center;font:italic 400 18px/27px 'Crimson Pro',Georgia,serif;color:#6F716A;-webkit-user-select:none;user-select:none}
+html body .hv-art figcaption.tree-count{display:block !important;padding:0 !important;margin:14px auto 0;max-width:300px;min-height:54px;text-align:center;font:italic 400 18px/27px 'Crimson Pro',Georgia,serif;color:#6F716A;-webkit-user-select:none;user-select:none}
+@media(max-width:980px){html body .hv-art figcaption.tree-count{min-height:78px}}
 @media(min-width:981px){html body .hv-art figcaption.tree-count{position:absolute;left:50%;top:100%;transform:translateX(-50%);width:300px;margin-top:16px}}
 html body .hv-art figcaption.tree-count b{font-style:normal;font-weight:600;color:#191A18}
-html body .hv-art .tree-reset{-webkit-appearance:none;appearance:none;background:none;border:0;border-bottom:1px solid transparent;padding:0 0 1px;margin-left:10px;font:500 13px/18px 'Inter',sans-serif;font-style:normal;color:#6F716A;cursor:pointer;transition:color .15s,border-color .15s}
-html body .hv-art .tree-reset:hover,html body .hv-art .tree-reset:focus-visible{color:#191A18;border-bottom-color:#191A18}
+html body .hv-art .tree-hi{display:block;margin-top:5px;font:500 13px/18px 'Inter',sans-serif;font-style:normal;color:#6F716A}
+html body .hv-art .tree-hi b{font-weight:600;color:#191A18}
+html body .hv-art .tree-hi.away{display:none !important}
+html body .hv-art .tree-note{display:block;margin-top:5px;font:italic 400 16px/20px 'Crimson Pro',Georgia,serif;color:#191A18}
 </style>
-</head>
+<style id="home-layout-css">
+.lh-band{max-width:890px;margin:96px auto 0}
+html body .lh-band > .lh{max-width:none !important;margin:0 !important;padding:0 !important}
+#lh .lh-h{margin-top:0 !important}
+@media(min-width:1200px){
+#lh.lh{text-align:center;padding-top:280px !important;padding-bottom:0 !important}
+#lh .lh-p{margin-top:32px !important}
+#lh .lh-chip{margin-top:36px !important}
+#lh .lh-h,#lh .lh-p{margin-left:auto !important;margin-right:auto !important}
+html body .lh-band{max-width:none;margin:200px 0 0}
+.lh-band .lh-viz{height:420px}
+html body main#work section.hv.hv.hv{margin-top:220px !important}
+html body main#work section#writing,html body main#work section#curiocast{max-width:none !important;width:auto !important;margin-left:0 !important;margin-right:0 !important;margin-top:200px !important}
+#curiocast .cc-d{max-width:640px}
+html body footer.rf2{padding-top:220px !important}
+}
+</style><style id="writehead-css">#work .blog-l{display:inline-flex;align-items:center;gap:10px;font:600 20px/26px 'Inter',sans-serif !important;color:#191A18 !important}#work .blog-head{align-items:center}</style><style id="bandcap-css">html body .lh-band .lh-cap{margin:14px 0 0;font:italic 400 18px/27px 'Crimson Pro',serif;color:#6F716A;text-align:left}</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tone-hi" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncG type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncB type="table" tableValues="0 0.25 0.45 0.58 0.66"/></feComponentTransfer></filter></svg>
 
@@ -3653,7 +3705,7 @@ html body .hv-art .tree-reset:hover,html body .hv-art .tree-reset:focus-visible{
 <nav class="menu"><a href="work.html">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
 <div class="col" id="top">
 <section class="lh" id="lh" aria-label="Introduction">
-  <div class="lh-vw"><div class="lh-viz" id="lh-viz" aria-hidden="true"></div><button type="button" class="ex-btn lh-ex" data-open="wv" data-ex="diagram" aria-label="Sneak peek: play a short narrated video about this diagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10.3 8.8v6.4l5-3.2z" fill="currentColor" stroke-linejoin="round"/></svg><span>Sneak peek</span></button></div>
+  
   <h1 class="lh-h">I&#8217;ve learnt enterprise users won&#8217;t act on AI answers they can&#8217;t verify.</h1>
   <p class="lh-p">Hey, I&#8217;m <button type="button" class="lh-name" id="lh-name" aria-haspopup="dialog">Amrit Kumar</button>, a Senior UX Designer at Sirion. Ex&nbsp;Airtel. 13 years in design, the last 3 on AI.</p>
   <p class="lh-chip"><i aria-hidden="true"></i>Available for Lead and Staff roles</p>
@@ -3725,20 +3777,21 @@ html body .hv-art .tree-reset:hover,html body .hv-art .tree-reset:focus-visible{
 <section class="hv" aria-label="In short">
 <div class="hv-b hv-work"><h3>work</h3><p>I&rsquo;m a Senior UX Designer at Sirion, where legal teams at companies like IBM and Vodafone manage <b>7M+ contracts</b>. I design how they check AI answers before they act on them. The AI contract review I designed took month-four retention <b>from 5% to 23%</b>.</p><p>Before that, at Airtel Thanks, I redesigned help and support, used by <b>3M+ people a day</b>. Calls dropped <b>9%</b>.</p><p class="hv-go"><a href="work.html" title="Opens the Work page">See the projects<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a></p></div>
 <figure class="hv-art"><img src="closing-tree.webp" alt="My own ink drawing of a tree" style="width:100%;display:block;animation:none;transform:none"></figure>
-<div class="hv-b hv-writing"><h3>writing</h3><p>I write about designing for AI: when an AI should speak, and what the screen should show when AI does the work. The essays are on Medium and Curiofinds.</p><p class="hv-go"><a href="#writing" class="to-sec" title="Jumps down to the essays on this page">Read the latest three<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v10M3 8l4 4 4-4"/></svg></a></p></div>
+<div class="hv-b hv-writing"><h3>writing</h3><p>I write about <b>designing for AI</b>: when an AI should speak, and what the screen should show when AI does the work. The essays are on Medium and Curiofinds.</p><p class="hv-go"><a href="#writing" class="to-sec" title="Jumps down to the essays on this page">Read the latest three<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v10M3 8l4 4 4-4"/></svg></a></p></div>
 <div class="hv-b hv-talks"><h3>talks</h3><p>My concept for AI-assisted contract redlining was picked for a <b>Lightning Talk at UX India 2023</b> in Bengaluru. I also make Curiocast, a short podcast on design and AI, in English and Hinglish.</p><p class="hv-go"><a href="about.html#talk" title="Opens the About page at the video">Watch the concept video<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a><a href="#curiocast" class="to-cc" title="Jumps down to the podcast on this page">Listen to Curiocast<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 2v10M3 8l4 4 4-4"/></svg></a></p></div>
-<div class="hv-b hv-side"><h3>side projects</h3><p>When there&rsquo;s time left over, I build. Curiofinds puts good ideas about design, product and AI on one wall, each linked to its source; I designed it and built it with Claude and ChatGPT. Before all this, I co-founded Zhero Denim, a bag brand.</p><p class="hv-go"><a href="curiofinds-story.html" title="Opens the Curiofinds case study">Curiofinds story<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a><a href="zhero.html" title="Opens the Zhero case study">Zhero story<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a></p></div>
+<div class="hv-b hv-side"><h3>side projects</h3><p>When there&rsquo;s time left over, I build. <b>Curiofinds</b> puts good ideas about design, product and AI on one wall, each linked to its source; I designed it and built it with Claude and ChatGPT. Before all this, I <b>co-founded Zhero Denim</b>, a bag brand.</p><p class="hv-go"><a href="curiofinds-story.html" title="Opens the Curiofinds case study">Curiofinds story<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a><a href="zhero.html" title="Opens the Zhero case study">Zhero story<svg aria-hidden="true" width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h10M8 3l4 4-4 4"/></svg></a></p></div>
 </section>
 
   
   
+    <section class="lh-band" aria-label="Diagram"><div class="lh"><div class="lh-vw"><div class="lh-viz" id="lh-viz" aria-hidden="true"></div><button type="button" class="ex-btn lh-ex" data-open="wv" data-ex="diagram" aria-label="Sneak peek: play a short narrated video about this diagram"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M10.3 8.8v6.4l5-3.2z" fill="currentColor" stroke-linejoin="round"/></svg><span>Sneak peek</span></button></div><p class="lh-cap">One company, 40,000 contracts, and the layers of data inside them.</p></div></section>
     <section class="blog r" id="writing" aria-label="Writing">
-    <div class="blog-head"><span class="blog-l">Writing</span><span class="blog-r"><a class="blog-more" href="https://medium.com/@amritkmr08" target="_blank" rel="noopener">More on Medium <i aria-hidden="true">&#8599;</i></a><span class="blog-nav"><button type="button" class="bn-prev" aria-label="Previous posts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.5 3L4.5 7l4 4"/></svg></button><button type="button" class="bn-next" aria-label="More posts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 3l4 4-4 4"/></svg></button></span></span></div>
+    <div class="blog-head"><span class="blog-l"><svg class="cc-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5.5a3 3 0 0 0-5.5-1.6A3 3 0 0 0 4 7.6a3 3 0 0 0-.6 5.1A3.2 3.2 0 0 0 6 18a3 3 0 0 0 6 .5"/><path d="M12 5.5a3 3 0 0 1 5.5-1.6A3 3 0 0 1 20 7.6a3 3 0 0 1 .6 5.1A3.2 3.2 0 0 1 18 18a3 3 0 0 1-6 .5"/><path d="M12 5.5v13"/><path d="M8 9.5c1.3 0 2.3.8 2.6 2"/><path d="M16 9.5c-1.3 0-2.3.8-2.6 2"/><path d="M7.2 14.6c1-.7 2.4-.6 3.3.2"/><path d="M16.8 14.6c-1-.7-2.4-.6-3.3.2"/></svg>Writing</span><span class="blog-r"><a class="blog-more" href="https://medium.com/@amritkmr08" target="_blank" rel="noopener">More on Medium <i aria-hidden="true">&#8599;</i></a><span class="blog-nav"><button type="button" class="bn-prev" aria-label="Previous posts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8.5 3L4.5 7l4 4"/></svg></button><button type="button" class="bn-next" aria-label="More posts"><svg width="14" height="14" viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M5.5 3l4 4-4 4"/></svg></button></span></span></div>
     <div class="blog-row" id="blog-row"><a class="blog-card" href="https://medium.com/@amritkmr08/when-ai-knows-the-answer-how-does-it-know-when-to-speak-222d795cff4f" target="_blank" rel="noopener"><span class="blog-img"><img src="https://cdn-images-1.medium.com/max/800/1*-NNXgNdqAAGSMo5K4JAcQw.png" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="blog-meta">Medium · Oct 2026 · 13 min read</span><span class="blog-t">When AI Knows the Answer, How Does It Know When to Speak?</span></a><a class="blog-card" href="https://uxplanet.org/when-ai-does-the-work-what-should-the-interface-show-cef03be7797b" target="_blank" rel="noopener"><span class="blog-img"><img src="https://cdn-images-1.medium.com/max/800/1*Z2hVoq7GUCAI3Hzbvm7w-Q.png" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="blog-meta">UX Planet · Oct 2026 · 10 min read</span><span class="blog-t">When AI Does the Work, What Should the Interface Show?</span></a><a class="blog-card" href="https://medium.com/@amritkmr08/how-to-navigate-design-explorations-6e94b2a1068c" target="_blank" rel="noopener"><span class="blog-img"><img src="https://cdn-images-1.medium.com/max/800/1*QYTEOucESE8ChOhybK_iEA.jpeg" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="blog-meta">Medium · Sep 2026 · 6 min read</span><span class="blog-t">How to Navigate Design Explorations</span></a><a class="blog-card" href="https://medium.com/@amritkmr08/the-distance-between-boardroom-and-sketchbook-8bc8fe5453bc" target="_blank" rel="noopener"><span class="blog-img"><img src="https://cdn-images-1.medium.com/max/800/0*iUqXlUtJbKIxVr-J" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="blog-meta">Medium · Sep 2026 · 3 min read</span><span class="blog-t">The Distance Between Boardroom and Sketchbook</span></a><a class="blog-card" href="https://medium.com/@amritkmr08/the-law-of-pr%C3%A4gnanz-for-design-why-your-brain-craves-simplicity-in-design-13699b2c20b5" target="_blank" rel="noopener"><span class="blog-img"><img src="https://cdn-images-1.medium.com/max/800/0*bIvFrXW80u9oHLIY" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="blog-meta">Medium · Sep 2026 · 3 min read</span><span class="blog-t">The Law of Prägnanz for Design. Why Your Brain Craves Simplicity in Design?</span></a><a class="blog-card" href="https://medium.com/@amritkmr08/the-curve-and-the-quiet-crafting-emotion-in-design-5eac5f6d457b" target="_blank" rel="noopener"><span class="blog-img"><img src="https://cdn-images-1.medium.com/max/800/0*JwcJ8XIJJCTNlQnC.jpg" alt="" loading="lazy" referrerpolicy="no-referrer"></span><span class="blog-meta">Medium · Sep 2026 · 7 min read</span><span class="blog-t">The Curve and the Quiet: Crafting Emotion in Design</span></a></div>
   </section><section class="cc" id="curiocast" aria-label="Curiocast">
 <div class="cc-head"><span class="cc-l"><svg class="cc-ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4.5" height="6.5" rx="1.6"/><rect x="16.5" y="14" width="4.5" height="6.5" rx="1.6"/></svg>Curiocast <span class="cc-lang" role="group" aria-label="Language"><button type="button" class="on" data-l="en">English</button><button type="button" data-l="hi">Hinglish</button></span></span><a class="cc-more" href="https://getcuriofinds.com/discussions/" target="_blank" rel="noopener">All episodes <i aria-hidden="true">&#8599;</i></a></div>
 <p class="cc-d">A short podcast on Curiofinds, my side project: one idea about design, product or AI per episode, in English and Hinglish, 4 to 10 minutes each. Press play to listen here.</p>
-<div class="cc-list"><div class="cc-ep"><img class="cc-cov" src="curiocast/cc-design-diagnosis.webp" alt="" loading="lazy"><span class="cc-tx"><b>The design is wrong. But what is?</b><span>4 min</span><i class="cc-bar"><i></i></i></span><button type="button" class="cc-play" data-src="curiocast/cc-design-diagnosis.mp3" aria-label="Play: The design is wrong. But what is?"><svg class="i-play" width="12" height="12" viewBox="0 0 14 14"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><svg class="i-pause" width="12" height="12" viewBox="0 0 14 14"><rect x="3.5" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="7.9" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg></button></div><div class="cc-ep"><img class="cc-cov" src="curiocast/cc-product-design-2027.webp" alt="" loading="lazy"><span class="cc-tx"><b>Product design 2027: judgment is the job</b><span>7 min</span><i class="cc-bar"><i></i></i></span><button type="button" class="cc-play" data-src="curiocast/cc-product-design-2027.mp3" aria-label="Play: Product design 2027: judgment is the job"><svg class="i-play" width="12" height="12" viewBox="0 0 14 14"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><svg class="i-pause" width="12" height="12" viewBox="0 0 14 14"><rect x="3.5" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="7.9" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg></button></div><div class="cc-ep"><img class="cc-cov" src="curiocast/cc-jakobs-law.webp" alt="" loading="lazy"><span class="cc-tx"><b>Jakob&rsquo;s Law: familiar beats clever</b><span>6 min</span><i class="cc-bar"><i></i></i></span><button type="button" class="cc-play" data-src="curiocast/cc-jakobs-law.mp3" aria-label="Play: Jakob&rsquo;s Law: familiar beats clever"><svg class="i-play" width="12" height="12" viewBox="0 0 14 14"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><svg class="i-pause" width="12" height="12" viewBox="0 0 14 14"><rect x="3.5" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="7.9" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg></button></div></div>
+<div class="cc-list"><div class="cc-ep"><img class="cc-cov" src="curiocast/cc-design-diagnosis.webp" alt="" loading="lazy"><span class="cc-tx"><b>The design is wrong. But what is?</b><span>4 min</span><i class="cc-bar"><i></i></i></span><button type="button" class="cc-play" data-src="curiocast/cc-design-diagnosis.mp3" aria-label="Play: The design is wrong. But what is?"><svg class="i-play" width="12" height="12" viewBox="0 0 14 14"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><svg class="i-pause" width="12" height="12" viewBox="0 0 14 14"><rect x="3.5" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="7.9" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg></button></div><div class="cc-ep"><img class="cc-cov" src="curiocast/cc-product-design-2027.webp" alt="" loading="lazy"><span class="cc-tx"><b>Product design 2027: judgment is the job</b><span>7 min</span><i class="cc-bar"><i></i></i></span><button type="button" class="cc-play" data-src="curiocast/cc-product-design-2027.mp3" aria-label="Play: Product design 2027: judgment is the job"><svg class="i-play" width="12" height="12" viewBox="0 0 14 14"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><svg class="i-pause" width="12" height="12" viewBox="0 0 14 14"><rect x="3.5" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="7.9" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg></button></div><div class="cc-ep"><img class="cc-cov" src="curiocast/cc-jakobs-law.webp" alt="" loading="lazy"><span class="cc-tx"><b>Jakob&rsquo;s Law: familiar beats clever</b><span>6 min</span><i class="cc-bar"><i></i></i></span><button type="button" class="cc-play" data-src="curiocast/cc-jakobs-law.mp3" aria-label="Play: Jakob&rsquo;s Law: familiar beats clever"><svg class="i-play" width="12" height="12" viewBox="0 0 14 14"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><svg class="i-pause" width="12" height="12" viewBox="0 0 14 14"><rect x="3.5" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/><rect x="7.9" y="2.5" width="2.6" height="9" rx="1" fill="currentColor"/></svg></button></div><a class="cc-all" href="https://getcuriofinds.com/discussions/" target="_blank" rel="noopener" title="Opens Curiofinds in a new tab"><b>All episodes &#8599;</b><span>On Curiofinds</span></a></div>
 <p class="cc-open"><a href="https://getcuriofinds.com/discussions/" target="_blank" rel="noopener">Open the Curiocast page &#8599;</a></p>
 </section>
 
@@ -6704,8 +6757,8 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
   var fig=document.querySelector('.hv-art'); if(!fig) return;
   var img=fig.querySelector('img'); if(!img) return;
   if(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  var cv=null, ctx=null, K=1, birds=[], raf=0, last=0, AC=null, noise=null, master=null;
-  var INK='#1b1c1a', TAU=Math.PI*2, MASTER=1, NOTE=0.085, AIR=0.12;
+  var cv=null, ctx=null, K=1, birds=[], raf=0, last=0, AC=null, noise=null, master=null, bus=null, wings=null;
+  var INK='#1b1c1a', TAU=Math.PI*2, MASTER=1, NOTE=0.085, AIR=0.12, FLAP=0.75;
   function rnd(a,b){ return a+Math.random()*(b-a); }
   function clamp(v,a,b){ return v<a?a:v>b?b:v; }
   function smooth(a,b,v){ v=clamp((v-a)/(b-a),0,1); return v*v*(3-2*v); }
@@ -6730,7 +6783,9 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     if(AC) return AC; var C=window.AudioContext||window.webkitAudioContext; if(!C) return null;
     try{ AC=new C(); }catch(e){ return null; }
     var out=AC.createGain(), dl=AC.createDelay(1), lp=AC.createBiquadFilter(), fb=AC.createGain(), wet=AC.createGain();
-    master=AC.createGain(); master.gain.value=MASTER; out.gain.value=1;
+    master=AC.createGain(); master.gain.value=MASTER; out.gain.value=1; bus=out;
+    /* the wing beats skip the echo and pass through a filter that takes the crisp top off */
+    wings=AC.createBiquadFilter(); wings.type='lowpass'; wings.frequency.value=2200; wings.Q.value=0.5; wings.connect(bus);
     /* a faint echo, so the notes ring a little instead of stopping dead */
     dl.delayTime.value=0.23; lp.type='lowpass'; lp.frequency.value=2600; fb.gain.value=0.3; wet.gain.value=0.22;
     master.connect(out); master.connect(dl); dl.connect(lp); lp.connect(fb); fb.connect(dl); lp.connect(wet); wet.connect(out); out.connect(AC.destination);
@@ -6747,6 +6802,21 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     o1.connect(g); o2.connect(g2); g2.connect(g);
     if(pan&&AC.createStereoPanner){ var p=AC.createStereoPanner(); p.pan.value=clamp(pan,-1,1); g.connect(p); out=p; }
     out.connect(master); o1.start(when); o2.start(when); o1.stop(when+1.5); o2.stop(when+1.5);
+  }
+  /* one wing beat. Real wings push air, they do not snap: so each beat swells and dies away smoothly (no sharp start),
+     stays in the low and middle range (the bright, crisp part is what sounds like paper), and lasts most of the
+     stroke so the beats of several birds run into each other as a soft whirr. Every beat differs a little in
+     loudness, pitch and timing, and the sound gets quieter the longer a bird has been flying. */
+  var SWELL=(function(){ var a=new Float32Array(24), i; for(i=0;i<24;i++) a[i]=0.5-0.5*Math.cos(TAU*i/23); return a; })();
+  function flap(when,dur,freq,gain,pan){
+    if(!AC||AC.state==='closed'||gain<=0.0005) return;
+    var s=AC.createBufferSource(), f=AC.createBiquadFilter(), g=AC.createGain(), out=g, c=new Float32Array(SWELL.length), i;
+    for(i=0;i<c.length;i++) c[i]=SWELL[i]*gain;
+    s.buffer=noise; s.loop=true; f.type='bandpass'; f.frequency.value=freq; f.Q.value=0.6;
+    g.gain.value=0; g.gain.setValueCurveAtTime(c,when,dur);
+    s.connect(f); f.connect(g);
+    if(pan&&AC.createStereoPanner){ var p=AC.createStereoPanner(); p.pan.value=clamp(pan,-1,1); g.connect(p); out=p; }
+    out.connect(wings); s.start(when,Math.random()*0.8); s.stop(when+dur+0.03);
   }
   /* the air the wings move: very quiet, rises and fades, no sharp start */
   function air(when){
@@ -6767,12 +6837,16 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     this.t=-delay; this.seed=rnd(0,99); this.len=rnd(15,20)*K; this.esc=o.esc+rnd(-0.22,0.22);
     this.esc0=(o.esc0==null)?null:o.esc0+rnd(-0.2,0.2); this.tSw=o.tSw||0; this.turnK=o.turnK||1; this.far=o.far?420:0; this.face=Math.cos(a)<0?-1:1; this.f=this.face;
     this.ph=rnd(0,TAU); this.hz=rnd(12.5,15); this.cruise=rnd(330,400)*K;
-    this.flap=true; this.modeT=rnd(0.7,1.0); this.tuck=0; this.j=[]; this.jt=0; this.dead=false;
+    /* rare birds: 'tail' has long tail streamers, 'flock' is a small bird that flies in formation, 'glide' is a big bird that soars */
+    this.kind=o.kind||''; this.wingK=o.wingK||1; this.hzBase=o.hzBase||7.2; this.wanderK=(o.wanderK==null)?1:o.wanderK;
+    if(o.h!=null){ this.h=o.h; this.vx=Math.cos(o.h)*o.sp*K; this.vy=Math.sin(o.h)*o.sp*K; this.face=Math.cos(o.h)<0?-1:1; this.f=this.face; }
+    if(o.len) this.len=o.len*K; if(o.cruise) this.cruise=o.cruise*K; if(o.hz) this.hz=o.hz;
+    this.flap=true; this.modeT=rnd(0.7,1.0); this.tuck=0; this.bn=Math.floor((this.ph-Math.PI/2)/TAU); this.j=[]; this.jt=0; this.dead=false;
   }
   Bird.prototype.step=function(dt,all,w,h){
     this.t+=dt; if(this.t<0) return; var t=this.t;
     /* where it wants to go: panic first, then the shared way out, with less and less wandering */
-    var wander=wob(this.seed,t*1.6)*(0.95-0.7*smooth(0.2,1.6,t));
+    var wander=wob(this.seed,t*1.6)*(0.95-0.7*smooth(0.2,1.6,t))*this.wanderK;
     var goal=(this.esc0!==null&&t<this.tSw)?this.esc0:this.esc;
     var want=goal+wander, blend=smooth(0.18,0.95,t);
     var turn=angDiff(this.h,want)*blend, maxTurn=(5.5-3.2*smooth(0.3,1.5,t))*this.turnK*dt;
@@ -6781,18 +6855,26 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     sp+=(target-sp)*Math.min(1,dt/0.5);
     /* small birds flap in bursts and fold their wings between them, so the path rises and dips */
     this.modeT-=dt;
-    if(this.modeT<=0){ this.flap=!this.flap; this.modeT=this.flap?rnd(0.34,0.6):(t>0.8?rnd(0.11,0.2):0); if(!this.flap&&this.modeT===0) this.flap=true; }
-    this.tuck+=((this.flap?0:1)-this.tuck)*Math.min(1,dt/0.05);
-    var lift=this.flap?-1:1;
+    if(this.kind==='glide'){
+      /* a big bird beats slowly, then soars on open wings */
+      if(this.modeT<=0){ this.flap=!this.flap; this.modeT=this.flap?rnd(0.6,0.9):(t>0.6?rnd(0.8,1.3):0); if(!this.flap&&this.modeT===0) this.flap=true; }
+      this.tuck=0;
+    } else {
+      if(this.modeT<=0){ this.flap=!this.flap; this.modeT=this.flap?rnd(0.34,0.6):(t>0.8?rnd(0.11,0.2):0); if(!this.flap&&this.modeT===0) this.flap=true; }
+      this.tuck+=((this.flap?0:1)-this.tuck)*Math.min(1,dt/0.05);
+    }
+    var lift=this.flap?-1:(this.kind==='glide'?0.35:1);
     this.vx=Math.cos(this.h)*sp; this.vy=Math.sin(this.h)*sp+lift*60*K*smooth(0.5,1.2,t);
     /* keep a little air between neighbours */
-    for(var i=0;i<all.length;i++){ var o=all[i]; if(o===this||o.t<0) continue; var dx=this.x-o.x, dy=this.y-o.y, d2=dx*dx+dy*dy, r=70*K;
+    for(var i=0;i<all.length;i++){ var o=all[i]; if(o===this||o.t<0||(this.kind==='flock'&&o.kind==='flock')) continue; var dx=this.x-o.x, dy=this.y-o.y, d2=dx*dx+dy*dy, r=70*K;
       if(d2>1&&d2<r*r){ var d=Math.sqrt(d2), push=(1-d/r)*260*K; this.vx+=dx/d*push*dt*4; this.vy+=dy/d*push*dt*4; } }
     this.x+=this.vx*dt; this.y+=this.vy*dt;
     var hc=Math.cos(this.h); if(hc>0.14) this.face=1; else if(hc<-0.14) this.face=-1;
     this.f+=clamp(this.face-this.f,-dt/0.065,dt/0.065);
-    this.hz+=((7.2+2*wob(this.seed+7,t))-this.hz)*Math.min(1,dt/0.7);
+    this.hz+=((this.hzBase+2*wob(this.seed+7,t)*(this.hzBase/7.2))-this.hz)*Math.min(1,dt/0.7);
     if(this.flap) this.ph+=TAU*this.hz*dt;
+    var bn=Math.floor((this.ph-Math.PI/2)/TAU);   /* a new down-stroke each time this number changes */
+    this.beat=this.flap&&bn!==this.bn; this.bn=bn;
     this.jt-=dt; if(this.jt<=0){ this.jt=0.12; for(var k=0;k<24;k++) this.j[k]=rnd(-1,1); }
     var m=140*K, mt=m+this.far*K; if(t>0.35&&(this.x<-m||this.x>w+m||this.y<-mt||this.y>h+m)) this.dead=true;
   };
@@ -6800,14 +6882,15 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     if(this.t<0) return; var t=this.t, far=smooth(0.4,3.6,t), s=this.len*(1-0.36*far)*smooth(-0.02,0.12,t), j=this.j, e=0.022;
     function J(k){ return (j[k]||0)*e; }
     var ph=this.ph+0.35*Math.sin(this.ph), th=Math.sin(ph)*1.12*(1-this.tuck)+(-0.25)*this.tuck;
-    var fold=Math.max(0,Math.cos(ph))*0.75*(1-this.tuck)+0.9*this.tuck, span=1-0.5*this.tuck;
+    var fold=Math.max(0,Math.cos(ph))*0.75*(1-this.tuck)+0.9*this.tuck, span=1-0.5*this.tuck, wk=this.wingK;
+    if(this.kind==='glide'&&!this.flap){ th=0.62+0.06*Math.sin(t*2.2); fold=0.22; span=1; }
     /* the body tilts with the climb but never stands on its tail; a change of side is a quick turn */
     var pitch=clamp(Math.atan2(-Math.sin(this.h),Math.abs(Math.cos(this.h))),-0.9,1.02), fq=Math.abs(this.f)<0.2?(this.f<0?-0.2:0.2):this.f;
     c.save(); c.translate(this.x,this.y); c.scale(fq,1); c.rotate(-pitch); c.scale(s,s);
     c.lineJoin='round'; c.lineCap='round'; c.strokeStyle=INK; c.fillStyle=fill;
     c.globalAlpha=1-0.25*far; var lw=(1.3*K)/s; c.lineWidth=lw;
     function wing(dx,dy,k){
-      var sx=0.2+dx, sy=-0.15+dy, L1=0.78*k*span, L2=1.18*k*span, th2=th-fold;
+      var sx=0.2+dx, sy=-0.15+dy, L1=0.78*k*span*wk, L2=1.18*k*span*wk, th2=th-fold;
       var wx=sx+L1*(-0.2), wy=sy-L1*Math.sin(th);
       var tx=wx+L2*(-0.4-0.12*(1-Math.abs(Math.sin(th2)))), ty=wy-L2*Math.sin(th2);
       var bx=-0.46+dx, by=-0.03+dy, sgn=(ty<sy)?1:-1, i, u, px, py, qx, qy, n=5;
@@ -6826,6 +6909,13 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
     /* far wing, behind the body */
     c.globalAlpha*=0.8; wing(0.1,-0.03,0.9); c.globalAlpha=1-0.25*far;
     /* tail */
+    if(this.kind==='tail'){
+      /* two long tail streamers that ripple as it flies */
+      var wv=Math.sin(t*8+this.seed)*0.28, wv2=Math.sin(t*8+this.seed+1.3)*0.28;
+      c.beginPath(); c.moveTo(-1.2,-0.04); c.bezierCurveTo(-1.9,-0.2-wv,-2.7,0.1+wv,-3.5,-0.06+wv2); c.moveTo(-1.2,0.06); c.bezierCurveTo(-1.9,0.3-wv2,-2.6,0.02+wv2,-3.4,0.26+wv);
+      c.lineWidth=lw*0.95; c.stroke(); c.lineWidth=lw;
+      c.beginPath(); c.ellipse(-3.55,-0.06+wv2,0.16,0.07,0.15,0,TAU); c.ellipse(-3.45,0.24+wv,0.16,0.07,-0.15,0,TAU); c.fill(); c.stroke();
+    }
     c.beginPath(); c.moveTo(-0.7,-0.1); c.lineTo(-1.3+J(0),-0.2+J(1)); c.lineTo(-1.42+J(2),-0.06); c.lineTo(-1.4+J(3),0.08+J(4)); c.lineTo(-1.26,0.18); c.lineTo(-0.7,0.1); c.closePath(); c.fill(); c.stroke();
     c.beginPath(); c.moveTo(-0.82,-0.03); c.lineTo(-1.36,-0.09); c.moveTo(-0.82,0.05); c.lineTo(-1.34,0.08); c.lineWidth=lw*0.7; c.stroke(); c.lineWidth=lw;
     /* body and head */
@@ -6851,7 +6941,10 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
   function frame(now){
     var dt=Math.min(0.034,(now-last)/1000||0.016); last=now; var w=cv.width, h=cv.height, fill=paper(), i, b;
     ctx.clearRect(0,0,w,h);
-    for(i=0;i<birds.length;i++){ b=birds[i]; b.step(dt,birds,w,h); }
+    for(i=0;i<birds.length;i++){ b=birds[i]; b.step(dt,birds,w,h);
+      /* wing beats come in just under the notes, then carry on alone and fade as the birds leave */
+      if(b.beat&&AC&&b.t>0&&b.t<3){ var vol=Math.pow(1-b.t/3,1.6)*(0.35+0.65*smooth(0.05,0.4,b.t));
+        flap(AC.currentTime+rnd(0,0.018),clamp(0.85/b.hz,0.05,0.13),rnd(420,700)*(1-0.12*b.t/3),FLAP*vol*rnd(0.55,1.15),((b.x/w)*2-1)*0.8); } }
     birds=birds.filter(function(q){ return !q.dead; });
     birds.sort(function(a,q){ return q.t-a.t; });
     for(i=0;i<birds.length;i++) birds[i].draw(ctx,fill);
@@ -6861,20 +6954,42 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
   /* ---------- the line under the tree: an invitation first, then a running count with a reset ---------- */
   var count=0, gen=0, cap=document.createElement('figcaption');
   cap.className='tree-count'; cap.setAttribute('aria-live','polite');
-  cap.innerHTML='<span class="tree-ask">Shake the tree to see how many birds are hiding inside.</span><span class="tree-got" style="display:none"><b class="tree-n">0</b> birds were hiding inside <button type="button" class="tree-reset">Reset</button></span>';
-  var ask=cap.querySelector('.tree-ask'), got=cap.querySelector('.tree-got'), num=cap.querySelector('.tree-n');
-  function showCount(){ num.textContent=count; ask.style.display=count?'none':''; got.style.display=count?'':'none'; }
-  cap.querySelector('.tree-reset').addEventListener('click',function(e){ e.stopPropagation(); gen++; count=0; showCount(); });
+  /* one word for the device in hand: "Tap" where the main pointer is a finger, "Click" otherwise */
+  var verb=(window.matchMedia&&matchMedia('(pointer: coarse)').matches)?'Tap':'Click';
+  cap.innerHTML='<span class="tree-ask">'+verb+' the tree to see how many birds are hiding inside.</span><span class="tree-got" style="display:none"><b class="tree-n">0</b> <span class="tree-w">birds</span> set free</span><span class="tree-hi" style="display:none">High score: <b class="tree-best">0</b></span><span class="tree-note" style="display:none"></span>';
+  var ask=cap.querySelector('.tree-ask'), got=cap.querySelector('.tree-got'), num=cap.querySelector('.tree-n'), wrd=cap.querySelector('.tree-w');
+  /* high score: the most birds set free in one visit, kept in this visitor's own browser, like the Chrome dinosaur game */
+  var KEY='treeBirdsHigh', best=0, hi=cap.querySelector('.tree-hi'), bestEl=cap.querySelector('.tree-best');
+  try{ best=parseInt(localStorage.getItem(KEY),10)||0; }catch(_){}
+  function showCount(){
+    num.textContent=count; wrd.textContent=count===1?'bird':'birds'; ask.style.display=count?'none':''; got.style.display=count?'':'none';
+    if(count>best){ best=count; try{ localStorage.setItem(KEY,String(best)); }catch(_){} }
+    /* show the old best only while there is something to beat; when it equals the count it would just repeat the number */
+    bestEl.textContent=best; hi.style.display=(best&&count<best)?'':'none';
+  }
+  showCount();
+  /* when a rare bird flies out, a short line says so for a few seconds, in place of the high score */
+  var pend=0, noteEl=cap.querySelector('.tree-note'), noteT=0;
+  var NOTES={tail:'One of them had a long tail.',flock:'A small flock left together.',glide:'A big bird glided out.'};
+  function tell(k){ clearTimeout(noteT); noteEl.textContent=NOTES[k]; noteEl.style.display=''; hi.classList.add('away');
+    noteT=setTimeout(function(){ noteEl.style.display='none'; hi.classList.remove('away'); },4200); }
   fig.appendChild(cap);
 
   var lastP=-1;
-  function scare(ev){
+  function scare(ev,opt){
     canvas(); if(birds.length>14) return;
     var cr=cv.getBoundingClientRect(), r=img.getBoundingClientRect();
     function X(v){ return (v-cr.left)*K; } function Y(v){ return (v-cr.top)*K; }
     var cx=X(r.left+r.width*0.48), cy=Y(r.top+r.height*0.36), rx=r.width*0.34*K, ry=r.height*0.24*K;
     var hx=ev&&ev.clientX!=null?X(ev.clientX):cx, hy=ev&&ev.clientY!=null?Y(ev.clientY):cy;
-    var n=Math.random()<0.5?4:5, i, p, q, o, dd;
+    var quiet=!!(opt&&opt.quiet), n=(opt&&opt.n)||(Math.random()<0.5?4:5), i, p, q, o, dd;
+    /* rare birds: a long-tailed one now and then, a small flock at 25 and a big bird at 50, then again every 50 */
+    var rare='', total=count+pend;
+    if(!quiet){
+      var mark=Math.floor((total+n)/25), had=Math.floor(total/25);
+      if(mark>had&&mark>=1){ rare=(mark%2===1)?'flock':'glide'; }
+      else if(total>=8&&Math.random()<0.15) rare='tail';
+    }
     do{ q=Math.random(); p=q<0.34?0:q<0.60?1:q<0.82?2:3; }while(p===lastP);
     lastP=p;
     var elev=rnd(0.12,0.42), R=-elev, L=-Math.PI+elev;
@@ -6888,18 +7003,85 @@ if(ep.classList.contains("on")||ep.classList.contains("paused")){pb.click();}});
       else if(p===1){ dd=(i<k)?dir:-dir; o={esc:dd>0?R:L,side:dd}; }                  /* the group splits left and right */
       else if(p===2){ o={esc:dir>0?R:L,esc0:dir>0?-Math.PI+0.06:-0.06,tSw:rnd(0.34,0.52),turnK:0.8,side:-dir,lo:0.95,hi:1.4,far:1}; }  /* out one side, wheel over the tree, leave the other */
       else { o={esc:-Math.PI/2+rnd(-0.8,0.8),lo:0.15,hi:0.8}; }                         /* straight up and out the top, fanning apart */
+      if(rare==='tail'&&i===n-1){ o.kind='tail'; o.len=19; o.hzBase=6; o.cruise=330; }
       var dly=i?Math.max(0,i*gap+rnd(-0.012,0.012)):0; starts.push([dly,x]);
       birds.push(new Bird(x,y,cx,cy,dly,o)); }
+    if(rare==='flock'){
+      /* seven small birds leave together in a loose V, from the top of the tree */
+      var fd=(Math.random()<0.5)?1:-1, fh=fd>0?-rnd(0.35,0.5):-Math.PI+rnd(0.35,0.5), fx=cx+fd*rx*0.2, fy=cy-ry*0.95, ux=Math.cos(fh), uy=Math.sin(fh);
+      for(i=0;i<7;i++){ var rk=Math.ceil(i/2), arm=(i%2)?1:-1, back=rk*26*K, lat=arm*rk*18*K;
+        var bx=fx-ux*back-uy*lat, by=fy-uy*back+ux*lat;
+        var fdl=0.45+rk*0.05; starts.push([fdl,bx]);
+        birds.push(new Bird(bx,by,cx,cy,fdl,{esc:fh,h:fh,sp:430,len:rnd(9.5,11),cruise:430,hzBase:9.5,hz:10,wanderK:0.08,turnK:0.35,kind:'flock'})); }
+    } else if(rare==='glide'){
+      /* one big bird pushes off slowly and soars away */
+      var gd=(Math.random()<0.5)?1:-1, gh=gd>0?-rnd(0.2,0.32):-Math.PI+rnd(0.2,0.32);
+      starts.push([0.35,cx]);
+      birds.push(new Bird(cx+gd*rx*0.15,cy-ry*0.3,cx,cy,0.35,{esc:gh,h:gd>0?-0.9:-Math.PI+0.9,sp:300,len:31,cruise:250,hzBase:3.4,hz:3.6,wingK:1.5,wanderK:0.4,turnK:0.6,kind:'glide'}));
+    }
     /* the count goes up by one as each bird leaves */
-    (function(g){ starts.forEach(function(q){ setTimeout(function(){ if(g===gen){ count++; showCount(); } },q[0]*1000); }); })(gen);
+    if(!quiet){ pend+=starts.length; (function(g){ starts.forEach(function(q){ setTimeout(function(){ pend--; if(g===gen){ count++; showCount(); } },q[0]*1000); }); })(gen); }
+    if(rare) tell(rare);
     /* one note as each bird leaves, climbing the scale; where it starts and which steps it skips change every click */
-    if(audio()){ if(AC.state==='suspended') AC.resume(); var t0=AC.currentTime+0.02, ni=Math.floor(rnd(0,3.99));
+    if(!quiet&&audio()){ if(AC.state==='suspended') AC.resume(); var t0=AC.currentTime+0.02, ni=Math.floor(rnd(0,3.99));
       air(t0);
-      for(i=0;i<starts.length;i++){ note(t0+starts[i][0],SCALE[Math.min(ni,SCALE.length-1)],NOTE*(1-0.07*i),((starts[i][1]/cv.width)*2-1)*0.5); ni+=(Math.random()<0.3)?2:1; } }
+      if(rare) note(t0+0.5,1567.98,NOTE*0.6,0);
+      for(i=0;i<Math.min(starts.length,6);i++){ note(t0+starts[i][0],SCALE[Math.min(ni,SCALE.length-1)],NOTE*(1-0.07*i),((starts[i][1]/cv.width)*2-1)*0.5); ni+=(Math.random()<0.3)?2:1; } }
     if(!raf){ last=performance.now(); raf=requestAnimationFrame(frame); }
   }
-  fig.addEventListener('click',scare);
+  /* ---------- shaking: drag the tree side to side, or pull it and let go ----------
+     The tree leans only while a hand is on it, then springs back. A plain click leaves it still. */
+  var drag=null, dragged=false, ang=0, wraf=0, lastShake=0;
+  function lean(a){ ang=a; img.style.setProperty('transform',a?'rotate('+a.toFixed(2)+'deg)':'none','important'); }
+  function settle(a0){
+    var t0=performance.now(); if(wraf) cancelAnimationFrame(wraf);
+    (function tick(now){ var t=Math.max(0,(now-t0)/1000), a=a0*Math.exp(-t/0.2)*Math.cos(TAU*3.4*t);
+      if(t>0.9||Math.abs(a0)<0.05){ lean(0); wraf=0; return; } lean(a); wraf=requestAnimationFrame(tick); })(t0);
+  }
+  img.draggable=false; img.addEventListener('dragstart',function(e){ e.preventDefault(); });
+  img.style.setProperty('transform-origin','56% 97%','important');
+  img.addEventListener('pointerdown',function(e){
+    if(e.button) return; if(wraf){ cancelAnimationFrame(wraf); wraf=0; }
+    drag={id:e.pointerId,x0:e.clientX,lx:e.clientX,dir:0,run:0,flips:0}; dragged=false; fig.classList.add('is-held');
+    try{ img.setPointerCapture(e.pointerId); }catch(_){}
+  });
+  img.addEventListener('pointermove',function(e){
+    if(!drag||e.pointerId!==drag.id) return;
+    var dx=e.clientX-drag.x0, step=e.clientX-drag.lx, d, now=performance.now(); drag.lx=e.clientX;
+    if(Math.abs(dx)>5) dragged=true;
+    lean(clamp(dx*0.05,-5,5));
+    if(step){ d=step>0?1:-1; if(d===drag.dir) drag.run+=Math.abs(step); else { if(drag.run>=12) drag.flips++; drag.dir=d; drag.run=Math.abs(step); } }
+    /* left, right, left with some travel each way counts as a shake; keep shaking and more fly out */
+    if(drag.flips>=2&&drag.run>=12&&now-lastShake>550){ lastShake=now; drag.flips=0; scare(e); }
+  });
+  function letGo(e){
+    if(!drag||e.pointerId!==drag.id) return; var pulled=Math.abs(e.clientX-drag.x0), now=performance.now();
+    /* pulled to one side and released: the spring back shakes them out */
+    if(e.type==='pointerup'&&dragged&&pulled>=24&&now-lastShake>550){ lastShake=now; scare(e); }
+    drag=null; fig.classList.remove('is-held'); settle(ang); setTimeout(function(){ dragged=false; },60);
+  }
+  img.addEventListener('pointerup',letGo); img.addEventListener('pointercancel',letGo);
+  /* a click still works; the click that ends a drag is ignored so one shake is not counted twice */
+  fig.addEventListener('click',function(e){ if(dragged){ dragged=false; return; } scare(e); });
+  /* a first hint, once: when the tree scrolls into view, two or three birds leave by themselves.
+     No sound (a browser only allows sound after a click or tap) and they are not counted, so the line
+     under the tree still asks for a click */
+  if('IntersectionObserver' in window){
+    var hinted=false, io=new IntersectionObserver(function(es){
+      if(hinted||!es[0].isIntersecting) return; hinted=true; io.disconnect();
+      setTimeout(function(){ if(!count&&!birds.length&&!drag) scare(null,{n:Math.random()<0.5?2:3,quiet:true}); },450);
+    },{threshold:0.6});
+    io.observe(img);
+  }
 })();
 </script>
+<style id="grid-edges">/* the logo and the menu sit the same distance from the centre, on the edges of the home page's four blocks */
+@media(min-width:761px){
+html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#nav a.mark{left:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important}
+html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
+}
+/* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
+html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
+</style>
 </body>
 </html>
