@@ -1,0 +1,58 @@
+/* Curio, the mascot agent. Its layer is drawn at true size even where the page is drawn at 90% */
+#curio-root{position:fixed;left:0;top:0;width:0;height:0;z-index:85;zoom:calc(1 / var(--z,1));font-family:'Inter',sans-serif;-webkit-text-size-adjust:100%;text-align:left;letter-spacing:0}
+#curio-root *{box-sizing:border-box}
+#curio-root p{margin:0;max-width:none}
+.curio-probe{position:absolute;left:1000px;top:0;width:0;height:0}
+.curio-btn{position:absolute;width:88px;height:88px;padding:0;margin:0;border:0;border-radius:24px;background:transparent;touch-action:none;overflow:visible;-webkit-tap-highlight-color:transparent;z-index:2;-webkit-appearance:none;appearance:none}
+.curio-btn:focus{outline:0}
+.curio-btn:focus-visible{outline:2px solid #2F5D46;outline-offset:4px}
+.curio-body{display:flex;align-items:flex-end;justify-content:center;width:88px;height:88px;transform-origin:50% 100%}
+.curio-body img{display:block;height:auto;max-width:none;filter:drop-shadow(0 10px 12px rgba(25,26,24,.18));pointer-events:none;transition:width .4s ease;-webkit-user-select:none;user-select:none}
+.curio-hint{position:absolute;white-space:nowrap;padding:7px 12px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(25,26,24,.06),0 8px 18px -10px rgba(25,26,24,.3);font:500 13px/18px 'Inter',sans-serif;color:#191A18;transition:opacity .5s ease}
+.curio-hint[data-pos="right"]{left:90px;top:10px}
+.curio-hint[data-pos="left"]{right:92px;top:10px}
+.curio-hint[data-pos="corner"]{right:6px;top:-16px}
+.curio-card{position:absolute;width:300px;z-index:1;animation:curioIn .28s ease-out}
+.curio-card[hidden]{display:none !important}
+.curio-glow{position:absolute;left:10%;right:10%;bottom:-16px;height:70%;max-height:120px;border-radius:40px;background:linear-gradient(90deg,#FFB9A6,#D7C2FF,#A9E5D3,#FFE39A);filter:blur(22px);opacity:.6}
+.curio-panel{position:relative;background:#fff;border-radius:22px;box-shadow:0 1px 2px rgba(25,26,24,.05),0 14px 34px -14px rgba(25,26,24,.22);padding:14px 16px 16px 18px}
+.curio-head{display:flex;align-items:center;justify-content:space-between;margin:0 0 6px}
+.curio-name{font:600 12px/16px 'Inter',sans-serif;color:#2F5D46}
+.curio-where{font-weight:400;color:#6F716A}
+.curio-x{width:28px;height:28px;margin:-4px -6px -4px 0;padding:0;border:0;border-radius:50%;background:transparent;color:#6F716A;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-appearance:none;appearance:none}
+.curio-x:hover{color:#191A18;background:#F3F2EE}
+.curio-scroll{max-height:min(280px,calc(100vh - 260px));overflow-y:auto;padding-right:2px}
+#curio-root .curio-text{margin:0 0 10px;font:400 15px/23px 'Inter',sans-serif;color:#191A18}
+.curio-caret{display:inline-block;width:2px;height:15px;margin-left:2px;vertical-align:-2px;background:#2F5D46;animation:curioCaret 1s steps(1) infinite}
+.curio-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#curio-root .curio-note{margin:-4px 0 10px;font:400 12px/17px 'Inter',sans-serif;color:#6F716A}
+.curio-exp{margin:0 0 10px;border-top:1px solid #EEEDE8}
+.curio-job{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #EEEDE8}
+.curio-job span{min-width:0}
+.curio-job b{display:block;font:500 14px/19px 'Inter',sans-serif;color:#191A18;background:none;padding:0}
+.curio-job i{display:block;font:400 13px/18px 'Inter',sans-serif;font-style:normal;color:#6F716A}
+.curio-job em{flex:none;font:400 13px/19px 'Inter',sans-serif;font-style:normal;color:#6F716A}
+#curio-root .curio-ask{font:500 15px/23px 'Inter',sans-serif;color:#191A18}
+.curio-offer{display:flex;align-items:center;flex-wrap:wrap;gap:4px 2px;margin-top:12px}
+.curio-more{margin-left:auto;padding-right:2px}
+.curio-ok{border:0;background:#191A18;color:#fff;font:600 13px/18px 'Inter',sans-serif;padding:10px 22px;border-radius:99px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.curio-ok:hover{background:#2F5D46}
+.curio-no{border:0;background:transparent;color:#6F716A;font:500 13px/18px 'Inter',sans-serif;padding:10px 12px;border-radius:99px;cursor:pointer;-webkit-appearance:none;appearance:none}
+.curio-no:hover{color:#191A18}
+.curio-rows{border-top:1px solid #EEEDE8}
+.curio-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;border:0;border-bottom:1px solid #EEEDE8;border-radius:0;background:transparent;padding:12px 2px;font:500 14px/20px 'Inter',sans-serif;color:#191A18;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none}
+.curio-row:hover{color:#2F5D46}
+.curio-foot{display:flex;justify-content:space-between;align-items:center;margin:6px -8px -6px -12px}
+.curio-row:focus-visible,.curio-ok:focus-visible,.curio-no:focus-visible,.curio-x:focus-visible{outline:2px solid #2F5D46;outline-offset:2px}
+.curio-hl{position:absolute;background:rgba(47,93,70,.13);box-shadow:inset 0 -2px 0 #2F5D46;border-radius:3px;pointer-events:none}
+@keyframes curioBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes curioHop{0%{transform:translateY(0) scale(1,1)}20%{transform:translateY(2px) scale(1.06,.92)}55%{transform:translateY(-26px) scale(.96,1.05)}80%{transform:translateY(0) scale(1.04,.95)}100%{transform:translateY(0) scale(1,1)}}
+@keyframes curioCaret{50%{opacity:0}}
+@keyframes curioIn{from{opacity:0;transform:translateY(6px) scale(.98)}}
+.curio-bob{animation:curioBob 3.2s ease-in-out infinite}
+.curio-hop{animation:curioHop .7s ease-out}
+@media (prefers-reduced-motion:reduce){.curio-bob,.curio-hop,.curio-caret,.curio-card{animation:none}.curio-hint{transition:none}}
+@media print{#curio-root{display:none !important}}
+/* phones and tablets have no empty margin for Curio to stand in, so it stays away there for now */
+@media(max-width:980px){#curio-root{display:none !important}}
+::highlight(curio){background-color:rgba(47,93,70,.16);text-decoration:underline;text-decoration-color:#2F5D46;text-decoration-thickness:2px;text-underline-offset:3px}
