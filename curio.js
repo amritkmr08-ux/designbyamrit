@@ -140,16 +140,22 @@ var EXP = [
 ];
 
 if (!HOME) { SEC = {}; ORDER = []; STEPS = {}; MORE = {}; }
+else {
+  /* Curio leads: where a place has nothing more to say, it offers the next one */
+  var NEXTNAME = { work: 'his work', essays: 'his writing', curiocast: 'Curiocast', contact: 'how to reach him' };
+  ['tree', 'film', 'essays', 'curiocast'].forEach(function (k) { var nx = ORDER[ORDER.indexOf(k) + 1]; if (nx && NEXTNAME[nx]) STEPS[k].push({ ask: 'Next is ' + NEXTNAME[nx] + '. Should I take you there?', jumpTo: nx }); });
+}
 
 /* ---------- state ---------- */
 var vw0 = w.innerWidth || 1440, vh0 = w.innerHeight || 900;
 var S = { x: Math.max(16, vw0 - 470), y: Math.max(84, vh0 - 230), layout: 'side', side: 'right', home: 'right', crossing: false, homeY: vh0 - 230,
   open: false, typed: '', full: '', ask: null, phase: 'idle', topic: 'intro', hop: false, dragging: false, flying: false, small: false,
-  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
+  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, alt: null, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
 var T = {}, hov = { k: false, c: false }, drag = null, jumping = false, idleFrom = Date.now(), treeSaid = false, introSaid = false, hinted = {};
 var hlRange = null, hlMore = [], boxesCache = null, mounted = false, lastHint = 0, retried = false;
-/* the nudge: what Curio has already offered by itself, and how often it was left unanswered */
-var nudged = {}, ignored = 0, lastNudge = 0, NUDGE_MS = 4000, lastCov = false;
+/* speaking up. Curio offers its one question when the visitor has stopped at a place for a moment, and the offer stays while they are there.
+   stay: what it has offered during this stop. nudged: places where the visitor closed an offer. ignored: offers closed with the x, in a row */
+var nudged = {}, stay = {}, ignored = 0, NUDGE_MS = 2500, ALT_MS = 18000, altN = 0, introAt = 0, lastCov = false;
 
 /* ---------- DOM ---------- */
 function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -176,6 +182,9 @@ var askP = el('p', 'curio-ask'); scrollEl.appendChild(askP);
 var offer = el('div', 'curio-offer'); var okBtn = el('button', 'curio-ok', 'OK'); okBtn.type = 'button'; var noBtn = el('button', 'curio-no', 'Not now'); noBtn.type = 'button';
 var moreBtn = el('button', 'curio-no curio-more', 'Something else'); moreBtn.type = 'button';
 offer.appendChild(okBtn); offer.appendChild(noBtn); offer.appendChild(moreBtn); panel.appendChild(offer);
+var altWrap = el('div', 'curio-alt'); var altCap = el('span', 'curio-altcap', 'Or ask'); altWrap.appendChild(altCap);
+var altBtn = el('button', 'curio-altrow'); altBtn.type = 'button'; var altTxt = el('span', null, ''); altBtn.appendChild(altTxt);
+var altArrow = el('span', null, '\u2192'); altArrow.setAttribute('aria-hidden', 'true'); altBtn.appendChild(altArrow); altWrap.appendChild(altBtn); panel.appendChild(altWrap);
 var rowsWrap = el('div', 'curio-rowswrap'); var rowsEl = el('div', 'curio-rows'); rowsWrap.appendChild(rowsEl);
 var foot = el('div', 'curio-foot'); var browseBtn = el('button', 'curio-no curio-browse', 'Just browse'); browseBtn.type = 'button';
 var turnBtn = el('button', 'curio-no curio-turn', 'More questions'); turnBtn.type = 'button';
@@ -473,7 +482,7 @@ function sync(force) {
   }
   if (!HOME && (!ORDER.length || covered())) away = true;
   patch.away = away;
-  if (away) { patch.open = false; patch.pinned = false; patch.hint = false; clearTimeout(T.hintIn); clearInterval(T.typing); if (S.phase === 'typing') patch.phase = 'ready'; }
+  if (away) { patch.open = false; patch.pinned = false; patch.hint = false; patch.nudge = false; patch.alt = null; clearTimeout(T.hintIn); clearInterval(T.typing); if (S.phase === 'typing') patch.phase = 'ready'; }
   var crossing = side !== S.side && !reduce && t.layout !== 'corner' && S.layout !== 'corner' && S.open;
   patch.layout = t.layout; patch.beside = !!t.beside; patch.side = side; patch.cw = t.cw || 300;
   if (Math.abs(t.x - S.x) > 6 || Math.abs(t.y - S.y) > 6) {
@@ -485,7 +494,11 @@ function sync(force) {
     var st = best && !S.declined[best] ? nextStep(best) : null;
     patch.ask = st ? st.ask : null;
     if (st) { patch.typed = ''; patch.note = ''; patch.topic = 'ask'; patch.phase = 'ready'; }
-    if (st && best !== 'top' && (best !== 'tree' || treeSaid) && !S.open && !S.small && !away && !hinted[best] && (HOME || (introSaid && Date.now() - lastHint > 9000)) && t.layout !== 'corner') { hinted[best] = true; lastHint = Date.now(); later('hintIn', function () { showHint(); }, reduce ? 0 : 1000); }
+    /* an offer nobody answered belongs to the place it was made at: it leaves when the visitor moves on */
+    if (S.nudge && S.open && !S.pinned) { patch.open = false; patch.nudge = false; }
+    patch.alt = null; clearTimeout(T.alt); stay = {}; altN = 0;
+    var will = st && ignored < 2 && !nudged[best + ':x'] && !S.small && !away && t.layout !== 'corner';
+    if (st && !will && best !== 'top' && (best !== 'tree' || treeSaid) && !S.open && !S.small && !away && !hinted[best] && (HOME || (introSaid && Date.now() - lastHint > 9000)) && t.layout !== 'corner') { hinted[best] = true; lastHint = Date.now(); later('hintIn', function () { showHint(); }, reduce ? 0 : 1000); }
     else if (!best) { clearTimeout(T.hintIn); if (S.hint) patch.hint = false; }
   }
   var moved = best !== S.ctx;
@@ -574,16 +587,22 @@ function showHint(text) {
   later('hint', function () { set({ hint: false }); }, text ? 5200 : 4500);
 }
 function type(text, topic, note) {
-  clearInterval(T.typing); clearTimeout(T.askT);
+  clearInterval(T.typing); clearTimeout(T.askT); clearTimeout(T.alt);
   var auto = topic === 'intro' || topic === 'tip';
   clearTimeout(T.hint); clearTimeout(T.hintIn);
+  S.alt = null; if (!auto) S.nudge = false;
   function done() {
     later('askT', function () {
-      var c = S.ctx, st = !auto && c && !S.declined[c] ? nextStep(c) : null;
+      var c = S.ctx, st = topic !== 'tip' && c && !S.declined[c] ? nextStep(c) : null;
+      /* the hello leads straight into Curio's first question, and that question stays. The tree line says one thing and leaves */
+      if (topic === 'intro') {
+        if (!st || corner() || S.away || !S.open) { set({ phase: 'ready', ask: null, note: '' }); return; }
+        stay[c + ':' + (S.prog[c] || 0)] = true; freshRows();
+        set({ phase: 'ready', auto: false, nudge: true, ask: st.ask, note: '' }); return;
+      }
       freshRows();
       set({ phase: 'ready', ask: st ? st.ask : null, note: note || '' });
-    }, reduce ? 0 : 500);
-    /* the hello and the tree line say one thing and leave */
+    }, reduce ? 0 : (topic === 'intro' ? 1100 : 500));
     if (auto) later('autoClose', function () { if (!hov.k && !hov.c && !S.pinned && S.auto && S.topic === topic) set({ open: false }, function () { if (topic === 'intro') showHint(); }); }, topic === 'tip' ? 5200 : 3600);
   }
   srSpan.textContent = text + (note ? ' ' + note : '');
@@ -623,9 +642,9 @@ function run(sec, st, prefix) {
   set({ prog: prog, ask: null, pinned: true }, function () { if (sync()) later('say', say, 900); else say(); });
   if (st.scrollTo && SEC[st.scrollTo]) { var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
 }
-function ok() { engaged(); var sec = S.ctx, st = sec ? nextStep(sec) : null; if (st) run(sec, st, ''); }
+function ok() { engaged(); clearTimeout(T.alt); S.nudge = false; S.alt = null; var sec = S.ctx, st = sec ? nextStep(sec) : null; if (st) run(sec, st, ''); }
 function notNow() {
-  clearTimeout(T.nudgeOff); S.nudge = false;
+  clearTimeout(T.alt); S.nudge = false; S.alt = null;
   var sec = S.ctx, dec = {}; for (var key in S.declined) dec[key] = S.declined[key]; if (sec) dec[sec] = true;
   hov.c = false; set({ declined: dec, ask: null, open: false, pinned: false }, function () { showHint(); });
 }
@@ -653,20 +672,41 @@ function jump(sec, prefix) {
 }
 function browse() {
   clearInterval(T.typing); clearTimeout(T.askT); hov.c = false; clearMark();
-  set({ open: false, pinned: false, small: true, ask: null, phase: 'ready' }, function () { sync(); });
+  clearTimeout(T.alt); set({ open: false, pinned: false, small: true, nudge: false, alt: null, ask: null, phase: 'ready' }, function () { sync(); });
 }
-/* the page has stood still: Curio opens with its one question for this place. One question and OK, never a pile of options */
+/* the visitor has stopped here: Curio opens with its one question for this place, and it stays while they are here */
 function nudge(st) {
-  clearTimeout(T.hint); clearTimeout(T.hintIn); freshRows();
-  set({ open: true, pinned: false, small: false, auto: false, hint: false, phase: 'ready', ask: st.ask, typed: '', note: '', topic: 'ask', nudge: true, hop: !reduce }, function () { sync(); });
+  clearTimeout(T.hint); clearTimeout(T.hintIn); freshRows(); altN = 0;
+  set({ open: true, pinned: false, small: false, auto: false, hint: false, phase: 'ready', ask: st.ask, typed: '', note: '', topic: 'ask', nudge: true, alt: null, hop: !reduce }, function () { sync(); });
   later('hop', function () { set({ hop: false }); }, 720);
-  later('nudgeOff', function () {
-    if (!S.open || !S.nudge || hov.k || hov.c || S.pinned) return;
-    ignored += 1; set({ open: false, nudge: false }, function () { showHint(); });
-  }, 9000);
+  later('alt', altTurn, ALT_MS);
 }
+/* the question has waited a while: add one other thing the visitor could ask, and change it now and then. One line, never a pile */
+function altTurn() {
+  if (!S.open || !S.nudge || S.typed || !S.ask || S.phase !== 'ready' || altN >= 3) return;
+  if (hov.k || hov.c) { later('alt', altTurn, 4000); return; }
+  var a = nextAlt(S.ctx, altN); if (!a) return;
+  altN += 1; set({ alt: a }); later('alt', altTurn, ALT_MS);
+}
+function nextAlt(ctx, n) {
+  if (!ctx) return null;
+  if (HOME) {
+    var base = poolKey(ctx), p = MORE[base] || [], seen = 0;
+    for (var i = 0; i < p.length; i++) {
+      var it = p[i]; if (asked[base + ':' + i]) continue;
+      if (it.when && (it.when === 'flown') !== (birdCount().n > 0)) continue;
+      if (seen++ === n) return (function (m) { return { cap: 'Or ask', text: m.item.q, go: function () { askMore(ctx, m); } }; })({ item: it, key: base + ':' + i });
+    }
+    return null;
+  }
+  /* other pages: another part of this page, the ones further down first */
+  var at = ORDER.indexOf(ctx), rest = ORDER.filter(function (k) { return k !== ctx && SEC[k].main && ORDER.indexOf(k) > at; }).concat(ORDER.filter(function (k) { return k !== ctx && SEC[k].main && ORDER.indexOf(k) < at; }));
+  var key = rest[n]; if (!key) return null;
+  return { cap: 'Or', text: 'Take me to \u201c' + shortOf(SEC[key].title, 40) + '\u201d', go: function () { jump(key, ''); } };
+}
+function pickAlt() { var a = S.alt; if (!a) return; engaged(); clearTimeout(T.alt); S.nudge = false; set({ alt: null, pinned: true }); a.go(); }
 /* the visitor touched Curio: it may speak up by itself again */
-function engaged() { ignored = 0; clearTimeout(T.nudgeOff); if (S.nudge) S.nudge = false; }
+function engaged() { ignored = 0; }
 /* nothing else is offered until the visitor hovers or presses Curio */
 function openCard(pin) {
   engaged(); clearTimeout(T.hint); clearTimeout(T.hintIn);
@@ -674,19 +714,20 @@ function openCard(pin) {
   freshRows();
   var st = S.ctx && !S.declined[S.ctx] ? nextStep(S.ctx) : null;
   var keep = (S.topic === 'answer' || S.topic === 'exp' || S.topic === 'tip') && !!S.typed && S.keepCtx === S.ctx;
-  set({ open: true, pinned: pin || S.pinned, small: false, auto: false, hint: false, phase: 'ready', ask: st ? st.ask : null,
+  clearTimeout(T.alt);
+  set({ open: true, pinned: pin || S.pinned, small: false, auto: false, nudge: false, alt: null, hint: false, phase: 'ready', ask: st ? st.ask : null,
     typed: keep ? S.typed : (st ? '' : 'What would you like to see?'), note: keep ? S.note : '', topic: keep ? S.topic : (st ? 'ask' : 'prompt') }, function () { sync(); });
 }
 /* leave this section's question for later and show the general options */
-function somethingElse() { engaged(); clearMark(); freshRows(); set({ ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
+function somethingElse() { engaged(); clearTimeout(T.alt); clearMark(); freshRows(); set({ nudge: false, alt: null, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
 function closeCard(withHint) {
-  clearTimeout(T.nudgeOff); if (S.nudge) { S.nudge = false; ignored += 1; }
-  /* closed by the visitor: Curio does not open by itself again at this place */
+  clearTimeout(T.alt); if (S.nudge) { S.nudge = false; ignored += 1; }
+  /* closed by the visitor: Curio does not open by itself again at this place. Twice in a row: not anywhere, until they touch it */
   if (S.ctx) nudged[S.ctx + ':x'] = true;
-  hov.c = false; set({ open: false, pinned: false }, function () { if (withHint) showHint(); }); }
+  hov.c = false; set({ open: false, pinned: false, alt: null }, function () { if (withHint) showHint(); }); }
 function toggle() {
   var wasNudge = S.nudge; engaged();
-  if (wasNudge && S.open) { set({ pinned: true }); return; }
+  if (wasNudge && S.open) { S.nudge = false; set({ pinned: true }); return; }
   if (S.open && S.auto && S.phase !== 'typing') { openCard(true); return; }
   if (S.open && S.pinned) { closeCard(false); return; }
   if (S.open) { set({ pinned: true }); return; }
@@ -694,14 +735,14 @@ function toggle() {
 }
 function hoverIn(which, e) {
   if (e && e.pointerType && e.pointerType !== 'mouse') return;
-  hov[which] = true; clearTimeout(T.leave); if (S.open) engaged();
+  hov[which] = true; clearTimeout(T.leave);
   if (S.open || drag || corner()) return;
   later('enter', function () { if ((hov.k || hov.c) && !S.open && !drag) openCard(false); }, 350);
 }
 function hoverOut(which, e) {
   if (e && e.pointerType && e.pointerType !== 'mouse') return;
   hov[which] = false; clearTimeout(T.enter);
-  later('leave', function () { if (!hov.k && !hov.c && S.open && !S.pinned && S.phase !== 'typing') set({ open: false }); }, 650);
+  later('leave', function () { if (!hov.k && !hov.c && S.open && !S.pinned && !S.nudge && S.phase !== 'typing') set({ open: false }); }, 650);
 }
 
 /* ---------- drawing the state ---------- */
@@ -947,6 +988,9 @@ function render() {
     var showOffer = ready && !!S.ask, showRows = ready && !S.ask && !S.auto;
     askP.style.display = showOffer ? '' : 'none'; askP.textContent = S.ask || '';
     offer.style.display = showOffer ? '' : 'none';
+    var showAlt = showOffer && !!S.alt && !S.typed;
+    altWrap.style.display = showAlt ? '' : 'none';
+    if (showAlt) { if (altTxt.textContent !== S.alt.text) altTxt.textContent = S.alt.text; if (altCap.textContent !== S.alt.cap) altCap.textContent = S.alt.cap; }
     rowsWrap.style.display = showRows ? '' : 'none';
     if (showRows) {
       if (!curRows) freshRows();
@@ -1002,7 +1046,6 @@ function onUp() {
 function onScroll(e) {
   if (e && e.target && e.target.nodeType === 1 && e.target.closest && e.target.closest('#curio-root')) return;
   idleFrom = Date.now(); boxesCache = null;
-  if (S.nudge && S.open && !S.pinned && !hov.k && !hov.c) { clearTimeout(T.nudgeOff); ignored += 1; set({ open: false, nudge: false }); }
   if (hlRange && !nativeHL) drawMark();
   later('scroll', function () { sync(); }, 380);
 }
@@ -1028,6 +1071,7 @@ function mount() {
   closeBtn.addEventListener('click', function () { closeCard(true); });
   okBtn.addEventListener('click', ok); noBtn.addEventListener('click', notNow); moreBtn.addEventListener('click', somethingElse); browseBtn.addEventListener('click', browse);
   turnBtn.addEventListener('click', function () { freshRows(); render(); });
+  altBtn.addEventListener('click', pickAlt);
   w.addEventListener('pointermove', onMove); w.addEventListener('pointerup', onUp); w.addEventListener('pointercancel', function () { if (drag) { drag = null; set({ dragging: false }, function () { sync(); }); } });
   d.addEventListener('scroll', onScroll, true);
   w.addEventListener('resize', function () { clearMark(); if (!HOME) autoCol(); onScroll(); });
@@ -1036,7 +1080,7 @@ function mount() {
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest || !t.closest('.hv-art')) return;
     treeSaid = true; clearTimeout(T.tip); treeClick = Date.now(); idleFrom = treeClick;
-    if (S.open && (S.auto || S.nudge) && !S.pinned) { clearTimeout(T.nudgeOff); S.nudge = false; set({ open: false }); }
+    if (S.open && (S.auto || S.nudge) && !S.pinned) { clearTimeout(T.alt); set({ open: false, nudge: false, alt: null }); }
     sync(); later('play', function () { idleFrom = Date.now(); sync(); }, 7200);
   }, true);
   /* a press anywhere on the page is the visitor doing something: the stillness clock starts again */
@@ -1051,7 +1095,7 @@ function mount() {
     later('hash', function () { try { w.history.replaceState(null, '', w.location.pathname + w.location.search); } catch (e) {} jump(hm[1], ''); }, 900);
   }
   later('intro', function () {
-    introSaid = true; sync();
+    introSaid = true; introAt = Date.now(); sync();
     if (S.open || off() || S.away) return;
     try { w.sessionStorage.setItem('curioHi', '1'); } catch (e) {}
     if (corner()) showHint(seen ? null : SHORT);
@@ -1059,7 +1103,7 @@ function mount() {
     else type(FULL, 'intro');
   }, 2600);
   /* what Curio does without being asked, when the page has stood still:
-     at the tree, once, it points out the birds (after 2.5 s). Anywhere else it offers the one question it has for the place beside it (after 4 s). */
+     at the tree, once, it points out the birds. Anywhere else it offers the one question it has for the place beside it. Both after 2.5 s. */
   setInterval(function () {
     var now = Date.now();
     /* a film or a lightbox opening (or closing) on another page: step aside (or come back) straight away */
@@ -1073,11 +1117,11 @@ function mount() {
       if (seenH < r.height * 0.7) return;
       treeSaid = true; type(TREE_TIP, 'tip'); return;
     }
-    /* left unanswered twice in a row: Curio goes back to its quiet label until the visitor touches it */
-    if (ignored >= 2 || now - idleFrom < NUDGE_MS || now - lastNudge < 6000) return;
+    /* closed with the x twice in a row: Curio keeps to its quiet label until the visitor touches it. Scrolling past an offer never counts */
+    if (ignored >= 2 || now - idleFrom < NUDGE_MS || now - introAt < 1500) return;
     var c = S.ctx, st = c && !S.declined[c] ? nextStep(c) : null; if (!st) return;
-    var key = c + ':' + (S.prog[c] || 0); if (nudged[key] || nudged[c + ':x']) return;
-    nudged[key] = true; lastNudge = now; nudge(st);
+    var key = c + ':' + (S.prog[c] || 0); if (stay[key] || nudged[c + ':x']) return;
+    stay[key] = true; nudge(st);
   }, 300);
   if (!reduce) setInterval(function () { if (drag || S.flying || d.hidden || overlayOpen()) return; set({ hop: true }); later('hop', function () { set({ hop: false }); }, 720); }, 7000);
   render();
