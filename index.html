@@ -7711,7 +7711,7 @@ function onScroll(e) {
 }
 function mount() {
   d.body.appendChild(vpEl); d.body.appendChild(root); mounted = true; calibrate();
-  btn.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); btn.focus({ preventScroll: true }); drag = { dx: e.clientX - S.x, dy: e.clientY - S.y, sx: e.clientX, sy: e.clientY, moved: false }; });
+  btn.addEventListener('pointerdown', function (e) { if (e.button) return; e.preventDefault(); drag = { dx: e.clientX - S.x, dy: e.clientY - S.y, sx: e.clientX, sy: e.clientY, moved: false }; });
   btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   btn.addEventListener('pointerenter', function (e) { hoverIn('k', e); }); btn.addEventListener('pointerleave', function (e) { hoverOut('k', e); });
   card.addEventListener('pointerenter', function (e) { hoverIn('c', e); }); card.addEventListener('pointerleave', function (e) { hoverOut('c', e); });
