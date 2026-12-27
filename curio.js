@@ -149,13 +149,16 @@ else {
 /* ---------- state ---------- */
 var vw0 = w.innerWidth || 1440, vh0 = w.innerHeight || 900;
 var S = { x: Math.max(16, vw0 - 470), y: Math.max(84, vh0 - 230), layout: 'side', side: 'right', home: 'right', crossing: false, homeY: vh0 - 230,
-  open: false, typed: '', full: '', ask: null, phase: 'idle', topic: 'intro', hop: false, dragging: false, flying: false, small: false,
-  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, alt: null, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
+  open: false, typed: '', full: '', ask: null, phase: 'idle', topic: 'intro', dragging: false, flying: false, small: false,
+  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, think: false, lift: 0, fly: 1400, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
 var T = {}, hov = { k: false, c: false }, drag = null, jumping = false, idleFrom = Date.now(), treeSaid = false, introSaid = false, hinted = {};
-var hlRange = null, hlMore = [], boxesCache = null, mounted = false, lastHint = 0, retried = false;
-/* speaking up. Curio offers its one question when the visitor has stopped at a place for a moment, and the offer stays while they are there.
-   stay: what it has offered during this stop. nudged: places where the visitor closed an offer. ignored: offers closed with the x, in a row */
-var nudged = {}, stay = {}, ignored = 0, NUDGE_MS = 2500, ALT_MS = 18000, altN = 0, introAt = 0, lastCov = false;
+var hlRange = null, hlMore = [], boxesCache = null, mounted = false, retried = false;
+/* Curio's manners. It waits until the visitor has settled, drifts over, thinks for a moment, then offers one thing for the place they are at.
+   An offer nobody takes dissolves by itself, and Curio stays quiet until the visitor scrolls to a place it has not spoken at yet.
+   offered: places it has spoken at. nudged: places where the visitor closed it. ignored: offers closed with the x, in a row */
+var hold = false, openY = 0, glare = null;
+var offered = {}, nudged = {}, ignored = 0, introAt = 0, lastCov = false, ledUntil = 0, hurry = false, thinkFrom = 0, lastLook = 0;
+var SETTLE = 1000, FLY = 1400, FAST = 900, THINK_AT = 2500, THINK = 1700, STAY_ASK = 10000, STAY_HELLO = 12000, STAY_TIP = 8000, STAY_ANSWER = 25000;
 
 /* ---------- DOM ---------- */
 function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -182,9 +185,6 @@ var askP = el('p', 'curio-ask'); scrollEl.appendChild(askP);
 var offer = el('div', 'curio-offer'); var okBtn = el('button', 'curio-ok', 'OK'); okBtn.type = 'button'; var noBtn = el('button', 'curio-no', 'Not now'); noBtn.type = 'button';
 var moreBtn = el('button', 'curio-no curio-more', 'Something else'); moreBtn.type = 'button';
 offer.appendChild(okBtn); offer.appendChild(noBtn); offer.appendChild(moreBtn); panel.appendChild(offer);
-var altWrap = el('div', 'curio-alt'); var altCap = el('span', 'curio-altcap', 'Or ask'); altWrap.appendChild(altCap);
-var altBtn = el('button', 'curio-altrow'); altBtn.type = 'button'; var altTxt = el('span', null, ''); altBtn.appendChild(altTxt);
-var altArrow = el('span', null, '\u2192'); altArrow.setAttribute('aria-hidden', 'true'); altBtn.appendChild(altArrow); altWrap.appendChild(altBtn); panel.appendChild(altWrap);
 var rowsWrap = el('div', 'curio-rowswrap'); var rowsEl = el('div', 'curio-rows'); rowsWrap.appendChild(rowsEl);
 var foot = el('div', 'curio-foot'); var browseBtn = el('button', 'curio-no curio-browse', 'Just browse'); browseBtn.type = 'button';
 var turnBtn = el('button', 'curio-no curio-turn', 'More questions'); turnBtn.type = 'button';
@@ -192,7 +192,7 @@ foot.appendChild(browseBtn); foot.appendChild(turnBtn); rowsWrap.appendChild(foo
 root.appendChild(card);
 var btn = el('button', 'curio-btn'); btn.type = 'button'; btn.setAttribute('aria-label', 'Curio, Amrit\u2019s agent. Press to ask it about this page.'); btn.setAttribute('aria-expanded', 'false');
 var hintEl = el('span', 'curio-hint'); hintEl.setAttribute('aria-hidden', 'true'); btn.appendChild(hintEl);
-var bob = el('span', 'curio-body curio-bob'); var img = el('img'); img.alt = ''; img.draggable = false; img.src = IMG; bob.appendChild(img); btn.appendChild(bob);
+var bob = el('span', 'curio-body curio-bob'); var ball = el('span', 'curio-ball'); ball.setAttribute('aria-hidden', 'true'); var img = el('img'); img.alt = ''; img.draggable = false; img.src = IMG; bob.appendChild(img); bob.appendChild(ball); btn.appendChild(bob);
 root.appendChild(btn);
 
 /* ---------- geometry. The page is drawn at 90% on wide screens, so positions are measured, never assumed ---------- */
@@ -375,7 +375,35 @@ function nextStep(sec) { var list = STEPS[sec] || []; return list[(S.prog[sec] |
 function corner() { return S.layout === 'corner'; }
 
 /* where Curio may sit: a side margin beside the content column, with room for its card */
-function off() { return w.innerWidth < 981; }
+function off() { return w.innerWidth < 300; }
+/* phones and tablets have no empty margin: there Curio is small and stays in the bottom right corner. It never opens its card by itself there */
+function compact() { return w.innerWidth < 981; }
+var PH = 52, PGAP = 14;
+/* the corner may be taken: a page's own fixed buttons, the cookie note, or a link the visitor may want to press. Then Curio sits just above it.
+   Returns how far to go up, or -1 when a sheet or a film is over the page */
+function phoneLift() {
+  var vw = VW(), vh = VH(), up = 0;
+  for (var pass = 0; pass < 6; pass++) {
+    var r = { left: vw - PGAP - PH, right: vw - PGAP, bottom: vh - PGAP - up }, hitTop = null; r.top = r.bottom - PH;
+    for (var ix = 0; ix < 3; ix++) for (var iy = 0; iy < 3; iy++) {
+      var es = d.elementsFromPoint(r.left + 3 + ix * (PH - 6) / 2, r.top + 3 + iy * (PH - 6) / 2);
+      for (var i = 0; i < es.length; i++) {
+        var e = es[i]; if (e === d.body || e === d.documentElement) break; if (e.closest('[data-curio]')) continue;
+        var fx = null; for (var a = e; a && a !== d.body; a = a.parentElement) if (w.getComputedStyle(a).position === 'fixed') { fx = a; break; }
+        var tap = fx || (up < 110 ? e.closest('a,button,input,select,textarea,summary,[role="button"]') : null); if (!tap) continue;
+        var q = tap.getBoundingClientRect();
+        if (fx && q.height > vh * 0.4) return -1;
+        /* a whole row or card that is a link stays easy to press beside Curio: only small targets count */
+        if (!fx && (q.height > 120 || q.width > vw * 0.6)) continue;
+        if (hitTop === null || q.top < hitTop) hitTop = q.top;
+      }
+    }
+    if (hitTop === null) break;
+    up = Math.max(up + 6, Math.round(vh - PGAP - hitTop + 8));
+    if (up > vh * 0.4) { up = 0; break; }
+  }
+  return up;
+}
 function place(yWanted, side) {
   var vw = VW(), vh = VH(), col = colRect();
   var y = Math.min(Math.max(84, yWanted), vh - 108);
@@ -388,6 +416,7 @@ function place(yWanted, side) {
   var c = cornerSpot(); c.cw = Math.max(220, Math.min(300, Math.floor(vw - col.right - 14))); return c;
 }
 function cornerSpot() {
+  if (compact()) { var lf = phoneLift(); return { x: VW() - PGAP - PH, y: VH() - PGAP - PH - Math.max(0, lf), layout: 'corner', cw: 320, lift: Math.max(0, lf), gone: lf < 0 }; }
   var vw = VW(), vh = VH(), x = vw - 92, y = vh - 92, ck = d.querySelector('.ck.on');
   if (ck) { var r = ck.getBoundingClientRect(); if (r.width && r.right > x && r.top < vh) y = Math.max(84, r.top - 96); }
   return { x: x, y: y, layout: 'corner', cw: 300 };
@@ -432,10 +461,7 @@ function clearY(x, y, t, side) {
 }
 
 /* proximity is context: the section on the reading line is what Curio talks about, and it floats beside it */
-function sync(force) {
-  if (drag || !mounted) return false;
-  if (off()) { if (S.open || S.hint) set({ open: false, pinned: false, hint: false }); return false; }
-  calibrate(); boxesCache = null;
+function placeNow() {
   var vh = VH(), mid = vh * 0.42, best = null, bestD = 1e9, headR = null;
   ORDER.forEach(function (key) {
     var r = boxRect(key); if (!r || (!r.width && !r.height)) return;
@@ -445,9 +471,28 @@ function sync(force) {
     if (dd < bestD) { bestD = dd; best = key; headR = headRect(key) || r; }
   });
   if (bestD > 150) best = null;
+  return { best: best, headR: headR };
+}
+/* Curio itself is moving the page (the visitor pressed OK on "take me there"): what is open stays open */
+function led() { return jumping || Date.now() < ledUntil; }
+/* the hello is never cut short by a scroll: it finishes, wherever the visitor has got to */
+function helloOn() { return S.topic === 'intro' && S.phase === 'typing'; }
+/* would Curio speak up by itself at this place? */
+function canOffer(c) { return !!c && ignored < 2 && !offered[c] && !nudged[c + ':x'] && !S.declined[c] && !!nextStep(c); }
+/* a move the visitor asked for is quicker than one Curio makes by itself */
+function syncNow(force) { hurry = true; var r = sync(force); hurry = false; return r; }
+function sync(force) {
+  if (drag || !mounted) return false;
+  if (off()) { if (S.open || S.hint) set({ open: false, pinned: false, hint: false }); return false; }
+  calibrate(); boxesCache = null;
+  var vh = VH(), pn = placeNow(), best = pn.best, headR = pn.headR;
   if (force && SEC[force]) { var fr = headRect(force); if (fr) { best = force; headR = fr; } }
   var treeR = null;
   if (best === 'tree') { treeR = treeRect(); if (!treeR || !treeR.height) { best = null; treeR = null; } }
+  /* on a phone Curio may have moved the page itself, to show the words it is quoting: the place stays the one it was asked about */
+  if (compact() && hold && S.open && !force) best = S.ctx;
+  /* the visitor has moved on to another place: what was open belongs to the old one */
+  if (S.open && !force && best !== S.ctx && !led() && !helloOn()) vanish('quick');
   var patch = { ctx: best };
   /* a mark made for an answer about the whole page (the email link) stays until it leaves the screen */
   if (hlRange && S.hlSec === '*') { var keepL = firstLine(hlRange); if (!keepL || keepL.bottom < 0 || keepL.top > vh) clearMark(); }
@@ -457,7 +502,7 @@ function sync(force) {
   if (best && best !== 'tree' && best !== 'top') yT = first ? first.top - 30 : headR.top - 10;
   else if (best === 'top' && first) yT = first.top - 30;
   var side = S.home, t;
-  if (HOME && playing()) { t = cornerSpot(); side = S.home; }
+  if (compact() || (HOME && playing())) { t = cornerSpot(); side = S.home; }
   else if (treeR) { t = placeTree(treeR); if (t.beside) side = 'right'; }
   else {
     var col = colRect();
@@ -467,7 +512,8 @@ function sync(force) {
   }
   /* nowhere clear to stand: on the home page keep the spot; on other pages step aside until there is room */
   var away = false;
-  if (HOME) { if (t.layout !== 'corner') { var cyy = clearY(t.x, t.y, t, side); if (cyy !== null) t.y = cyy; } }
+  if (compact()) away = !!t.gone || (!HOME && covered());
+  else if (HOME) { if (t.layout !== 'corner') { var cyy = clearY(t.x, t.y, t, side); if (cyy !== null) t.y = cyy; } }
   else {
     /* other pages: the margin beside the words being shown, else the page's usual margin, else the opposite one
        (a chapter rail may have taken one of them). No clear spot in any of them: Curio steps aside */
@@ -480,25 +526,22 @@ function sync(force) {
     }
     if (!found) away = true;
   }
-  if (!HOME && (!ORDER.length || covered())) away = true;
+  if (!HOME && (!ORDER.length || (!compact() && covered()))) away = true;
   patch.away = away;
-  if (away) { patch.open = false; patch.pinned = false; patch.hint = false; patch.nudge = false; patch.alt = null; clearTimeout(T.hintIn); clearInterval(T.typing); if (S.phase === 'typing') patch.phase = 'ready'; }
+  if (away) { patch.open = false; patch.pinned = false; patch.hint = false; patch.nudge = false; patch.think = false; clearTimeout(T.hintIn); clearTimeout(T.fade); clearInterval(T.typing); if (S.phase === 'typing') patch.phase = 'ready'; }
   var crossing = side !== S.side && !reduce && t.layout !== 'corner' && S.layout !== 'corner' && S.open;
-  patch.layout = t.layout; patch.beside = !!t.beside; patch.side = side; patch.cw = t.cw || 300;
+  patch.lift = t.lift || 0; patch.layout = t.layout; patch.beside = !!t.beside; patch.side = side; patch.cw = t.cw || 300;
   if (Math.abs(t.x - S.x) > 6 || Math.abs(t.y - S.y) > 6) {
-    patch.x = t.x; patch.y = t.y; patch.flying = !reduce;
+    patch.x = t.x; patch.y = t.y; patch.flying = !reduce && !compact(); patch.fly = hurry ? FAST : FLY;
     if (crossing) { patch.crossing = true; hov.c = false; }
-    later('land', function () { set({ flying: false, crossing: false }); }, 950);
+    later('land', function () { set({ flying: false, crossing: false }); }, patch.fly + 40);
   }
   if (best !== S.ctx && S.phase !== 'typing' && !jumping) {
     var st = best && !S.declined[best] ? nextStep(best) : null;
     patch.ask = st ? st.ask : null;
     if (st) { patch.typed = ''; patch.note = ''; patch.topic = 'ask'; patch.phase = 'ready'; }
-    /* an offer nobody answered belongs to the place it was made at: it leaves when the visitor moves on */
-    if (S.nudge && S.open && !S.pinned) { patch.open = false; patch.nudge = false; }
-    patch.alt = null; clearTimeout(T.alt); stay = {}; altN = 0;
-    var will = st && ignored < 2 && !nudged[best + ':x'] && !S.small && !away && t.layout !== 'corner';
-    if (st && !will && best !== 'top' && (best !== 'tree' || treeSaid) && !S.open && !S.small && !away && !hinted[best] && (HOME || (introSaid && Date.now() - lastHint > 9000)) && t.layout !== 'corner') { hinted[best] = true; lastHint = Date.now(); later('hintIn', function () { showHint(); }, reduce ? 0 : 1000); }
+    /* the label shows only where Curio would not speak by itself: after two closed offers in a row */
+    if (st && ignored >= 2 && best !== 'top' && (best !== 'tree' || treeSaid) && !S.open && !S.small && !away && !hinted[best] && t.layout !== 'corner') { hinted[best] = true; later('hintIn', function () { showHint(); }, reduce ? 0 : FLY); }
     else if (!best) { clearTimeout(T.hintIn); if (S.hint) patch.hint = false; }
   }
   var moved = best !== S.ctx;
@@ -587,23 +630,24 @@ function showHint(text) {
   later('hint', function () { set({ hint: false }); }, text ? 5200 : 4500);
 }
 function type(text, topic, note) {
-  clearInterval(T.typing); clearTimeout(T.askT); clearTimeout(T.alt);
+  clearInterval(T.typing); clearTimeout(T.askT); clearTimeout(T.fade); stopSmoke();
   var auto = topic === 'intro' || topic === 'tip';
   clearTimeout(T.hint); clearTimeout(T.hintIn);
-  S.alt = null; if (!auto) S.nudge = false;
+  S.think = false; if (!auto) S.nudge = false;
   function done() {
     later('askT', function () {
       var c = S.ctx, st = topic !== 'tip' && c && !S.declined[c] ? nextStep(c) : null;
-      /* the hello leads straight into Curio's first question, and that question stays. The tree line says one thing and leaves */
+      /* the hello leads into Curio's first question. The tree line says one thing */
       if (topic === 'intro') {
+        fadeIn(STAY_HELLO);
         if (!st || corner() || S.away || !S.open) { set({ phase: 'ready', ask: null, note: '' }); return; }
-        stay[c + ':' + (S.prog[c] || 0)] = true; freshRows();
+        offered[c] = true; freshRows();
         set({ phase: 'ready', auto: false, nudge: true, ask: st.ask, note: '' }); return;
       }
       freshRows();
       set({ phase: 'ready', ask: st ? st.ask : null, note: note || '' });
+      fadeIn(topic === 'tip' ? STAY_TIP : STAY_ANSWER);
     }, reduce ? 0 : (topic === 'intro' ? 1100 : 500));
-    if (auto) later('autoClose', function () { if (!hov.k && !hov.c && !S.pinned && S.auto && S.topic === topic) set({ open: false }, function () { if (topic === 'intro') showHint(); }); }, topic === 'tip' ? 5200 : 3600);
   }
   srSpan.textContent = text + (note ? ' ' + note : '');
   if (reduce) { set({ open: true, small: false, auto: auto, hint: false, topic: topic, typed: text, full: text, ask: null, note: '', phase: 'typing', keepCtx: S.ctx }); done(); return; }
@@ -613,19 +657,20 @@ function type(text, topic, note) {
     i += 2;
     if (i >= text.length) { clearInterval(T.typing); set({ typed: text }); done(); }
     else set({ typed: text.slice(0, i) });
-  }, 30);
+  }, auto ? 44 : 34);
 }
 /* things Curio does for the visitor when they press OK */
 function act(st, immediate) {
   var a;
-  if (st.go) { if (!immediate) later('go', function () { w.location.href = st.go; }, reduce ? 300 : 1500); return; }
+  if (st.go) { if (!immediate) later('go', function () { leaving(); w.location.href = st.go; }, reduce ? 300 : 1500); return; }
   if (!immediate) return;
   if (st.act === 'resume') { a = d.querySelector('#rf2 a[href$=".pdf"]'); if (a) w.open(a.href, '_blank', 'noopener'); }
   else if (st.act === 'essay') { a = d.querySelector('#writing a.blog-card'); if (a) w.open(a.href, '_blank', 'noopener'); }
-  else if (st.act === 'film') { later('act', function () { var b = d.querySelector('.lh-band .ex-btn'); if (b) b.click(); set({ open: false, pinned: false }); }, reduce ? 200 : 1300); }
+  else if (st.act === 'film') { later('act', function () { var b = d.querySelector('.lh-band .ex-btn'); if (b) b.click(); clearTimeout(T.fade); set({ open: false, pinned: false }); }, reduce ? 200 : 1300); }
   else if (st.act === 'episode') { later('act', function () { var b = d.querySelector('#curiocast .cc-play'); if (b) b.click(); }, reduce ? 200 : 900); }
 }
 function run(sec, st, prefix) {
+  offered[sec] = true;
   var prog = {}; for (var key in S.prog) prog[key] = S.prog[key]; prog[sec] = (prog[sec] || 0) + 1;
   if (st.jumpTo) { clearMark(); set({ prog: prog }); jump(st.jumpTo, ''); return; }
   var range = markFor(sec, st), text = st.say, more = null;
@@ -639,14 +684,26 @@ function run(sec, st, prefix) {
   clearTimeout(T.say);
   act(st, true);
   if (range) setMark(range, sec, more); else clearMark();
-  set({ prog: prog, ask: null, pinned: true }, function () { if (sync()) later('say', say, 900); else say(); });
-  if (st.scrollTo && SEC[st.scrollTo]) { var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
+  hold = false;
+  if (compact() && range && !st.scrollTo) {
+    var fl = firstLine(range), vhp = VH();
+    if (fl && (fl.top < 70 || fl.bottom > vhp * 0.42)) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
+  }
+  set({ prog: prog, ask: null, pinned: true }, function () { if (syncNow()) later('say', say, FAST); else say(); });
+  if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
 }
-function ok() { engaged(); clearTimeout(T.alt); S.nudge = false; S.alt = null; var sec = S.ctx, st = sec ? nextStep(sec) : null; if (st) run(sec, st, ''); }
+/* OK: a short thought first, then the answer */
+function ok() {
+  if (S.think) return;
+  engaged(); clearTimeout(T.fade); S.nudge = false;
+  var sec = S.ctx, st = sec ? nextStep(sec) : null; if (!st) return;
+  if (reduce) { run(sec, st, ''); return; }
+  set({ think: true, pinned: true });
+  later('okT', function () { set({ think: false }); run(sec, st, ''); }, 600);
+}
 function notNow() {
-  clearTimeout(T.alt); S.nudge = false; S.alt = null;
   var sec = S.ctx, dec = {}; for (var key in S.declined) dec[key] = S.declined[key]; if (sec) dec[sec] = true;
-  hov.c = false; set({ declined: dec, ask: null, open: false, pinned: false }, function () { showHint(); });
+  vanish('slow'); set({ declined: dec, ask: null });
 }
 /* a question asked from anywhere: go to the place on the page that answers it, then answer */
 /* on other pages a place is a heading: bring it to a third of the way down the screen, clear of any bar stuck to the top */
@@ -659,7 +716,7 @@ function jump(sec, prefix) {
   var host = secEl(sec);
   var dec = {}; for (var k1 in S.declined) dec[k1] = S.declined[k1]; dec[sec] = false;
   var prog = {}; for (var k2 in S.prog) prog[k2] = S.prog[k2]; prog[sec] = 0;
-  jumping = true;
+  hold = false; jumping = true; ledUntil = Date.now() + 5000; clearTimeout(T.fade); stopSmoke();
   set({ declined: dec, prog: prog, pinned: true, small: false, ask: null, open: true });
   if (host && HOME) host.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   else if (host) headTo(host);
@@ -667,64 +724,176 @@ function jump(sec, prefix) {
   later('jump', function arrive() {
     /* a long page can grow while it scrolls (pictures arriving), leaving the heading short of its place: go again */
     if (!HOME && host && tries < 3) { var hr = host.getBoundingClientRect(), vh = VH(); if (hr.top < vh * 0.1 || hr.top > vh * 0.4) { tries += 1; headTo(host); later('jump', arrive, reduce ? 120 : 1200); return; } }
-    sync(sec); jumping = false; var st = nextStep(sec); if (st) run(sec, st, prefix);
+    syncNow(sec); jumping = false; ledUntil = Date.now() + 1800; var st = nextStep(sec); if (st) run(sec, st, prefix);
   }, reduce ? 80 : 1500);
 }
 function browse() {
-  clearInterval(T.typing); clearTimeout(T.askT); hov.c = false; clearMark();
-  clearTimeout(T.alt); set({ open: false, pinned: false, small: true, nudge: false, alt: null, ask: null, phase: 'ready' }, function () { sync(); });
+  clearMark(); vanish('slow');
+  set({ small: true, ask: null }, function () { sync(); });
 }
-/* the visitor has stopped here: Curio opens with its one question for this place, and it stays while they are here */
+/* Curio opens with its one question for this place. One question and OK, never a pile of options */
 function nudge(st) {
-  clearTimeout(T.hint); clearTimeout(T.hintIn); freshRows(); altN = 0;
-  set({ open: true, pinned: false, small: false, auto: false, hint: false, phase: 'ready', ask: st.ask, typed: '', note: '', topic: 'ask', nudge: true, alt: null, hop: !reduce }, function () { sync(); });
-  later('hop', function () { set({ hop: false }); }, 720);
-  later('alt', altTurn, ALT_MS);
+  clearTimeout(T.hint); clearTimeout(T.hintIn); freshRows(); stopSmoke();
+  set({ open: true, pinned: false, small: false, auto: false, hint: false, think: false, phase: 'ready', ask: st.ask, typed: '', note: '', topic: 'ask', nudge: true }, function () { sync(); });
+  fadeIn(STAY_ASK);
 }
-/* the question has waited a while: add one other thing the visitor could ask, and change it now and then. One line, never a pile */
-function altTurn() {
-  if (!S.open || !S.nudge || S.typed || !S.ask || S.phase !== 'ready' || altN >= 3) return;
-  if (hov.k || hov.c) { later('alt', altTurn, 4000); return; }
-  var a = nextAlt(S.ctx, altN); if (!a) return;
-  altN += 1; set({ alt: a }); later('alt', altTurn, ALT_MS);
+/* let what is open dissolve after a while. Never under the visitor's pointer or keyboard, and never mid-sentence */
+function fadeIn(ms) {
+  later('fade', function gone() {
+    if (!S.open) return;
+    if (hov.k || hov.c || drag || S.think || S.phase === 'typing' || jumping || card.querySelector(':focus-visible')) { later('fade', gone, 4000); return; }
+    vanish('slow');
+  }, ms);
 }
-function nextAlt(ctx, n) {
-  if (!ctx) return null;
-  if (HOME) {
-    var base = poolKey(ctx), p = MORE[base] || [], seen = 0;
-    for (var i = 0; i < p.length; i++) {
-      var it = p[i]; if (asked[base + ':' + i]) continue;
-      if (it.when && (it.when === 'flown') !== (birdCount().n > 0)) continue;
-      if (seen++ === n) return (function (m) { return { cap: 'Or ask', text: m.item.q, go: function () { askMore(ctx, m); } }; })({ item: it, key: base + ':' + i });
-    }
-    return null;
+/* ---------- the glare ----------
+   While Curio thinks, one soft side glare passes over the part of the page it is about to speak about, and only over that part: "I am reading this".
+   Once per place, never again. It ends at Curio's side. */
+function scanArea(key) {
+  var rs = [], st = nextStep(key), h = headRect(key), rg = null, i;
+  if (HOME && key !== 'top') { var b = key === 'tree' ? treeRect() : boxRect(key); if (b) rs.push(b); }
+  else {
+    /* only the words themselves, if they are on screen, and their heading when it is right above them */
+    try { if (st && typeof st.dyn === 'function') { var dr = st.dyn(); rg = dr.range; (dr.more || []).forEach(function (r) { rs.push(r.getBoundingClientRect()); }); } else if (st && st.mark) rg = markFor(key, st); } catch (e) { rg = null; }
+    if (rg) { var ls = rg.getClientRects(); for (i = 0; i < ls.length; i++) if (ls[i].width > 1) rs.push(ls[i]); }
+    rs = rs.filter(function (r) { return r.bottom > 20 && r.top < VH() - 20; });
+    if (!rs.length) return null;
+    var wt = Math.min.apply(null, rs.map(function (r) { return r.top; }));
+    if (h && h.bottom > 0 && wt - h.bottom > -4 && wt - h.bottom < 200) rs.push(h);
   }
-  /* other pages: another part of this page, the ones further down first */
-  var at = ORDER.indexOf(ctx), rest = ORDER.filter(function (k) { return k !== ctx && SEC[k].main && ORDER.indexOf(k) > at; }).concat(ORDER.filter(function (k) { return k !== ctx && SEC[k].main && ORDER.indexOf(k) < at; }));
-  var key = rest[n]; if (!key) return null;
-  return { cap: 'Or', text: 'Take me to \u201c' + shortOf(SEC[key].title, 40) + '\u201d', go: function () { jump(key, ''); } };
+  if (!rs.length) return null;
+  var a = { left: 1e9, top: 1e9, right: -1e9, bottom: -1e9 };
+  rs.forEach(function (r) { a.left = Math.min(a.left, r.left); a.top = Math.min(a.top, r.top); a.right = Math.max(a.right, r.right); a.bottom = Math.max(a.bottom, r.bottom); });
+  var pad = 22; a.left = Math.max(0, a.left - pad); a.right = Math.min(VW(), a.right + pad); a.top = Math.max(0, a.top - pad); a.bottom = Math.min(VH(), a.bottom + pad, a.top + 460);
+  return (a.right - a.left > 60 && a.bottom - a.top > 40) ? a : null;
 }
-function pickAlt() { var a = S.alt; if (!a) return; engaged(); clearTimeout(T.alt); S.nudge = false; set({ alt: null, pinned: true }); a.go(); }
+function scanOn(key) {
+  scanOff(); if (reduce) return;
+  var a = scanArea(key); if (!a) return;
+  var box = el('div', 'curio-scan'), beam = el('i'), wd = a.right - a.left; box.setAttribute('aria-hidden', 'true'); box.appendChild(beam);
+  box.style.left = px(a.left, 'x'); box.style.top = px(a.top, 'y'); box.style.width = (wd / cal.k) + 'px'; box.style.height = ((a.bottom - a.top) / cal.k) + 'px';
+  if (S.x + 44 < (a.left + a.right) / 2) box.className += ' curio-scan-left';
+  root.insertBefore(box, root.firstChild); glare = box;
+  setTimeout(function () { if (glare === box) glare = null; box.remove(); }, 2300);
+}
+function scanOff() { if (!glare) return; var b = glare; glare = null; b.style.opacity = '0'; setTimeout(function () { b.remove(); }, 260); }
+/* the visitor moved while Curio was thinking: drop it quietly */
+function unthink() { scanOff(); set({ think: false }); }
+
+/* ---------- leaving like smoke ----------
+   The card is not switched off. A still copy of it breaks up grain by grain, from the far edge towards Curio,
+   and each grain that lets go drifts up and thins out. The real card is already closed underneath, so nothing waits for this. */
+var puff = null, ghost = null, smokeId = 0;
+function stopSmoke() { smokeId += 1; if (ghost) { ghost.remove(); ghost = null; } }
+function ghostOf(r) {
+  var g = el('div', 'curio-ghost'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('inert', '');
+  g.style.left = px(r.left, 'x'); g.style.top = px(r.top, 'y'); g.style.width = (r.width / cal.k) + 'px'; g.style.height = (r.height / cal.k) + 'px';
+  var gl = card.querySelector('.curio-glow').cloneNode(false), sh = el('div', 'curio-ghost-sh'), pn = panel.cloneNode(true);
+  var sr = pn.querySelector('.curio-sr'); if (sr) sr.remove();
+  g.appendChild(gl); g.appendChild(sh); g.appendChild(pn); root.appendChild(g);
+  var sc = pn.querySelector('.curio-scroll'); if (sc) sc.scrollTop = scrollEl.scrollTop;
+  return { box: g, glow: gl, shade: sh, panel: pn };
+}
+/* where the ink is on the card: lines of text and the black button. Those grains are dark, the rest are pale */
+function inkOf(r) {
+  var out = [], tw = d.createTreeWalker(panel, NodeFilter.SHOW_TEXT, null), n, rg = d.createRange(), i;
+  while ((n = tw.nextNode())) {
+    if (!/\S/.test(n.nodeValue) || n.parentElement.closest('.curio-sr')) continue;
+    rg.selectNodeContents(n); var rs = rg.getClientRects();
+    for (i = 0; i < rs.length; i++) if (rs[i].width > 1) out.push([rs[i].left - r.left, rs[i].top + rs[i].height * 0.22 - r.top, rs[i].right - r.left, rs[i].bottom - rs[i].height * 0.22 - r.top, 0.34]);
+  }
+  var br = okBtn.getBoundingClientRect(); if (br.width) out.push([br.left - r.left, br.top - r.top, br.right - r.left, br.bottom - r.top, 0.42]);
+  return out;
+}
+function smoke(how) {
+  var r = card.getBoundingClientRect(); if (reduce || !r.width || r.height < 20) return;
+  stopSmoke(); var id = smokeId, g = ghostOf(r); ghost = g.box;
+  function clear() { if (id === smokeId) stopSmoke(); else g.box.remove(); }
+  if (how === 'soft' || !g.box.animate) { g.box.style.transition = 'opacity .45s ease'; void g.box.offsetWidth; g.box.style.opacity = '0'; setTimeout(clear, 480); return; }
+  var SWEEP = how === 'quick' ? 800 : 2000, LIFE = how === 'quick' ? 900 : 2000, SPREAD = 0.38;
+  var cell = r.height > 240 ? 4 : 3, gw = Math.ceil(r.width / cell), gh = Math.ceil(r.height / cell), FR = how === 'quick' ? 24 : 54;
+  /* the far edge goes first, the edge beside Curio last */
+  var cur = btn.getBoundingClientRect(), fromRight = (cur.left + cur.right) / 2 < (r.left + r.right) / 2;
+  var when = new Float32Array(gw * gh), ink = inkOf(r), grains = [], x, y, i, k;
+  var PALE = ['255,185,166', '215,194,255', '169,229,211', '255,227,154', '190,189,182', '190,189,182'];
+  for (y = 0; y < gh; y++) for (x = 0; x < gw; x++) {
+    var u = fromRight ? 1 - x / gw : x / gw, v = y / gh;
+    /* a slow wave in the front, so it does not leave as a straight line */
+    var t0 = (u * 0.8 + (1 - v) * 0.2 + 0.05 * Math.sin(v * 7 + u * 5)) * (1 - SPREAD) + Math.random() * SPREAD;
+    t0 = Math.min(0.97, Math.max(0, t0)); when[y * gw + x] = t0;
+    var px0 = x * cell + 1.5, py0 = y * cell + 1.5, p = 0.05, dark = false;
+    for (i = 0; i < ink.length; i++) { k = ink[i]; if (px0 >= k[0] && px0 <= k[2] && py0 >= k[1] && py0 <= k[3]) { p = k[4]; dark = true; break; } }
+    if (Math.random() < p) grains.push({ x: px0, y: py0, t: t0 * SWEEP, l: LIFE * (0.6 + Math.random() * 0.4), s: dark ? 0.9 + Math.random() * 0.9 : 1.2 + Math.random() * 1.2, a: dark ? 0.5 : 0.75,
+      c: dark ? (Math.random() < 0.35 ? '47,93,70' : '74,76,70') : PALE[(Math.random() * PALE.length) | 0], w: Math.random() * 6.28, d: (0.6 + Math.random() * 0.8) });
+  }
+  /* the break-up, drawn once as a strip of frames and stepped through as a mask over the copy */
+  var strip = d.createElement('canvas'); strip.width = gw; strip.height = gh * FR; var sx = strip.getContext('2d'), im = sx.createImageData(gw, gh * FR), dt = im.data;
+  for (var f = 0; f < FR; f++) { var now0 = f / (FR - 1); for (i = 0; i < gw * gh; i++) { var al = 1 - (now0 - when[i]) / 0.05; dt[(f * gw * gh + i) * 4 + 3] = f === FR - 1 ? 0 : Math.max(0, Math.min(1, al)) * 255; } }
+  sx.putImageData(im, 0, 0);
+  var cv = d.createElement('canvas'), PX = 70, UP = 170, DN = 30, cw = r.width + PX * 2, chh = r.height + UP + DN, dpr = Math.min(2, w.devicePixelRatio || 1);
+  cv.className = 'curio-smoke'; cv.setAttribute('aria-hidden', 'true'); cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr);
+  cv.style.left = px(r.left - PX, 'x'); cv.style.top = px(r.top - UP, 'y'); cv.style.width = (cw / cal.k) + 'px'; cv.style.height = (chh / cal.k) + 'px';
+  var cx = cv.getContext('2d');
+  if (!puff) { puff = d.createElement('canvas'); puff.width = puff.height = 128; var pc = puff.getContext('2d'), gr = pc.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(176,176,170,.5)'); gr.addColorStop(0.5, 'rgba(182,182,176,.17)'); gr.addColorStop(1, 'rgba(188,188,182,0)'); pc.fillStyle = gr; pc.fillRect(0, 0, 128, 128); }
+  var wisps = [], WN = how === 'quick' ? 6 : 12; for (i = 0; i < WN; i++) { var q = i / (WN - 1); wisps.push({ x: r.width * (fromRight ? 1 - q : q), y: r.height * (0.25 + Math.random() * 0.6), t: q * SWEEP * 0.8, l: LIFE * 1.15, r: 34 + Math.random() * 26, w: Math.random() * 6.28 }); }
+  var out = fromRight ? 1 : -1, END = SWEEP + LIFE * 1.2, t1 = 0;
+  function start(url) {
+    if (id !== smokeId) { g.box.remove(); return; }
+    root.appendChild(cv);
+    if (url) { var m = 'url("' + url + '")'; ['webkitMask', 'mask'].forEach(function (pfx) { g.panel.style[pfx + 'Image'] = m; g.panel.style[pfx + 'Size'] = '100% ' + (FR * 100) + '%'; g.panel.style[pfx + 'Repeat'] = 'no-repeat'; g.panel.style[pfx + 'Position'] = '0 0'; }); }
+    g.shade.style.transition = g.glow.style.transition = 'opacity ' + (SWEEP * 0.7 / 1000) + 's ease'; void g.box.offsetWidth; g.shade.style.opacity = '0'; g.glow.style.opacity = '0';
+    if (!url) { g.panel.style.transition = 'opacity ' + (SWEEP / 1000) + 's ease'; g.panel.style.opacity = '0'; }
+    w.requestAnimationFrame(function step(ts) {
+      if (!t1) t1 = ts; var e = ts - t1, i, o, q, a;
+      if (g.box.parentNode) { if (e >= SWEEP) clear(); else if (url) { var fr = Math.min(FR - 1, Math.floor(e / SWEEP * FR)); var pos = '0 ' + (fr / (FR - 1) * 100) + '%'; g.panel.style.webkitMaskPosition = pos; g.panel.style.maskPosition = pos; } }
+      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cw, chh);
+      for (i = 0; i < wisps.length; i++) { o = wisps[i]; q = (e - o.t) / o.l; if (q <= 0 || q >= 1) continue; a = Math.sin(Math.PI * Math.min(1, q * 1.15)) * 0.3; if (a <= 0) continue; var R = o.r * (0.8 + q * 1.5); cx.globalAlpha = a; cx.drawImage(puff, PX + o.x + out * 16 * q + Math.sin(o.w + q * 3) * 8 - R, UP + o.y - 70 * q - R, R * 2, R * 2); }
+      for (i = 0; i < grains.length; i++) {
+        o = grains[i]; q = (e - o.t) / o.l; if (q <= 0 || q >= 1) continue;
+        var up = q * q * (3 - 2 * q); a = o.a * (1 - q) * Math.min(1, q * 12); var sz = o.s * (1 - q * 0.45);
+        cx.globalAlpha = a; cx.fillStyle = 'rgb(' + o.c + ')';
+        cx.fillRect(PX + o.x + out * 20 * up * o.d + Math.sin(o.w + o.y * 0.02 + q * 4) * 9 * up, UP + o.y - 78 * up * o.d, sz, sz);
+      }
+      cx.globalAlpha = 1;
+      if (e < END) w.requestAnimationFrame(step); else { cv.remove(); if (g.box.parentNode) clear(); }
+    });
+  }
+  /* the strip has to be ready before it is used, or the copy would blink */
+  try { var url = strip.toDataURL(), pi = new Image(); pi.onload = function () { start(url); }; pi.onerror = function () { start(null); }; pi.src = url; } catch (e) { start(null); }
+}
+/* close what is open. slow: it turns to pixel smoke. quick: the same, over sooner, because the visitor is already moving. soft: a plain fade */
+function vanish(how) {
+  ['typing'].forEach(function (k) { clearInterval(T[k]); });
+  ['askT', 'fade', 'say', 'okT', 'hint', 'hintIn'].forEach(function (k) { clearTimeout(T[k]); });
+  if (!S.open) return;
+  if (!S.away && !S.crossing) smoke(how);
+  hold = false;
+  var patch = { open: false, pinned: false, nudge: false, think: false, auto: false };
+  if (S.phase === 'typing') { patch.phase = 'ready'; patch.typed = S.full; }
+  hov.c = false; set(patch);
+}
 /* the visitor touched Curio: it may speak up by itself again */
 function engaged() { ignored = 0; }
 /* nothing else is offered until the visitor hovers or presses Curio */
 function openCard(pin) {
-  engaged(); clearTimeout(T.hint); clearTimeout(T.hintIn);
+  engaged(); clearTimeout(T.hint); clearTimeout(T.hintIn); clearTimeout(T.scroll); clearTimeout(T.fade); stopSmoke(); S.think = false;
+  if (!S.open) syncNow();
+  if (S.ctx) offered[S.ctx] = true;
   if (S.phase === 'typing') { set({ open: true, pinned: pin || S.pinned, small: false, hint: false }); return; }
   freshRows();
   var st = S.ctx && !S.declined[S.ctx] ? nextStep(S.ctx) : null;
   var keep = (S.topic === 'answer' || S.topic === 'exp' || S.topic === 'tip') && !!S.typed && S.keepCtx === S.ctx;
-  clearTimeout(T.alt);
-  set({ open: true, pinned: pin || S.pinned, small: false, auto: false, nudge: false, alt: null, hint: false, phase: 'ready', ask: st ? st.ask : null,
-    typed: keep ? S.typed : (st ? '' : 'What would you like to see?'), note: keep ? S.note : '', topic: keep ? S.topic : (st ? 'ask' : 'prompt') }, function () { sync(); });
+  set({ open: true, pinned: pin || S.pinned, small: false, auto: false, nudge: false, hint: false, phase: 'ready', ask: st ? st.ask : null,
+    typed: keep ? S.typed : (st ? '' : 'What would you like to see?'), note: keep ? S.note : '', topic: keep ? S.topic : (st ? 'ask' : 'prompt') }, function () { syncNow(); });
+  fadeIn(STAY_ANSWER);
 }
 /* leave this section's question for later and show the general options */
-function somethingElse() { engaged(); clearTimeout(T.alt); clearMark(); freshRows(); set({ nudge: false, alt: null, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
+function somethingElse() { engaged(); clearMark(); freshRows(); fadeIn(STAY_ANSWER); set({ nudge: false, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
 function closeCard(withHint) {
-  clearTimeout(T.alt); if (S.nudge) { S.nudge = false; ignored += 1; }
+  if (S.nudge) ignored += 1;
   /* closed by the visitor: Curio does not open by itself again at this place. Twice in a row: not anywhere, until they touch it */
   if (S.ctx) nudged[S.ctx + ':x'] = true;
-  hov.c = false; set({ open: false, pinned: false, alt: null }, function () { if (withHint) showHint(); }); }
+  vanish('slow'); if (withHint) later('hintIn', function () { showHint(); }, reduce ? 0 : 1100);
+}
 function toggle() {
   var wasNudge = S.nudge; engaged();
   if (wasNudge && S.open) { S.nudge = false; set({ pinned: true }); return; }
@@ -742,7 +911,7 @@ function hoverIn(which, e) {
 function hoverOut(which, e) {
   if (e && e.pointerType && e.pointerType !== 'mouse') return;
   hov[which] = false; clearTimeout(T.enter);
-  later('leave', function () { if (!hov.k && !hov.c && S.open && !S.pinned && !S.nudge && S.phase !== 'typing') set({ open: false }); }, 650);
+  later('leave', function () { if (!hov.k && !hov.c && S.open && !S.pinned && !S.nudge && S.phase !== 'typing') vanish('soft'); }, 650);
 }
 
 /* ---------- drawing the state ---------- */
@@ -895,18 +1064,29 @@ function mailLink() {
   return null;
 }
 function sayHere(text, range, target) {
-  clearTimeout(T.say); clearMark();
+  clearTimeout(T.say); clearTimeout(T.fade); clearMark(); ledUntil = Date.now() + 6000;
   if (target) target.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
   set({ ask: null, pinned: true, open: true, small: false });
   var tries = 0;
   later('say', function arrive() {
     /* wait until the page has brought the words onto the screen (a long way down can take a moment) */
     if (target && tries < 14) { var r = target.getBoundingClientRect(), vh = VH(); if (r.top < 40 || r.bottom > vh - 40) { tries += 1; if (tries === 9) target.scrollIntoView({ behavior: 'auto', block: 'center' }); later('say', arrive, 250); return; } }
-    if (range) setMark(range, '*'); sync(); type(text, 'answer');
+    if (range) setMark(range, '*'); syncNow(); type(text, 'answer');
   }, target ? (reduce ? 80 : 900) : 0);
 }
 /* leaving for another page: Curio says where it is going, then goes */
-function go(url, label) { clearMark(); set({ ask: null, pinned: true }); type('Opening ' + label + '.', 'answer'); later('go', function () { w.location.href = url; }, reduce ? 300 : 1300); }
+function go(url, label) { clearMark(); set({ ask: null, pinned: true }); type('Opening ' + label + '.', 'answer'); later('go', function () { leaving(); w.location.href = url; }, reduce ? 300 : 1300); }
+/* a note left for the next page: the visitor is moving inside the site, not arriving */
+function leaving() { try { w.sessionStorage.setItem('curioNav', String(Date.now())); } catch (e) {} }
+function arrived() {
+  var nav = '', fresh = false, ref = '';
+  try { var en = w.performance && performance.getEntriesByType ? performance.getEntriesByType('navigation')[0] : null; nav = en ? en.type : ''; } catch (e) {}
+  try { fresh = Date.now() - (+w.sessionStorage.getItem('curioNav') || 0) < 20000; w.sessionStorage.removeItem('curioNav'); } catch (e) {}
+  try { ref = d.referrer ? new URL(d.referrer).origin : ''; } catch (e) {}
+  if (nav === 'reload') return true;
+  if (nav === 'back_forward' || fresh) return false;
+  return ref !== w.location.origin;
+}
 var asked = {}, rot = 0, curRows = null;
 function poolKey(ctx) { return ctx === 'essays' ? 'writing' : ctx; }
 function nextMore(ctx) {
@@ -930,7 +1110,8 @@ function askMore(ctx, m) {
   function say() { type(text, 'answer', note); }
   clearTimeout(T.say);
   if (range) setMark(range, ctx); else clearMark();
-  set({ ask: null, pinned: true }, function () { if (sync()) later('say', say, 900); else say(); });
+  if (ctx) offered[ctx] = true;
+  set({ ask: null, pinned: true }, function () { if (syncNow()) later('say', say, FAST); else say(); });
 }
 /* three options: one about the place Curio is at, two that are always useful. Each time they are shown they turn over a little. */
 function freshRows() {
@@ -962,14 +1143,16 @@ var rowsKey = '';
 function render() {
   if (!mounted) return;
   var vw = VW(), vh = VH(), ready = S.phase === 'ready', crn = corner();
-  var size = (S.small || crn) ? 64 : 88;
-  /* Curio */
-  btn.style.left = px(S.x, 'x'); btn.style.top = px(S.y, 'y');
-  btn.style.transition = S.flying ? 'left .95s cubic-bezier(.3,.7,.2,1), top .95s cubic-bezier(.3,.7,.2,1), opacity .3s ease' : 'opacity .3s ease';
-  btn.style.cursor = S.dragging ? 'grabbing' : 'grab';
+  var cmp = compact(), size = cmp ? 50 : ((S.small || crn) ? 64 : 88);
+  root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px');
+  /* Curio. On phones and tablets the stylesheet pins it to the corner, so it stays put while the browser's bars come and go */
+  btn.style.left = cmp ? '' : px(S.x, 'x'); btn.style.top = cmp ? '' : px(S.y, 'y');
+  var glide = (S.fly / 1000) + 's cubic-bezier(.45,.05,.2,1)';
+  btn.style.transition = cmp ? '' : (S.flying ? 'left ' + glide + ', top ' + glide + ', opacity .3s ease' : 'opacity .3s ease');
+  btn.style.cursor = cmp ? 'pointer' : (S.dragging ? 'grabbing' : 'grab');
   btn.style.opacity = S.away ? '0' : '1'; btn.style.pointerEvents = S.away ? 'none' : 'auto'; btn.tabIndex = S.away ? -1 : 0;
   btn.setAttribute('aria-expanded', S.open ? 'true' : 'false');
-  bob.className = 'curio-body' + ((S.dragging || S.flying) ? '' : (S.hop ? ' curio-hop' : ' curio-bob'));
+  bob.className = 'curio-body' + ((S.dragging || S.flying) ? '' : ' curio-bob') + (S.think ? ' curio-think' : '') + (size === 64 ? ' curio-sm' : '');
   img.style.width = size + 'px';
   /* the label */
   var showH = !S.open && !S.small && !S.dragging;
@@ -977,6 +1160,8 @@ function render() {
   hintEl.style.opacity = S.hint ? '1' : '0'; hintEl.style.pointerEvents = S.hint ? 'auto' : 'none';
   hintEl.setAttribute('data-pos', crn ? 'corner' : ((S.side === 'right' || S.beside) ? 'right' : 'left'));
   /* the card */
+  /* what Curio opens by itself arrives slowly; what the visitor opens is there at once */
+  if (S.open && card.hidden) { card.classList.toggle('curio-slow', S.nudge || S.auto); openY = w.scrollY; }
   card.hidden = !S.open || S.away;
   if (S.open && !S.away) {
     whereSub.textContent = (S.ctx && SEC[S.ctx] && SEC[S.ctx].name) ? ' \u00b7 ' + SEC[S.ctx].name : '';
@@ -986,11 +1171,9 @@ function render() {
     if (S.phase !== 'typing') { var srT = (S.typed || '') + (S.note ? ' ' + S.note : '') + (S.ask ? ' ' + S.ask : ''); if (srSpan.textContent !== srT) srSpan.textContent = srT; }
     expEl.style.display = (S.topic === 'exp' && ready) ? '' : 'none';
     var showOffer = ready && !!S.ask, showRows = ready && !S.ask && !S.auto;
+    offer.style.opacity = S.think ? '.45' : '1';
     askP.style.display = showOffer ? '' : 'none'; askP.textContent = S.ask || '';
     offer.style.display = showOffer ? '' : 'none';
-    var showAlt = showOffer && !!S.alt && !S.typed;
-    altWrap.style.display = showAlt ? '' : 'none';
-    if (showAlt) { if (altTxt.textContent !== S.alt.text) altTxt.textContent = S.alt.text; if (altCap.textContent !== S.alt.cap) altCap.textContent = S.alt.cap; }
     rowsWrap.style.display = showRows ? '' : 'none';
     if (showRows) {
       if (!curRows) freshRows();
@@ -1001,6 +1184,7 @@ function render() {
       }
     }
     card.style.opacity = S.crossing ? '0' : '1'; card.style.pointerEvents = S.crossing ? 'none' : 'auto';
+    if (cmp) { card.style.left = card.style.top = card.style.width = card.style.transition = scrollEl.style.maxHeight = ''; return; }
     /* where the card goes: beside Curio in the margin, never on the page's text or pictures if any clear spot exists */
     var cw = Math.min(S.dragging ? 300 : S.cw, vw - 16); card.style.width = (cw / cal.k) + 'px';
     if (!HOME) scrollEl.style.maxHeight = ((cardRoom(cw) - 150) / cal.k) + 'px';
@@ -1023,13 +1207,13 @@ function render() {
     var x = pick[0], y = pick[2] ? pick[1] - ch : pick[1];
     y = Math.min(Math.max(8, y), Math.max(8, vh - ch - 8));
     card.style.left = px(x, 'x'); card.style.top = px(y, 'y');
-    card.style.transition = (S.crossing || reduce) ? 'none' : (S.flying ? 'left .95s cubic-bezier(.3,.7,.2,1), top .95s cubic-bezier(.3,.7,.2,1), opacity .25s ease' : 'opacity .25s ease');
+    card.style.transition = (S.crossing || reduce) ? 'none' : (S.flying ? 'left ' + glide + ', top ' + glide + ', opacity .25s ease' : 'opacity .25s ease');
   }
 }
 
 /* ---------- events ---------- */
 function onMove(e) {
-  if (!drag) return;
+  if (!drag || compact()) return;
   if (Math.abs(e.clientX - drag.sx) + Math.abs(e.clientY - drag.sy) > 4) drag.moved = true;
   if (!drag.moved) return;
   var vw = VW(), vh = VH();
@@ -1047,7 +1231,17 @@ function onScroll(e) {
   if (e && e.target && e.target.nodeType === 1 && e.target.closest && e.target.closest('#curio-root')) return;
   idleFrom = Date.now(); boxesCache = null;
   if (hlRange && !nativeHL) drawMark();
-  later('scroll', function () { sync(); }, 380);
+  if (S.think && !S.open) unthink();
+  if (compact() && S.open) { if (led()) openY = w.scrollY; else if (Math.abs(w.scrollY - openY) > 120) vanish('quick'); }
+  /* look, a few times a second: once the visitor has left the place, what was open there goes */
+  var now = Date.now();
+  if (S.open && !hold && !led() && !helloOn() && now - lastLook > 140) { lastLook = now; if (placeNow().best !== S.ctx) vanish('quick'); }
+  /* come over only when they have settled. If Curio is standing on something, it steps aside first */
+  later('scroll', function () {
+    if (compact()) { sync(); return; }
+    if (!S.small && !corner() && !S.away && !free(boxAt(S.x - 6, S.y - 10, 100, 104))) { syncNow(); return; }
+    later('scroll', function () { sync(); }, SETTLE - 380);
+  }, 380);
 }
 function mount() {
   d.body.appendChild(vpEl); d.body.appendChild(root);
@@ -1071,7 +1265,6 @@ function mount() {
   closeBtn.addEventListener('click', function () { closeCard(true); });
   okBtn.addEventListener('click', ok); noBtn.addEventListener('click', notNow); moreBtn.addEventListener('click', somethingElse); browseBtn.addEventListener('click', browse);
   turnBtn.addEventListener('click', function () { freshRows(); render(); });
-  altBtn.addEventListener('click', pickAlt);
   w.addEventListener('pointermove', onMove); w.addEventListener('pointerup', onUp); w.addEventListener('pointercancel', function () { if (drag) { drag = null; set({ dragging: false }, function () { sync(); }); } });
   d.addEventListener('scroll', onScroll, true);
   w.addEventListener('resize', function () { clearMark(); if (!HOME) autoCol(); onScroll(); });
@@ -1080,50 +1273,60 @@ function mount() {
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest || !t.closest('.hv-art')) return;
     treeSaid = true; clearTimeout(T.tip); treeClick = Date.now(); idleFrom = treeClick;
-    if (S.open && (S.auto || S.nudge) && !S.pinned) { clearTimeout(T.alt); set({ open: false, nudge: false, alt: null }); }
-    sync(); later('play', function () { idleFrom = Date.now(); sync(); }, 7200);
+    if (S.open && (S.auto || S.nudge) && !S.pinned) vanish('soft');
+    if (S.think) unthink();
+    syncNow(); later('play', function () { idleFrom = Date.now(); sync(); }, 7200);
   }, true);
   /* a press anywhere on the page is the visitor doing something: the stillness clock starts again */
-  d.addEventListener('pointerdown', function (e) { var t = e.target; if (t && t.closest && !t.closest('#curio-root')) idleFrom = Date.now(); }, true);
+  d.addEventListener('pointerdown', function (e) { var t = e.target; if (t && t.closest && !t.closest('#curio-root')) { idleFrom = Date.now(); if (S.think && !S.open) unthink(); } }, true);
   d.addEventListener('keydown', function () { idleFrom = Date.now(); }, true);
   d.addEventListener('click', function () { if (corner()) later('ck', function () { sync(); }, 500); }, true);
   later('s1', function () { sync(); }, 300); later('s2', function () { sync(); }, 1200);
   var seen = false; try { seen = w.sessionStorage.getItem('curioHi') === '1'; } catch (e) {}
+  /* Curio greets whoever arrives: a first visit, a typed address, a link from somewhere else, a reload.
+     It does not greet again when the visitor only moved between the site's own pages, or came back with the Back button */
+  if (seen && arrived()) seen = false;
+  d.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest ? e.target.closest('a[href]') : null;
+    if (a && a.origin === w.location.origin && a.target !== '_blank' && (a.pathname !== w.location.pathname || a.search !== w.location.search)) leaving();
+  }, true);
   var hm = /[#&]curio=([a-z ]+)/.exec(decodeURIComponent(w.location.hash || ''));
   if (HOME && hm && SEC[hm[1]] && !off()) {
     seen = true;
     later('hash', function () { try { w.history.replaceState(null, '', w.location.pathname + w.location.search); } catch (e) {} jump(hm[1], ''); }, 900);
   }
-  later('intro', function () {
+  later('intro', function hello() {
+    /* not while the visitor is still scrolling */
+    if (Date.now() - idleFrom < 700) { later('intro', hello, 300); return; }
     introSaid = true; introAt = Date.now(); sync();
     if (S.open || off() || S.away) return;
     try { w.sessionStorage.setItem('curioHi', '1'); } catch (e) {}
     if (corner()) showHint(seen ? null : SHORT);
-    else if (seen) showHint();
-    else type(FULL, 'intro');
+    else if (!seen) type(FULL, 'intro');
+    else if (!canOffer(S.ctx)) showHint();
   }, 2600);
-  /* what Curio does without being asked, when the page has stood still:
-     at the tree, once, it points out the birds. Anywhere else it offers the one question it has for the place beside it. Both after 2.5 s. */
+  /* what Curio does without being asked, once the visitor has settled at a place it has not spoken at: it thinks (the ball glows), then offers one thing.
+     At the tree that is the line about the birds; anywhere else, its question for the place */
   setInterval(function () {
     var now = Date.now();
     /* a film or a lightbox opening (or closing) on another page: step aside (or come back) straight away */
-    if (!HOME && !off()) { var cv = covered(); if (cv !== lastCov) { lastCov = cv; sync(); } }
+    if ((!HOME || compact()) && !off()) { var cv = covered() || (compact() && !S.open && phoneLift() < 0); if (cv !== lastCov) { lastCov = cv; sync(); } }
     if (S.open || S.phase === 'typing' || drag || jumping || overlayOpen()) { idleFrom = now; return; }
-    if (off() || !introSaid || S.small || S.away || corner() || S.flying || d.hidden) return;
-    if (HOME && !treeSaid && S.ctx === 'tree') {
-      if (now - idleFrom < 2500) return;
+    if (off() || !introSaid || S.small || S.away || (corner() && !compact()) || S.flying || d.hidden) { if (S.think) unthink(); return; }
+    if (now - idleFrom < THINK_AT || now - introAt < (compact() ? 6500 : 1500) || !canOffer(S.ctx)) { if (S.think) unthink(); return; }
+    if (HOME && S.ctx === 'tree' && !treeSaid && !compact()) {
       var r = treeRect(); if (!r || !r.height) return;
       var vh = VH(), seenH = Math.min(r.bottom, vh) - Math.max(r.top, 0);
       if (seenH < r.height * 0.7) return;
-      treeSaid = true; type(TREE_TIP, 'tip'); return;
     }
-    /* closed with the x twice in a row: Curio keeps to its quiet label until the visitor touches it. Scrolling past an offer never counts */
-    if (ignored >= 2 || now - idleFrom < NUDGE_MS || now - introAt < 1500) return;
-    var c = S.ctx, st = c && !S.declined[c] ? nextStep(c) : null; if (!st) return;
-    var key = c + ':' + (S.prog[c] || 0); if (stay[key] || nudged[c + ':x']) return;
-    stay[key] = true; nudge(st);
-  }, 300);
-  if (!reduce) setInterval(function () { if (drag || S.flying || d.hidden || overlayOpen()) return; set({ hop: true }); later('hop', function () { set({ hop: false }); }, 720); }, 7000);
+    if (!S.think) { thinkFrom = now; set({ think: true, hint: false }); if (!compact()) scanOn(S.ctx); return; }
+    if (now - thinkFrom < (reduce ? 300 : THINK)) return;
+    offered[S.ctx] = true;
+    /* on a phone the glow is all: it has something here, and waits to be tapped */
+    if (compact()) { set({ think: false }); return; }
+    if (HOME && S.ctx === 'tree' && !treeSaid) { treeSaid = true; type(TREE_TIP, 'tip'); return; }
+    nudge(nextStep(S.ctx));
+  }, 200);
   render();
 }
 /* for the test scripts only: nothing on the site sets this */
