@@ -180,6 +180,8 @@ var askP = el('p', 'curio-ask'); scrollEl.appendChild(askP);
 var offer = el('div', 'curio-offer'); var okBtn = el('button', 'curio-ok', 'OK'); okBtn.type = 'button'; var noBtn = el('button', 'curio-no', 'Not now'); noBtn.type = 'button';
 var moreBtn = el('button', 'curio-no curio-more', 'Something else'); moreBtn.type = 'button';
 offer.appendChild(okBtn); offer.appendChild(noBtn); offer.appendChild(moreBtn); panel.appendChild(offer);
+var deepRow = el('button', 'curio-row curio-deep'); deepRow.type = 'button'; var deepTx = el('span'), deepAr = el('span', null, '\u2192'); deepAr.setAttribute('aria-hidden', 'true'); deepRow.appendChild(deepTx); deepRow.appendChild(deepAr); panel.insertBefore(deepRow, offer);
+deepRow.addEventListener('click', function () { var dq = deeper(S.ctx); if (dq) { engaged(); askMore(S.ctx, dq); } });
 var rowsWrap = el('div', 'curio-rowswrap'); var rowsEl = el('div', 'curio-rows'); rowsWrap.appendChild(rowsEl);
 var foot = el('div', 'curio-foot'); var browseBtn = el('button', 'curio-no curio-browse', 'Just browse'); browseBtn.type = 'button';
 var turnBtn = el('button', 'curio-no curio-turn', 'More questions'); turnBtn.type = 'button';
@@ -501,8 +503,10 @@ function leastY(t, side) {
 /* proximity is context: the section on the reading line is what Curio talks about, and it floats beside it */
 function placeNow() {
   var vh = VH(), mid = vh * 0.42, best = null, bestD = 1e9, headR = null;
-  ORDER.forEach(function (key) {
+  var tops = HOME ? [] : ORDER.map(function (k) { return SEC[k].el.getBoundingClientRect().top; });
+  ORDER.forEach(function (key, ki) {
     var r = boxRect(key); if (!r || (!r.width && !r.height)) return;
+    if (!HOME) { var end = r.bottom; tops.forEach(function (y, j) { if (j !== ki && y > tops[ki] + 4 && y < end) end = y; }); if (end < r.bottom) r = { left: r.left, right: r.right, top: r.top, bottom: end, width: r.width, height: end - r.top }; }
     if (r.bottom < 60 || r.top > vh - 60) return;
     var dd = (r.top <= mid && r.bottom >= mid) ? 0 : Math.min(Math.abs(r.top - mid), Math.abs(r.bottom - mid));
     if (key === S.ctx) dd -= 40;
@@ -744,7 +748,7 @@ function run(sec, st, prefix) {
     /* a long chapter: words more than a screen away are not worth losing the reader's place for */
     if (move && Math.abs(fl.top - vhp * 0.16) < vhp * 1.1) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
   }
-  planLen = text && text.length > 60 ? text.length : 0; planMore = joined(sec, st) ? 60 : 0;
+  planLen = text && text.length > 60 ? text.length : 0; planMore = joined(sec, st) ? 60 : deeper(sec) && !st.go ? 46 : 0;
   set({ prog: prog, ask: null, pinned: true }, function () { if (syncNow()) later('say', say, FAST); else say(); });
   if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
 }
@@ -892,7 +896,7 @@ function vanish(how) {
 function engaged() { ignored = 0; }
 /* nothing else is offered until the visitor hovers or presses Curio */
 function openCard(pin) {
-  engaged(); clearTimeout(T.hint); clearTimeout(T.hintIn); clearTimeout(T.scroll); clearTimeout(T.fade); stopSmoke(); S.think = false;
+  engaged(); turned = 0; clearTimeout(T.hint); clearTimeout(T.hintIn); clearTimeout(T.scroll); clearTimeout(T.fade); stopSmoke(); S.think = false;
   if (!S.open) syncNow();
   if (S.ctx) offered[S.ctx] = true;
   if (S.phase === 'typing') { set({ open: true, pinned: pin || S.pinned, small: false, hint: false }); return; }
@@ -903,7 +907,7 @@ function openCard(pin) {
   fadeIn(STAY_ANSWER);
 }
 /* leave this section's question for later and show the general options */
-function somethingElse() { engaged(); passed = S.ask || ''; clearMark(); freshRows(); fadeIn(STAY_ANSWER); set({ nudge: false, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
+function somethingElse() { engaged(); turned = 0; passed = S.ask || ''; clearMark(); freshRows(); fadeIn(STAY_ANSWER); set({ nudge: false, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
 function closeCard() {
   if (S.nudge) ignored += 1;
   /* closed by the visitor: Curio does not open by itself again at this place. Twice in a row: not anywhere, until they touch it */
@@ -1032,119 +1036,229 @@ function listStep(ask, list) {
    Facts about Amrit come from his pages; the comparisons are Curio's. at = start of the heading, in page order. If a page changes, read its lines again. */
 var DEEP = {
   "zhero.html": [
-    { at: "Zhero Denim", ask: "Should I tell you about Zhero?", say: "Amrit started this bag brand with his co-founders from NIFT. Before that he was a designer at Lee Cooper.", mark: "We built the brand, the strategy and the concept ourselves" },
-    { at: "The idea", ask: "Should I explain the name Zhero?", say: "Zhe is neither he nor she, so it is one word for anyone. They picked denim because it started as workwear.", mark: "Everyone could be a Zhero." },
-    { at: "The research", ask: "Should I explain this map?", say: "Bags were either leather and premium, or fabric and cheap. Zhero used both, at \u20b91,000 to \u20b94,000. Above \u20b93,000 was a guess they wanted to test.", mark: "nobody owned the space in between" },
-    { at: "What I did", ask: "Should I tell you what his part was?", say: "Amrit owned the creative side: the name, the research and the brand identity. He also managed the people and the production, up to launch day.", mark: "I also managed the people, the production pipeline" },
-    { at: "One bag I designed", ask: "Should I explain Helix?", say: "Helix is a narrow backpack that keeps the load close to your back, so less of it hangs off your shoulders. It came in two prints, Lotus and Ulo.", mark: "a narrow backpack that keeps the load close to the back" },
-    { at: "The printed collection", ask: "Should I tell you why each bag has a name?", say: "Their research had found that people buy the story as much as the product. So each bag got its own name and story.", mark: "Each bag got its own name and story." },
-    { at: "The launch", ask: "Should I tell you about the launch?", say: "They launched at Ombre, a fair at Cyber Hub in Gurgaon. An article about the launch is linked at the end of this page.", mark: "The kiosk had a pin-up wall of inspiration and swatches" },
+    { more: [{ q: "How long did Zhero run?", say: "From February 2017 to October 2018. Amrit was co-founder and creative director." }],
+      at: "Zhero Denim", ask: "Should I tell you about Zhero?", say: "Amrit started this bag brand with his co-founders from NIFT. Before that he was a designer at Lee Cooper. So he made things you can hold long before he designed software.", mark: "We built the brand, the strategy and the concept ourselves" },
+    { more: [{ q: "What did the brand stand on?", say: "Two words, pride and fashion. The line was #BeProudBeFashionable.", mark: "the brand stood on two words" }],
+      at: "The idea", ask: "Should I explain the name Zhero?", say: "Zhe is neither he nor she, so it is one word for anyone. They picked denim because it started as workwear. The name is also why the bags are unisex.", mark: "Everyone could be a Zhero." },
+    { more: [{ q: "Who were the bags for?", say: "People from 18 to 35: artistic, street, a little rugged and quirky.", mark: "18 to 35, artistic, street, a little rugged and quirky" },
+        { q: "Who else was selling bags?", say: "Skybags, Wildcraft and F Gear in fabric. Hidesign, Da Milano and Fossil in leather." }],
+      at: "The research", ask: "Should I explain this map?", say: "Bags were either leather and premium, or fabric and cheap. Zhero used both, at \u20b91,000 to \u20b94,000. Above \u20b93,000 was a guess, and they wrote that down. He is just as open about his AI numbers today.", mark: "nobody owned the space in between" },
+    { at: "What I did", ask: "Should I tell you what his part was?", say: "Amrit owned the creative side: the name, the research and the brand identity. He also managed the people and the production. On his About page he says a beautiful direction still has to survive production.", mark: "I also managed the people, the production pipeline" },
+    { more: [{ q: "What is Helix made of?", say: "A broad cushioned handle, sweat-absorbing mesh, and a back-supporting fabric. It was made for a laptop, books and stationery.", mark: "Sweat-absorbing mesh and back-supporting fabric" }],
+      at: "One bag I designed", ask: "Should I explain Helix?", say: "Helix is a narrow backpack that keeps the load close to your back, so less of it hangs off your shoulders. What I like is the order: first how people walk, then the bag. Later he did the same with lawyers: first how they check, then the screen.", mark: "a narrow backpack that keeps the load close to the back" },
+    { more: [{ q: "Which bags were in the collection?", say: "Opal, Gild Lotus, Gild Bract, Helix, Ulo and Stud." }],
+      at: "The printed collection", ask: "Should I tell you why each bag has a name?", say: "Their research had found that people buy the story as much as the product. So each bag got its own name and story. Even the top stitching is matched to the print.", mark: "Each bag got its own name and story." },
+    { more: [{ q: "What was at the stall?", say: "A pin-up wall of inspiration, swatches behind the counter, and models carrying the range.", mark: "The kiosk had a pin-up wall of inspiration" }],
+      at: "The launch", ask: "Should I tell you about the launch?", say: "They launched at Ombre, a fair at Cyber Hub in Gurgaon. He still likes to show real things early. Today it is a working prototype instead of a bag.", mark: "The kiosk had a pin-up wall of inspiration and swatches" },
     { at: "The range", ask: "Should I tell you about the bags?", say: "They were denim with leather trims, and you could wash them at home. On some, the leather front pocket came off.", mark: "bags you could wash at home" },
-    { at: "What I learned", ask: "Should I tell you what he did next?", say: "Zhero didn\u2019t survive. Amrit says it taught him to manage people and run production. After it he moved to UI design, and then to Airtel.", mark: "it taught me how to manage people" },
+    { more: [{ q: "What did he do after Zhero?", say: "UI design at Great Place to Study and Think Matra, and then Airtel.", from: "Work page" }],
+      at: "What I learned", ask: "Should I tell you where this shows up later?", say: "Zhero didn\u2019t survive, but it taught him to manage people and run production. You can see it in how he works now: a working prototype first, then people try it, then he changes it.", mark: "it taught me how to manage people" },
     { at: "In the press", ask: "Should I explain these links?", say: "Two are articles from that time. The brand research on Behance has the full study behind the map on this page.", mark: "Brand research" }
   ],
   "about.html": [
-    { at: "I design for difficult", ask: "Should I tell you how he got into product design?", say: "Amrit came to product through graphic design, fashion and a denim label he co-founded. The label was Zhero Denim, a bag brand.", mark: "reduce what competes for attention" },
-    { at: "A career made", ask: "Should I tell you about the Airtel years?", say: "At Airtel, one unclear choice became millions of moments of friction. More than 3 million people a day used the help he redesigned.", mark: "one unclear choice becomes millions of moments of friction" },
-    { at: "Hypothesis", ask: "Should I give you an example of this?", say: "He writes down what he thinks is true, builds it, and tests it. In his Sensitivity project, seven people tried it and the design changed.", mark: "What they do counts for more than what they say." },
+    { more: [{ q: "How long has he worked on AI?", say: "He has 13 years in design, 6 of them in product and 3 on AI-native products.", mark: "13 years in design" },
+        { q: "Where is Amrit based?", say: "Noida, India.", mark: "Noida, India" }],
+      at: "I design for difficult", ask: "Should I tell you how he got into product design?", say: "Amrit came to product through graphic design, fashion and a denim label he co-founded. The label was Zhero Denim, a bag brand.", mark: "reduce what competes for attention" },
+    { more: [{ q: "What did graphic design leave him with?", say: "Hierarchy, typography, rhythm and respect for constraints." },
+        { q: "What does he look for in AI design?", say: "That people can see where an answer came from, undo an action, and check before the next step." }],
+      at: "A career made", ask: "Should I tell you about the Airtel years?", say: "At Airtel\u2019s size, one unclear choice can become millions of moments of friction. More than 3 million people a day used the help he redesigned.", mark: "one unclear choice becomes millions of moments of friction" },
+    { more: [{ q: "What does he build prototypes with?", say: "HTML, with AI tools, so people react to the real thing instead of a picture of it." }],
+      at: "Hypothesis", ask: "Should I give you an example of this?", say: "He writes down what he thinks is true, builds it, and tests it. In his Sensitivity project, seven people tried it and the design changed.", mark: "What they do counts for more than what they say." },
     { at: "This idea was picked", ask: "Should I tell you about his UX India idea?", say: "His concept pointed reviewers to the risky parts of a contract and suggested fixes. A version shipped later, and he didn\u2019t work on that one.", mark: "I didn\u2019t work on the version that later shipped" },
-    { at: "Experience", ask: "Should I sum up his experience?", say: "He has 13 years in design, from Lee Cooper to Sirion. In between he ran his own denim bag brand, from 2017 to 2018.", mark: "Co-founder and Creative Director" }
+    { more: [{ q: "Did he study design?", say: "Yes, a Bachelor of Design from NIFT Chennai." }],
+      at: "Experience", ask: "Should I sum up his experience?", say: "He has 13 years in design, from Lee Cooper to Sirion. In between he ran his own denim bag brand, from 2017 to 2018.", mark: "Co-founder and Creative Director" }
   ],
   "work.html": [
-    { at: "Sirion", ask: "Should I explain his job at Sirion?", say: "Amrit designs Sirion for legal teams at global companies. He designed Auto Extraction, its AI contract review, end to end.", mark: "when AI should explain, suggest, act or stay out of the way" },
-    { at: "Did it find every", ask: "Should I give you an example?", say: "A policy changes, and someone has to find every contract that no longer meets it. One example is a rule to report a data breach within 24 hours.", mark: "someone has to find every contract that no longer meets it" },
+    { more: [{ q: "What else does he do at Sirion?", say: "He works on AI contract onboarding and on how contracts relate to each other. He also reviews work and supports other designers.", mark: "I review work and support other designers on the team." }],
+      at: "Sirion", ask: "Should I explain his job at Sirion?", say: "Amrit designs Sirion for legal teams at global companies. He designed Auto Extraction, its AI contract review, end to end.", mark: "when AI should explain, suggest, act or stay out of the way" },
+    { more: [{ q: "Is this search live?", say: "Partly. AskSirion search, charts and deal-level listing are live.", from: "Search case study" }],
+      at: "Did it find every", ask: "Should I give you an example?", say: "A policy changes, and someone has to find every contract that no longer meets it. One example is a rule to report a data breach within 24 hours.", mark: "someone has to find every contract that no longer meets it" },
     { at: "Background", ask: "Should I tell you what people wanted?", say: "People were used to asking AI tools in plain language, and expected the same from their contracts. IBM\u2019s legal team gave feedback on this project.", mark: "they expected the same from their contracts" },
     { at: "Problem", ask: "Should I explain the problem?", say: "One supplier can have a master agreement, smaller ones and amendments. The hard part is knowing which term actually applies.", mark: "which term actually applies" },
-    { at: "What I did", ask: "Should I tell you how results changed?", say: "Results now follow the question: a deal, a document or a chart. At first Amrit wanted deals and engineering wanted documents.", mark: "results that follow the question", then: "search.html", thenAsk: "Should I open the full case study?" },
-    { at: "Can I see the exact", ask: "Should I explain this project?", say: "Before trusting an AI answer, a reviewer needs to see where it came from. One contract can have 128 answers to check.", mark: "a contract reviewer needs to see where it came from" },
+    { more: [{ q: "What if a question is unclear?", say: "When different readings could change the answer, search asks before it proceeds.", mark: "search asks before it proceeds" }],
+      at: "What I did", ask: "Should I tell you how results changed?", say: "Results now follow the question: a deal, a document or a chart. At first Amrit wanted deals and engineering wanted documents.", mark: "results that follow the question", then: "search.html", thenAsk: "Should I open the full case study?" },
+    { more: [{ q: "Did Auto Extraction ship?", say: "Yes, it is live in Sirion. Month-four retention went from 5% to 23%. He calls that a signal, not proof." }],
+      at: "Can I see the exact", ask: "Should I explain this project?", say: "Before trusting an AI answer, a reviewer needs to see where it came from. One contract can have 128 answers to check.", mark: "a contract reviewer needs to see where it came from" },
     { at: "Background", ask: "Should I tell you what AI changed?", say: "AI now brings parties, dates and notice periods up front in seconds. A lawyer still has to check every one.", mark: "in seconds" },
     { at: "Problem", ask: "Should I tell you what the old screen missed?", say: "The old screen showed the answer and a model score. The reviewer had to hunt for the source herself.", mark: "model scores that didn\u2019t help a legal decision" },
-    { at: "What I did", ask: "Should I explain how it works now?", say: "Every AI value opens its source sentence. When she accepts one, the screen confirms it and opens the next.", mark: "the next value comes to her", then: "auto-extraction.html", thenAsk: "Should I open the full case study?" },
-    { at: "If I accept it", ask: "Should I explain Reach?", say: "A suggested edit also flags the other clauses it would break, with a fix ready to review. It is a concept, not in the product yet.", mark: "flags the other clauses it would break" },
+    { at: "What I did", ask: "Should I explain how it works now?", say: "Every AI value opens its source sentence. When the reviewer accepts one, the screen confirms it and opens the next.", mark: "the next value comes to her", then: "auto-extraction.html", thenAsk: "Should I open the full case study?" },
+    { more: [{ q: "Can I read the Reach case study?", say: "Not yet, it isn\u2019t public. The walkthrough on this page shows how it works." }],
+      at: "If I accept it", ask: "Should I explain Reach?", say: "A suggested edit also flags the other clauses it would break, with a fix ready to review. It is a concept, not in the product yet.", mark: "flags the other clauses it would break" },
     { at: "Does it need me", ask: "Should I explain Sensitivity?", say: "An agent\u2019s findings are ranked by what\u2019s at stake, not by confidence. Seven people have tried an early prototype.", mark: "ranked by what\u2019s at stake, not by confidence", then: "sensitivity-scroll.html", thenAsk: "Should I open the case study?" },
-    { at: "Bharti Airtel", ask: "Should I tell you what he did at Airtel?", say: "Amrit redesigned help around what people were most likely calling about, instead of a menu. One issue alone was driving over four million calls.", mark: "what people were most likely calling about" },
+    { more: [{ q: "How big was Airtel Thanks?", say: "It had over 96 million users by 2021. More than 3 million people a day used help and support.", mark: "over 96 million users by 2021" }],
+      at: "Bharti Airtel", ask: "Should I tell you what he did at Airtel?", say: "Amrit redesigned help around what people were most likely calling about, instead of a menu. One issue alone was driving over four million calls.", mark: "what people were most likely calling about" },
     { at: "Earlier", ask: "Should I sum up his earlier jobs?", say: "This is his work before Airtel: Lee Cooper, his own brand Zhero Denim, Great Place to Study and Think Matra.", mark: "Co-founder and Creative Director" },
-    { at: "Education", ask: "Should I tell you about XLRI?", say: "The latest is XLRI, in strategy and leadership, from 2025 to 2026. He did it while working at Sirion.", mark: "Executive Development Program in Strategy and Leadership" }
+    { more: [{ q: "Has his work won anything?", say: "Yes. Best AI-Driven Design Concept, at Sirion, in 2024.", mark: "Best AI-Driven Design Concept" }],
+      at: "Education", ask: "Should I tell you about XLRI?", say: "The latest is XLRI, in strategy and leadership, from 2025 to 2026. He did it while working at Sirion.", mark: "Executive Development Program in Strategy and Leadership" }
   ],
   "curiofinds-story.html": [
-    { at: "Curiofinds", ask: "Should I explain Curiofinds?", say: "AI turns good articles into short idea cards, and code checks each card before it goes live. It watches 192 sources every day.", mark: "code checks each card against its article before it goes live" },
-    { at: "It started as", ask: "Should I tell you how it started?", say: "It started with about 50 design ideas, picked by hand. The first AI test made 19 cards from 8 articles, and many were weaker than the hand-made ones.", mark: "A card has to carry one complete idea." },
-    { at: "Who else does this", ask: "Should I explain these charts?", say: "Amrit compared more than 14 products before building. Deepstash came out closest. The scores are his own estimates, not measured.", mark: "I mapped where Curiofinds sits" },
+    { more: [{ q: "What did Amrit do himself?", say: "He designed it, wrote its rules, and built it with Claude, ChatGPT and Codex.", mark: "I designed it, wrote its rules, and built it with Claude, ChatGPT and Codex." },
+        { q: "Is Curiofinds launched?", say: "It is live, but he hasn\u2019t launched it widely yet.", from: "How I plan to get it to people" }],
+      at: "Curiofinds", ask: "Should I explain Curiofinds?", say: "AI turns good articles into short idea cards, and code checks each card before it goes live. It watches 192 sources every day.", mark: "code checks each card against its article before it goes live" },
+    { more: [{ q: "What was wrong with the first cards?", say: "One article on empathy mapping became two cards that made little sense alone.", mark: "One empathy-mapping article became two cards that made little sense alone." }],
+      at: "It started as", ask: "Should I tell you how it started?", say: "It started with about 50 design ideas, picked by hand. The first AI test made 19 cards from 8 articles, and many were weaker than the hand-made ones.", mark: "A card has to carry one complete idea." },
+    { more: [{ q: "How is it different from Deepstash?", say: "Deepstash leans on books, habits and psychology. Curiofinds is for designers, PMs and AI builders, and every card links the passage it came from." },
+        { q: "What did the market research change?", say: "How he describes Curiofinds. He says \u201cDiscover ideas worth saving\u201d instead of \u201cAI-powered short-form blogging\u201d." }],
+      at: "Who else does this", ask: "Should I explain these charts?", say: "Amrit compared more than 14 products before building. Deepstash came out closest. The scores are his own estimates, not measured.", mark: "I mapped where Curiofinds sits" },
     { at: "Substack fits", ask: "Should I explain when Substack is better?", say: "Substack is better for following writers or earning from writing. Curiofinds is for learning one useful idea in 60 seconds.", mark: "Learn a useful idea in 60 seconds" },
-    { at: "How I plan to get", ask: "Should I explain the launch plan?", say: "He plans to start with designers, from his own LinkedIn, one sourced find at a time. He hasn\u2019t launched it widely yet.", mark: "Watch, don\u2019t coach" },
-    { at: "Don\u2019t", ask: "Should I tell you his test before posting?", say: "He asks himself: would I say this to another designer in conversation? So there is no \u201cAgree?\u201d and no pile of hashtags.", mark: "would I say this to another designer in conversation?" },
-    { at: "I wrote the rules", ask: "Should I explain the rules?", say: "There are 140 rules, and 8 of them matter most. When two clash, the lower number wins. Rule 1 is that every card is true.", mark: "the lower number wins" },
-    { at: "Seven parts", ask: "Should I explain the seven parts?", say: "Each part does one thing. The Writer writes the cards but can\u2019t search the web. The Evidence check looks at quotes, numbers and duplicates.", mark: "each has one thing it must never do" },
-    { at: "How a card gets made", ask: "Should I explain how a card is made?", say: "The daily run picks the best article of the day, or a reader pastes a link. Both go through the same checks, and each claim is matched to a quote.", mark: "Both go through the same checks." },
+    { more: [{ q: "How will he know the launch works?", say: "He will invite a small group and watch, not coach: a second card opened, source clicks, shares and return visits.", mark: "Watch, don\u2019t coach" }],
+      at: "How I plan to get", ask: "Should I explain the launch plan?", say: "He plans to start with designers, from his own LinkedIn, one sourced find at a time. He hasn\u2019t launched it widely yet.", mark: "Watch, don\u2019t coach" },
+    { more: [{ q: "How does he write about Curiofinds?", say: "Like a person thinking aloud. He explains the idea first, and names Curiofinds after that." }],
+      at: "Don\u2019t", ask: "Should I tell you his test before posting?", say: "He asks himself: would I say this to another designer in conversation? So there is no \u201cAgree?\u201d and no pile of hashtags.", mark: "would I say this to another designer in conversation?" },
+    { more: [{ q: "Which rules can block a card?", say: "Every card must be true, and the source must be one tap away. Both are hard gates." },
+        { q: "What happens when good cards run out?", say: "The feed says so, instead of filling up with weak cards.", mark: "When good matches run out, it says so instead of padding the feed." }],
+      at: "I wrote the rules", ask: "Should I explain the rules?", say: "There are 140 rules, and 8 of them matter most. When two clash, the lower number wins. Rule 1 is that every card is true.", mark: "the lower number wins" },
+    { more: [{ q: "Where is AI not used?", say: "In search and scrolling. They use the cards already in the library, with no paid AI.", mark: "Search and scrolling use the cards already in the library, with no paid AI." },
+        { q: "What is Discovery not allowed to do?", say: "It finds fresh sources, but it can\u2019t write, judge or rank." }],
+      at: "Seven parts", ask: "Should I explain the seven parts?", say: "Each part does one thing. The Writer writes the cards but can\u2019t search the web. The Evidence check looks at quotes, numbers and duplicates.", mark: "each has one thing it must never do" },
+    { more: [{ q: "Why is the checker separate?", say: "The writer can\u2019t grade its own work, so another part reads every card against the article." },
+        { q: "What did the December audit find?", say: "Gaps like cut-off quotes and missed duplicates. After it he moved to 192 sources and longer quote checks." }],
+      at: "How a card gets made", ask: "Should I explain how a card is made?", say: "The daily run picks the best article of the day, or a reader pastes a link. Both go through the same checks, and each claim is matched to a quote.", mark: "Both go through the same checks." },
     { at: "Curate", ask: "Should I explain Curate?", say: "A reader pastes a link or some text. The card comes back as a private preview, and the reader can edit it, save it or publish it.", mark: "Their source comes first." },
-    { at: "Curate", ask: "Should I tell you what works without AI?", say: "Browsing and search work with the AI switched off, because they only use cards already in the library.", mark: "Browsing and search work with AI switched off" },
-    { at: "AI writes the code", ask: "Should I tell you what he does when something fails?", say: "He checks if the code was wrong, or his spec. If the spec was wrong, he fixes the spec first, so the real problem isn\u2019t patched over.", mark: "My spec was wrong" },
-    { at: "How I plan to test", ask: "Should I explain why recall matters?", say: "An article has five strong ideas. The AI finds two, and both are good. It still missed three, so he plans to test for that too.", mark: "Checking only the published cards would never show the three it missed." },
+    { more: [{ q: "What stops a card from publishing?", say: "A missing exact quote, or a number the quote doesn\u2019t support.", mark: "Exact quote and number support on every card" }],
+      at: "Curate", ask: "Should I tell you what works without AI?", say: "Browsing and search work with the AI switched off, because they only use cards already in the library.", mark: "Browsing and search work with AI switched off" },
+    { more: [{ q: "What is kept in code, not in prompts?", say: "Anything that must never happen: the quote check, the number check and the budget limit.", mark: "So anything that must never happen lives in code" },
+        { q: "What went wrong while building it?", say: "The checker gave 93 out of 100 to a card that was rejected for weak insight. So the score became advice, and the exact-quote check stayed a hard gate." },
+        { q: "What happened with money?", say: "Hosting credits ran out mid-build. He moved testing to a local lab and put every paid step on a budget.", mark: "Hosting credits ran out mid-build." }],
+      at: "AI writes the code", ask: "Should I tell you what he does when something fails?", say: "He checks if the code was wrong, or his spec. If the spec was wrong, he fixes the spec first, so the real problem isn\u2019t patched over.", mark: "My spec was wrong" },
+    { more: [{ q: "Are the AI tests running now?", say: "Not yet. He calls it a proposal for the next build.", mark: "It isn\u2019t running or calibrated yet." },
+        { q: "How will the tests stay fair?", say: "People mark 20 to 30 articles by hand. The set stays the same every time, and some articles are kept back for the final test." }],
+      at: "How I plan to test", ask: "Should I explain why recall matters?", say: "An article has five strong ideas. The AI finds two, and both are good. It still missed three, so he plans to test for that too.", mark: "Checking only the published cards would never show the three it missed." },
     { at: "What\u2019s next", ask: "Should I tell you what success looks like?", say: "People save a card for a real task and come back to it. He wants to try it with designers and UX researchers first.", mark: "people save a card for a real task and come back to it" },
-    { at: "See it in use", ask: "Should I tell you about the phone design?", say: "Amrit designed the phone version first, because Curiofinds is meant for a few spare minutes in the day. Every screen here is from the live site.", mark: "Sharing slides up from the bottom, where your thumb already is." },
-    { at: "Curio, the mascot", ask: "Should I tell you about me?", say: "I am Curio, the mascot of Curiofinds. I am in the films, in the logo, and in Ask Curio. When my orange ball glows, I am thinking.", mark: "Curious. Thoughtful. Playful." },
-    { at: "What I learned", ask: "Should I tell you what he learned?", say: "Amrit says the rules mattered more than the screens. A card is only useful if it\u2019s true.", mark: "the rules mattered more than the screens" }
+    { more: [{ q: "What is new in the app?", say: "You can tag people on a card. They see it in Updates, or get a short email with the card.", mark: "New: tag people on a card" }],
+      at: "See it in use", ask: "Should I tell you about the phone design?", say: "Amrit designed the phone version first, because Curiofinds is meant for a few spare minutes in the day. Every screen here is from the live site.", mark: "Sharing slides up from the bottom, where your thumb already is." },
+    { more: [{ q: "Why is only the mascot colourful?", say: "The rest of the site stays plain and quiet, so the cards are easy to read.", mark: "The rest of the site stays plain and quiet, so the cards are easy to read." }],
+      at: "Curio, the mascot", ask: "Should I tell you about me?", say: "I am Curio, the mascot of Curiofinds. I am in the films, in the logo, and in Ask Curio. When my orange ball glows, I am thinking.", mark: "Curious. Thoughtful. Playful." },
+    { more: [{ q: "What does he do with weak cards?", say: "He would rather show fewer cards than fill the feed with weak ones.", mark: "I\u2019d rather show fewer cards than fill the feed with weak ones." }],
+      at: "What I learned", ask: "Should I tell you what he learned?", say: "Amrit says the rules mattered more than the screens. A card is only useful if it\u2019s true.", mark: "the rules mattered more than the screens" }
   ],
   "search.html": [
-    { at: "Did it find every", ask: "Should I explain this project?", say: "In Sirion, people search across thousands of contracts. Amrit worked on where a result should land: a supplier, a deal, a document or a clause.", mark: "Where should a search result actually land?" },
-    { at: "The scale problem", ask: "Should I give you an example?", say: "Someone asks which contracts don\u2019t meet a new 24-hour rule. Search finds different periods in different documents, and the person still has to work out which one applies.", mark: "The answer may depend on a whole family of agreements." },
-    { at: "From a fixed", ask: "Should I tell you how the team decided?", say: "Amrit wanted results by deal. Engineering wanted them by document. The experts showed that it depends on the question, so now the result follows the question.", mark: "they may be trying to do different things" },
-    { at: "When a question", ask: "Should I explain when the AI asks first?", say: "If the meaning is clear, search goes ahead and shows what it assumed. If a wrong guess could change the answer a lot, it asks first.", mark: "getting it wrong would make little difference" },
-    { at: "Making search", ask: "Should I explain how you can fix a search?", say: "You type what you want, and search shows how it understood you as small chips. You can edit one chip without starting over.", mark: "people can see how search understood their question" },
-    { at: "Where the work", ask: "Should I explain what is not solved yet?", say: "When one contract has an issue, the whole deal can look like it has the same issue. Amrit still wants to test how to show that.", mark: "without making every contract in that deal appear to have the same issue" },
-    { at: "What next", ask: "Should I explain what comes next?", say: "From a search result, people could ask the AI to act, like \u201cDraft a counter-negotiation document for these contracts\u201d. This is still being explored.", mark: "ask the AI to act on it" }
+    { more: [{ q: "What was Amrit\u2019s role?", say: "Designer, alongside a co-designer. They worked with PMs, engineers, legal engineers and legal experts.", mark: "I worked on this alongside a co-designer" },
+        { q: "Where did the push for AI search come from?", say: "From the market. Once people were used to asking AI tools in plain language, they expected the same from their contracts.", mark: "The push for AI search came from the market." }],
+      at: "Did it find every", ask: "Should I explain this project?", say: "In Sirion, people search across thousands of contracts. Amrit worked on where a result should land: a supplier, a deal, a document or a clause.", mark: "Where should a search result actually land?" },
+    { more: [{ q: "What did IBM\u2019s legal team add?", say: "They showed how much information people deal with. That made the team look beyond finding the matching documents.", mark: "the scale of information people were dealing with" },
+        { q: "When do people come to search?", say: "When a policy changes, a renewal date is near, there is a new regulation, or a supplier starts to worry the business.", from: "the top of this page" }],
+      at: "The scale problem", ask: "Should I give you an example?", say: "Someone asks which contracts don\u2019t meet a new 24-hour rule. Search finds different periods in different documents, and the person still has to work out which one applies.", mark: "The answer may depend on a whole family of agreements." },
+    { more: [{ q: "Why did Amrit want deals first?", say: "Meaning often comes from how agreements, amendments and supporting documents relate, not from one matching document.", mark: "I wanted results to land on the deal" },
+        { q: "Why did engineering want documents first?", say: "It follows how retrieval finds text, and it is good when the question is about one document. It is weak when an amendment elsewhere changed the term.", mark: "Engineering favoured document first" },
+        { q: "What was still not proven about search?", say: "That people could find their answer and read it correctly. He says that was the next thing to test.", mark: "it did not by itself prove that people could consistently find and correctly interpret their answers" }],
+      at: "From a fixed", ask: "Should I tell you how the team decided?", say: "Amrit wanted results by deal. Engineering wanted them by document. The experts showed that it depends on the question, so now the result follows the question.", mark: "they may be trying to do different things" },
+    { more: [{ q: "Did people use thumbs up and down?", say: "Almost nobody did. Suggesting the next question didn\u2019t help either, when the current one could mean different things.", mark: "Almost nobody used the thumbs." },
+        { q: "What can \u201ccontract value\u201d mean?", say: "Total contract value, committed value, maximum value or estimated annual spend. If one is much more likely, search uses it and shows that it did." },
+        { q: "Does the AI make the legal decision?", say: "No. It shows the conflict and the supporting documents, and the person decides.", mark: "The system shouldn\u2019t simply make the legal decision for the person." }],
+      at: "When a question", ask: "Should I explain when the AI asks first?", say: "If the meaning is clear, search goes ahead and shows what it assumed. If a wrong guess could change the answer a lot, it asks first.", mark: "getting it wrong would make little difference" },
+    { more: [{ q: "What if search finds nothing?", say: "Sometimes a filter hides the right contracts, and sometimes nothing matches. The screen should explain which one it is.", mark: "a filter is hiding the relevant contracts" },
+        { q: "Did people change how they search?", say: "Fewer seemed to go straight to advanced filters, and more started by typing. They don\u2019t have an exact measurement yet.", mark: "We don\u2019t have an exact measurement for that yet." }],
+      at: "Making search", ask: "Should I explain how you can fix a search?", say: "You type what you want, and search shows how it understood you as small chips. You can edit one chip without starting over.", mark: "people can see how search understood their question" },
+    { more: [{ q: "Which part of search is live today?", say: "AskSirion search, deal-level listings, and charts for data questions.", mark: "AskSirion search, deal-level listings and charts for data questions are live." },
+        { q: "What is still being built in search?", say: "Generated columns, clause history and policy checks. The screens here are from his prototype.", mark: "We\u2019re still building generated columns, clause history and policy checks." }],
+      at: "Where the work", ask: "Should I explain what is not solved yet?", say: "When one contract has an issue, the whole deal can look like it has the same issue. Amrit still wants to test how to show that.", mark: "without making every contract in that deal appear to have the same issue" },
+    { more: [{ q: "What else could people ask the AI to do?", say: "For example, \u201cShow me a fix plan for these breach contracts\u201d. Many of these actions are still being explored.", mark: "Many more AI actions on contracts are still being explored." }],
+      at: "What next", ask: "Should I explain what comes next?", say: "From a search result, people could ask the AI to act, like \u201cDraft a counter-negotiation document for these contracts\u201d. This is still being explored.", mark: "ask the AI to act on it" }
   ],
   "auto-extraction.html": [
-    { at: "An AI can extract", ask: "Should I explain this project?", say: "The AI pulls 128 fields from a contract, and a lawyer still checks every one. Amrit redesigned that check. One click shows the sentence a value came from." },
-    { at: "The problem", ask: "Should I give you an example?", say: "The AI shows a termination date. The reviewer still has to read the clause: is it the termination date or the notice period? The old screen made her search for it.", mark: "they often had to search through the contract themselves" },
-    { at: "What I discovered", ask: "Should I tell you why reviewers read around a value?", say: "A party name in the opening paragraph is easy to check. The same name deep inside a clause might refer to something different.", mark: "The location and context help them decide." },
-    { at: "Rethinking", ask: "Should I tell you why he started with the contract?", say: "Reviewers were already reading the document, so Amrit\u2019s first thought was to remove the right panel. He tried three versions, and the third one shipped.", mark: "What if we started with the document instead of the extracted data?" },
+    { more: [{ q: "What was Amrit\u2019s role?", say: "He led the design, from exploring the problem to prototyping and testing with users. He worked with product, engineering, AI and legal experts.", mark: "Led the design work" },
+        { q: "Did the new design ship?", say: "Yes. The first phase shipped with assist bars, a preview, progress controls, source references, and actions to accept, edit and re-tag.", from: "What happened after release" }],
+      at: "An AI can extract", ask: "Should I explain this project?", say: "The AI pulls 128 fields from a contract, and a lawyer still checks every one. Amrit redesigned that check. One click shows the sentence a value came from." },
+    { more: [{ q: "How did they know the old screen was a problem?", say: "Customer complaints and feedback from internal users pointed to the same thing. The screen wasn\u2019t helping enough with the actual review.", mark: "Customer complaints and feedback from internal users pointed to the same issue." },
+        { q: "What question did he start with?", say: "How can we make it easier to check what the AI has found? Faster extraction wouldn\u2019t help if checking stayed difficult.", mark: "How can we make it easier to check what the AI has found?" }],
+      at: "The problem", ask: "Should I give you an example?", say: "The AI shows a termination date. The reviewer still has to read the clause: is it the termination date or the notice period? The old screen made her search for it.", mark: "they often had to search through the contract themselves" },
+    { more: [{ q: "Who did he talk to?", say: "Legal experts on the project. He also spoke informally with members of IBM\u2019s legal team.", mark: "had an opportunity to speak informally with members of IBM's legal team" },
+        { q: "What did he want to make easier?", say: "Finding the original text behind a value, correcting what the AI proposed, and seeing what was reviewed and what was still pending." }],
+      at: "What I discovered", ask: "Should I tell you why reviewers read around a value?", say: "A party name in the opening paragraph is easy to check. The same name deep inside a clause might refer to something different.", mark: "The location and context help them decide." },
+    { more: [{ q: "Which versions did he try?", say: "Inline annotations, then hover cards, then assist bars. Each one is shown further down this page.", mark: "That led to three approaches." }],
+      at: "Rethinking", ask: "Should I tell you why he started with the contract?", say: "Reviewers were already reading the document, so Amrit\u2019s first thought was to remove the right panel. He tried three versions, and the third one shipped.", mark: "What if we started with the document instead of the extracted data?" },
     { at: "First, inline", ask: "Should I tell you why highlights were not enough?", say: "Highlights showed what the AI had found. Reviewers still needed to correct values and know which ones were done.", mark: "highlighting was only part of the job" },
     { at: "Then, hover", ask: "Should I tell you why hover cards did not work?", say: "A hover card was fine for checking one value. A contract can have 128 fields, and every one needed another hover.", mark: "But imagine doing that across 128 fields." },
-    { at: "Finally, assist", ask: "Should I tell you why the margin labels worked?", say: "The field labels stay visible beside the document and open the review card. Reviewers could work through the contract with them. This version shipped.", mark: "a way to work through the review" },
-    { at: "Making the next", ask: "Should I tell you why it waits after Accept?", say: "The screen confirms the action, then opens the next field. Amrit kept that confirmation on purpose, so reviewers see that their decision was recorded.", mark: "I deliberately kept the confirmation visible" },
-    { at: "What testing", ask: "Should I tell you what the test showed?", say: "Four to five people tried the prototype. Some wanted to scan everything before checking single values. So he added a preview, and both shipped.", mark: "I had been treating scanning and reviewing as if they were the same task." },
-    { at: "A review doesn\u2019t", ask: "Should I tell you why it shows progress?", say: "A contract can have 128 fields or more, so people come back several times. The screen shows what is complete and what still needs attention.", mark: "This wasn't something we had measured as a user problem." },
-    { at: "Working through", ask: "Should I tell you what he and the PM disagreed on?", say: "Sometimes the AI pointed to the wrong passage. The PM wanted the text repeated in the panel. Amrit wanted it only as a backup, and they agreed on that for now.", mark: "without taking over the interface" },
-    { at: "Letting people", ask: "Should I tell you how people correct the AI?", say: "They can accept a value, edit it, or mark the right text when the AI picked the wrong one. All three shipped.", mark: "feel like a normal part of reviewing" },
-    { at: "Keeping larger", ask: "Should I tell you why he chose a dropdown?", say: "Filter chips became crowded as the fields grew. The grouped dropdown takes one extra click but works better with many fields.", mark: "finding a particular item also became harder" },
-    { at: "What happened", ask: "Should I explain the 5% to 23%?", say: "It is how many users still came back in month four, for two different groups. The AI had improved too, so Amrit calls it a signal, not proof.", mark: "the redesign alone caused it" },
-    { at: "What I learned", ask: "Should I explain the last lesson?", say: "Decide what to measure before the design ships. They had not compared review time or accuracy before and after." },
-    { at: "Start with", ask: "Should I tell you what changed on the screen?", say: "The old screen was organised around what the AI produced. The new one starts from what the reviewer has to decide.", mark: "what the reviewer actually needed to do" },
-    { at: "Don\u2019t confuse", ask: "Should I explain the two tasks?", say: "One is scanning the whole contract, the other is checking one value. He first designed only for checking, and testing showed people needed both.", mark: "people also needed to scan and understand the whole document" },
-    { at: "Technical limitations", ask: "Should I explain the backup?", say: "When the AI pointed to the wrong place, reviewers could still get the exact text another way. Engineering kept working on the real fix.", mark: "provide a fallback without letting it define the whole experience" },
-    { at: "Decide what", ask: "Should I tell you what retention can\u2019t show?", say: "It shows that people came back. It doesn\u2019t show if review became faster or more accurate. Next time he would set those measures earlier.", mark: "whether review had become faster or more accurate" },
+    { more: [{ q: "What opens from an assist bar?", say: "The review card. It has the extracted value, the AI\u2019s reasoning, references into the document, and the actions." }],
+      at: "Finally, assist", ask: "Should I tell you why the margin labels worked?", say: "The field labels stay visible beside the document and open the review card. Reviewers could work through the contract with them. This version shipped.", mark: "a way to work through the review" },
+    { more: [{ q: "What does the reviewer still do herself?", say: "She makes the judgment. He removed the repeated searching and moving around, not the decision.", mark: "leaving the actual judgment with the reviewer" },
+        { q: "Can I try the prototype?", say: "Yes, it is on this page. Click Accept yourself and it hands over to you. The contract and the names are made up.", mark: "The interaction is the real one." }],
+      at: "Making the next", ask: "Should I tell you why it waits after Accept?", say: "The screen confirms the action, then opens the next field. Amrit kept that confirmation on purpose, so reviewers see that their decision was recorded.", mark: "I deliberately kept the confirmation visible" },
+    { more: [{ q: "What did he get wrong at first?", say: "He treated scanning and reviewing as the same task. The one-card-at-a-time flow felt restrictive to people who only wanted to see what was there.", mark: "I had been treating scanning and reviewing as if they were the same task." },
+        { q: "How did he run the test?", say: "With a Figma prototype. People did the task and spoke aloud, and he watched how they moved between values and the document.", mark: "asking them to use the interface and speak aloud as they worked" }],
+      at: "What testing", ask: "Should I tell you what the test showed?", say: "Four to five people tried the prototype. Some wanted to scan everything before checking single values. So he added a preview, and both shipped.", mark: "I had been treating scanning and reviewing as if they were the same task." },
+    { more: [{ q: "Was the progress view based on research?", say: "No. He says it wasn\u2019t measured as a user problem. It was a design decision, based on the size of the task.", mark: "It was a design decision based on the size and nature of the task." }],
+      at: "A review doesn\u2019t", ask: "Should I tell you why it shows progress?", say: "A contract can have 128 fields or more, so people come back several times. The screen shows what is complete and what still needs attention.", mark: "This wasn't something we had measured as a user problem." },
+    { more: [{ q: "Why not just repeat the text in the panel?", say: "The old screen already had duplicated text, and it made things harder to understand. He didn\u2019t want the normal screen designed around a fault.", mark: "designing the normal experience around something that was going wrong" },
+        { q: "Was the backup text the final fix?", say: "No. They agreed on it for the time being, while engineering worked on the positioning.", mark: "an interim direction" }],
+      at: "Working through", ask: "Should I tell you what he and the PM disagreed on?", say: "Sometimes the AI pointed to the wrong passage. The PM wanted the text repeated in the panel. Amrit wanted it only as a backup, and they agreed on that for now.", mark: "without taking over the interface" },
+    { more: [{ q: "How did he want correcting the AI to feel?", say: "Like a normal part of reviewing, not like something had gone wrong.", mark: "feel like a normal part of reviewing" }],
+      at: "Letting people", ask: "Should I tell you how people correct the AI?", say: "They can accept a value, edit it, or mark the right text when the AI picked the wrong one. All three shipped.", mark: "feel like a normal part of reviewing" },
+    { more: [{ q: "Why shapes as well as colours?", say: "So people can tell metadata, clauses, obligations and service levels apart without relying on colour alone.", mark: "without relying on colour alone" }],
+      at: "Keeping larger", ask: "Should I tell you why he chose a dropdown?", say: "Filter chips became crowded as the fields grew. The grouped dropdown takes one extra click but works better with many fields.", mark: "finding a particular item also became harder" },
+    { more: [{ q: "How many users are behind the 5% to 23%?", say: "860 users in the earlier group and 2,380 in the later one. The data is from Heap." },
+        { q: "Why doesn\u2019t he call 5% to 23% proof?", say: "The two groups had different users, the customer mix had changed, and the AI model had improved in the same period.", mark: "the AI model had also improved during that period" },
+        { q: "What did they not measure?", say: "Review time and accuracy, before and after the redesign. He says they should have.", mark: "we didn't compare review completion time or verification accuracy" }],
+      at: "What happened", ask: "Should I explain the 5% to 23%?", say: "It is how many users still came back in month four, for two different groups. The AI had improved too, so Amrit calls it a signal, not proof.", mark: "the redesign alone caused it" },
+    { more: [{ q: "What is the biggest thing he learned?", say: "The AI finding an answer is only the beginning. Someone still has to decide whether it\u2019s right." }],
+      at: "What I learned", ask: "Should I explain the last lesson?", say: "Decide what to measure before the design ships. They had not compared review time or accuracy before and after." },
+    { more: [{ q: "What do reviewers need to see?", say: "The text around the value. Its location and context help them decide if the value is right.", from: "What I discovered" }],
+      at: "Start with", ask: "Should I tell you what changed on the screen?", say: "The old screen was organised around what the AI produced. The new one starts from what the reviewer has to decide.", mark: "what the reviewer actually needed to do" },
+    { more: [{ q: "How does the design support both tasks?", say: "One card at a time for detailed review, and a separate preview to look across the whole contract.", from: "What testing changed" }],
+      at: "Don\u2019t confuse", ask: "Should I explain the two tasks?", say: "One is scanning the whole contract, the other is checking one value. He first designed only for checking, and testing showed people needed both.", mark: "people also needed to scan and understand the whole document" },
+    { more: [{ q: "What was the technical problem?", say: "Sometimes the system had wrong document coordinates, so a value could open the wrong passage.", from: "Working through the difficult parts" }],
+      at: "Technical limitations", ask: "Should I explain the backup?", say: "When the AI pointed to the wrong place, reviewers could still get the exact text another way. Engineering kept working on the real fix.", mark: "provide a fallback without letting it define the whole experience" },
+    { more: [{ q: "What would he measure next time?", say: "How long people spend on each field, how often they correct the AI, and how successfully they finish a review.", from: "What happened after release" }],
+      at: "Decide what", ask: "Should I tell you what retention can\u2019t show?", say: "It shows that people came back. It doesn\u2019t show if review became faster or more accurate. Next time he would set those measures earlier.", mark: "whether review had become faster or more accurate" },
     { at: "Some of this", ask: "Should I tell you one of these stories?", say: "One is about the wrong passages. The PM and Amrit wanted different fixes, and the PM\u2019s concern was a fair one.", mark: "worth a conversation" }
   ],
   "sensitivity-scroll.html": [
-    { at: "When AI knows", ask: "Should I explain the phone call?", say: "If your wife calls at 2 in the afternoon, you might call back later. At 3 in the morning you pick up. Amrit asks if an AI can tell the difference.", mark: "you understand the situation" },
-    { at: "Where it started", ask: "Should I tell you why 200 findings is a problem?", say: "A person can act on a handful. Showing only the top five did not solve it, because one finding can wait three months and another affects a payment in fifteen minutes.", mark: "We\u2019d simply replaced reading contracts with reading AI." },
-    { at: "Same finding", ask: "Should I tell you why timing matters?", say: "The payment term changed from Net 60 to Net 45. If the payment is three months away, the AI stays quiet. If Finance is paying at noon, it interrupts.", mark: "What changed is how much attention it deserves." },
-    { at: "What should the agent", ask: "Should I explain the four responses?", say: "The AI can stay quiet, interrupt, ask, or adapt once someone has handled it. Asking takes time, so with fifteen minutes left it may be better to interrupt.", mark: "Someone has already handled it." },
-    { at: "When the agent gets", ask: "Should I show you how the AI gets it wrong?", say: "It can know 99 things about a contract and miss the one that matters, like a renewal agreed over the phone. So people must be able to correct it easily.", mark: "Some facts may never reach the system." },
-    { at: "What the agent needs", ask: "Should I tell you how his thinking changed?", say: "Amrit first made five levels, from Nothing to Interrupt. Now he starts with four questions, and the level comes from the answers.", mark: "The level of attention is the outcome." },
-    { at: "What testing changed", ask: "Should I tell you what surprised him?", say: "Seven people tried a small prototype. When the payment date was missing, nobody wanted the AI to ask them. They didn\u2019t know. Finance did.", mark: "without considering who could actually provide it" },
-    { at: "Where this stands", ask: "Should I tell you what is new here?", say: "Researchers wrote about when to interrupt people in 1999. What\u2019s different now is that an AI can find hundreds of things on its own.", mark: "The idea that timing and context affect attention isn\u2019t new." }
+    { more: [{ q: "Is Sensitivity a Sirion project?", say: "It is his own work, from 2023 to 2026. The question came up while he was designing an AI-first contract tool." }],
+      at: "When AI knows", ask: "Should I explain the phone call?", say: "If your wife calls at 2 in the afternoon, you might call back later. At 3 in the morning you pick up. Amrit asks if an AI can tell the difference.", mark: "you understand the situation" },
+    { more: [{ q: "What was the real question?", say: "Not just what to show, but when, to whom and how loudly.", mark: "It was when, to whom, and how loudly." }],
+      at: "Where it started", ask: "Should I tell you why 200 findings is a problem?", say: "A person can act on a handful. Showing only the top five did not solve it, because one finding can wait three months and another affects a payment in fifteen minutes.", mark: "We\u2019d simply replaced reading contracts with reading AI." },
+    { more: [{ q: "What did he decide about urgency?", say: "Urgency depends on the situation, not just the finding.", mark: "Urgency depends on the situation, not just the finding." }],
+      at: "Same finding", ask: "Should I tell you why timing matters?", say: "The payment term changed from Net 60 to Net 45. If the payment is three months away, the AI stays quiet. If Finance is paying at noon, it interrupts.", mark: "What changed is how much attention it deserves." },
+    { more: [{ q: "What happens after someone answers?", say: "The AI stops raising it, unless the payment details change.", mark: "Won\u2019t raise this again unless the payment details change." }],
+      at: "What should the agent", ask: "Should I explain the four responses?", say: "The AI can stay quiet, interrupt, ask, or adapt once someone has handled it. Asking takes time, so with fifteen minutes left it may be better to interrupt.", mark: "Someone has already handled it." },
+    { more: [{ q: "What is the example with two contracts?", say: "Contract A expires in two days, but the vendor is already leaving. Contract B expires in ten days and needs a decision this week. Sorting by date puts A first.", mark: "Sort by date and Contract A comes first." },
+        { q: "Does more context help the AI?", say: "Not always. What matters is the one fact that could change the decision.", mark: "What matters is the fact that could change the decision." }],
+      at: "When the agent gets", ask: "Should I show you how the AI gets it wrong?", say: "It can know 99 things about a contract and miss the one that matters, like a renewal agreed over the phone. So people must be able to correct it easily.", mark: "Some facts may never reach the system." },
+    { more: [{ q: "What are the four questions?", say: "What happens if this is missed? When does it start to matter? Is something missing for the decision? Who owns the decision?" }],
+      at: "What the agent needs", ask: "Should I tell you how his thinking changed?", say: "Amrit first made five levels, from Nothing to Interrupt. Now he starts with four questions, and the level comes from the answers.", mark: "The level of attention is the outcome." },
+    { more: [{ q: "How strong is this evidence?", say: "It is small. Two rounds, about two minutes each, and he didn\u2019t record people\u2019s roles. He says so himself.", mark: "Seven people tried it across two rounds, about two minutes each." },
+        { q: "What else did the test show?", say: "People wanted to see the contract text before trusting an urgent warning. They also wanted a \u201cRemind me later\u201d option.", mark: "People wanted to see the contract text before trusting an urgent warning." }],
+      at: "What testing changed", ask: "Should I tell you what surprised him?", say: "Seven people tried a small prototype. When the payment date was missing, nobody wanted the AI to ask them. They didn\u2019t know. Finance did.", mark: "without considering who could actually provide it" },
+    { more: [{ q: "Which research does he build on?", say: "Horvitz on when to alert people (1999), Dey on context (2001), and Microsoft\u2019s Human-AI Interaction Guidelines (2019)." },
+        { q: "Is Sensitivity finished?", say: "No. He calls these early design directions, not validated rules.", from: "What testing changed" }],
+      at: "Where this stands", ask: "Should I tell you what is new here?", say: "Researchers wrote about when to interrupt people in 1999. What\u2019s different now is that an AI can find hundreds of things on its own.", mark: "The idea that timing and context affect attention isn\u2019t new." }
   ],
   "sensitivity-paper.html": [
-    { at: "Sensitivity", ask: "Should I explain the two versions?", say: "The story is 10 screens and the full paper is 50 pages. \u201cVerified\u201d means there is a source. \u201cProposal\u201d means it is Amrit\u2019s own untested idea.", mark: "Read the story" },
+    { more: [{ q: "Is the data in the paper real?", say: "No. Every contract, name, date and number in the examples is invented.", mark: "Every contract, name, date and number in the examples is invented for illustration." }],
+      at: "Sensitivity", ask: "Should I explain the two versions?", say: "The story is 10 screens and the full paper is 50 pages. \u201cVerified\u201d means there is a source. \u201cProposal\u201d means it is Amrit\u2019s own untested idea.", mark: "Read the story" },
     { at: "The same call", ask: "Should I explain the phone call?", say: "The same person calls at 2 p.m. and at 3 a.m. Nothing on the phone changes, only the situation around the call.", mark: "the meaning of a signal is not in the signal" },
     { at: "Overnight", ask: "Should I explain these dots?", say: "Each dot is one thing the AI concluded overnight. Switch the view to see them sorted by how much attention they need. The data is an example.", mark: "Which ones need you?" },
-    { at: "What just happened", ask: "Should I explain the two views?", say: "In the feed, all 200 look the same. Sorted, one stops the reader, three stand out, and 164 say nothing.", mark: "It is how few of its conclusions a person has to read." },
-    { at: "The contract page", ask: "Should I tell you what changed on the contract page?", say: "The old page was like a filing cabinet, with forty fields and a list of documents. The new one opens with the few things that need a person today.", mark: "The redesign turned that around." },
-    { at: "Before attention", ask: "Should I explain the two jobs?", say: "The first job is to read the contract correctly. The second is to work out what it means for the person today. A system can be good at one and bad at the other.", mark: "These are different jobs" },
-    { at: "The same finding", ask: "Should I tell you what the AI needed to know?", say: "In the second case, Finance has a payment run at noon, still on Net 60. The AI knows this because it can read the system that holds the payment run.", mark: "The run is in a system the agent can read." },
-    { at: "Five levels", ask: "Should I explain the five levels?", say: "They are Nothing, Hint, Reveal, Emphasise and Interrupt. Each level costs the reader a bit more attention.", mark: "What it costs them" },
-    { at: "Confidence is not", ask: "Should I explain confidence and importance?", say: "How sure the AI is, and how much it matters to you, are two different numbers. Move the two sliders to see it.", mark: "Two different numbers are easy to confuse." },
-    { at: "Sure about", ask: "Should I tell you what the AI could not know?", say: "It read both contracts perfectly. It can\u2019t know that Supplier A is being let go, if that was only spoken and never recorded.", mark: "no amount of re-reading the contract would fix that" },
+    { more: [{ q: "How long would 200 cards take to read?", say: "At 20 seconds a card, over an hour." },
+        { q: "Were any findings deleted?", say: "No. Each one got the amount of attention that missing it would cost.", mark: "Not one conclusion was deleted." }],
+      at: "What just happened", ask: "Should I explain the two views?", say: "In the feed, all 200 look the same. Sorted, one stops the reader, three stand out, and 164 say nothing.", mark: "It is how few of its conclusions a person has to read." },
+    { more: [{ q: "Who does the work now?", say: "Before, four of the five steps fell to the person. Now the AI does the reading, and the person starts by checking the reason." }],
+      at: "The contract page", ask: "Should I tell you what changed on the contract page?", say: "The old page was like a filing cabinet, with forty fields and a list of documents. The new one opens with the few things that need a person today.", mark: "The redesign turned that around." },
+    { more: [{ q: "What can an AI read about a situation?", say: "Only what is recorded, like who owns the task, what is about to happen, and what a delay would cost.", mark: "Only what is recorded, but that is more than the contract." }],
+      at: "Before attention", ask: "Should I explain the two jobs?", say: "The first job is to read the contract correctly. The second is to work out what it means for the person today. A system can be good at one and bad at the other.", mark: "These are different jobs" },
+    { more: [{ q: "What made the AI interrupt?", say: "An action, a time, an owner and the money. Together they moved it from Nothing to Interrupt." }],
+      at: "The same finding", ask: "Should I tell you what the AI needed to know?", say: "In the second case, Finance has a payment run at noon, still on Net 60. The AI knows this because it can read the system that holds the payment run.", mark: "The run is in a system the agent can read." },
+    { more: [{ q: "Why five levels?", say: "Four felt too coarse for use inside a page, and six had steps nobody could tell apart. He says there is no evidence yet that five is right.", from: "What has and has not been tested" }],
+      at: "Five levels", ask: "Should I explain the five levels?", say: "They are Nothing, Hint, Reveal, Emphasise and Interrupt. Each level costs the reader a bit more attention.", mark: "What it costs them" },
+    { more: [{ q: "What does each number decide?", say: "Consequence decides how loud it is. Confidence decides the wording, and whether the AI may act alone.", mark: "Consequence sets the level." }],
+      at: "Confidence is not", ask: "Should I explain confidence and importance?", say: "How sure the AI is, and how much it matters to you, are two different numbers. Move the two sliders to see it.", mark: "Two different numbers are easy to confuse." },
+    { more: [{ q: "How can a person correct the AI?", say: "In one step, with something like \u201cAlready handled\u201d or \u201cNot my contract\u201d." }],
+      at: "Sure about", ask: "Should I tell you what the AI could not know?", say: "It read both contracts perfectly. It can\u2019t know that Supplier A is being let go, if that was only spoken and never recorded.", mark: "no amount of re-reading the contract would fix that" },
     { at: "The deadline climb", ask: "Should I explain this slider?", say: "Drag the date towards 22 May. The small grey line slowly turns into an interruption. After the date passes, it goes silent.", mark: "Drag the date and watch the same item climb." },
-    { at: "Why the climb", ask: "Should I tell you why it goes in steps?", say: "If it jumped from a hint to an interruption, the reader would feel ambushed. Each step also shows its reason, like \u201c4 days left\u201d.", mark: "The steps let the reader see it coming." },
-    { at: "What has and has not", ask: "Should I explain this table?", say: "The problem is backed by published studies, like one on hospital alerts. The five levels are Amrit\u2019s own proposal and are not tested yet.", mark: "the solution is still a proposal" },
-    { at: "What a first test", ask: "Should I explain the third measure?", say: "It checks if people can say why the system suggested something. The other two are how fast they act and whether they act correctly.", mark: "The third measure is the one that matters most" },
+    { more: [{ q: "What else can move the level?", say: "New evidence, someone taking ownership, or a change of plan. The level is worked out again each time." }],
+      at: "Why the climb", ask: "Should I tell you why it goes in steps?", say: "If it jumped from a hint to an interruption, the reader would feel ambushed. Each step also shows its reason, like \u201c4 days left\u201d.", mark: "The steps let the reader see it coming." },
+    { more: [{ q: "Which parts are not proven?", say: "The five levels, the day limits and the source marks are his proposals. This table lists them." },
+        { q: "Which studies does he use?", say: "Ancker (2017) on hospital alerts, Mark, Gudith and Klocke (2008) on interruptions, and Cowan (2010) on memory." }],
+      at: "What has and has not", ask: "Should I explain this table?", say: "The problem is backed by published studies, like one on hospital alerts. The five levels are Amrit\u2019s own proposal and are not tested yet.", mark: "the solution is still a proposal" },
+    { more: [{ q: "Has the five-level idea been tested?", say: "No. Until it is, he wants the rules read as a starting position, not a finding." }],
+      at: "What a first test", ask: "Should I explain the third measure?", say: "It checks if people can say why the system suggested something. The other two are how fast they act and whether they act correctly.", mark: "The third measure is the one that matters most" },
     { at: "The moment decides", ask: "Should I tell you when I stay quiet?", say: "Amrit writes that most of the time, the right answer is nothing at all. I follow that here. I ask once and go quiet.", mark: "Most of the time, the right answer is nothing at all." }
   ],
   "sketchbook.html": [
-    { at: "Sketchbook", ask: "Should I explain this page?", say: "These are thirteen boards of small screens, designed between 2023 and 2026. Most are from contract software with AI in it." }
+    { more: [{ q: "Are these real screens?", say: "They are design files, not screenshots of the live product. The company names are placeholders.", mark: "Design files, not screenshots of the live product." },
+        { q: "How does it show why the AI matched something?", say: "A panel explains the match and shows its evidence. That is board 02." },
+        { q: "What is on the first board?", say: "You type a task in plain words, and the answer shows the passage and page it came from." }],
+      at: "Sketchbook", ask: "Should I explain this page?", say: "These are thirteen boards of small screens, designed between 2023 and 2026. Most are from contract software with AI in it." }
   ]
 };
 function autoConfig() {
@@ -1185,6 +1299,7 @@ function autoConfig() {
     var key = 's' + ix, nxt = places[ix + 1], steps = [], first = pl.group[0];
     SEC[key] = { el: first.el, next: nxt ? nxt.group[0].el : null, name: shortOf(first.text, 28), title: shortOf(first.text, 64), main: first.lvl <= 2 || pl.group.length > 1 };
     ORDER.push(key);
+    if (pl.deep && pl.deep.more) MORE[key] = pl.deep.more;
     if (pl.deep) { steps.push(pl.deep); if (pl.deep.then) steps.push({ ask: pl.deep.thenAsk, say: 'Opening it.', go: pl.deep.then }); }
     else pl.group.forEach(function (h, gi) {
       var about = askAbout(shortOf(h.text, 64));
@@ -1241,14 +1356,31 @@ function nextMore(ctx) {
   }
   return null;
 }
+/* on the project pages the visitor can go deeper into the place they are at. In order, and never one they have had */
+function deeper(ctx, skip) {
+  if (HOME || !ctx) return null;
+  var p = MORE[ctx] || [], n = skip || 0;
+  for (var j = 0; j < p.length; j++) if (!asked[ctx + ':' + j] && n-- <= 0) return { item: p[j], key: ctx + ':' + j };
+  return null;
+}
+/* every question the visitor has not had yet, this place first, then the rest of the page in order */
+var turned = 0;
+function pool(ctx) {
+  var at = ORDER.indexOf(ctx), keys = ORDER.slice(at).concat(ORDER.slice(0, Math.max(0, at))), out = [];
+  keys.forEach(function (k) { (MORE[k] || []).forEach(function (it, j) { if (!asked[k + ':' + j]) out.push({ item: it, key: k + ':' + j, sec: k }); }); });
+  return out;
+}
 function askMore(ctx, m) {
   var it = m.item, text = it.say, range = null;
   asked[m.key] = true;
   if (ctx) { var pg = {}; for (var pk in S.prog) pg[pk] = S.prog[pk]; pg[ctx] = (pg[ctx] || 0) + 1; S.prog = pg; }
   if (it.dyn) { var r = DYN[it.dyn](); text = r.say; range = r.range || null; }
-  else if (it.mark || it.link) range = markFor(ctx, it);
+  else if ((it.mark || it.link) && (!m.sec || m.sec === ctx)) range = markFor(ctx, it);
   if (it.open) { var a = d.querySelector(it.open); if (a) w.open(a.href, '_blank', 'noopener'); }
-  var note = it.from ? 'From the ' + it.from + '.' : '';
+  var note = !it.from ? (m.sec && m.sec !== ctx ? 'From \u201c' + SEC[m.sec].title + '\u201d.' : '') : (HOME || /page$|study$/.test(it.from) ? 'From ' + (/^the /.test(it.from) ? '' : 'the ') + it.from + '.' : 'From \u201c' + it.from + '\u201d.');
+  /* the words may be further down a long section. Curio does not move the page, so it marks only what can be seen */
+  if (range && !HOME && !compact()) { var fl = firstLine(range); if (!fl || fl.top < 60 || fl.bottom > VH() - 40) range = null; }
+  planLen = text.length > 60 ? text.length : 0; planMore = deeper(ctx) ? 46 : 0;
   function say() { type(text, 'answer', note); }
   clearTimeout(T.say);
   if (range) setMark(range, ctx); else clearMark();
@@ -1274,11 +1406,14 @@ function freshRows() {
   var mh = ctx ? moreHere(ctx) : null;
   if (mh) rows.push([mh.row || asMine(mh.ask), function () { engaged(); run(ctx, mh, ''); }]);
   if (m) rows.push([m.item.q, function () { askMore(ctx, m); }]);
+  /* project pages: questions about this place first, then about the parts after it. "More questions" turns to the next ones */
+  var dl = HOME || !ctx ? [] : pool(ctx);
+  if (dl.length) for (var di = 0; di < dl.length && rows.length < 2; di++) (function (dq) { rows.push([dq.item.q, function () { askMore(ctx, dq); }]); })(dl[(turned * 2 + di) % dl.length]);
   var st = [];
   if (!HOME) {
     /* one option about this page (another part of it), then the ones that are always useful */
     var others = ORDER.filter(function (k) { return k !== ctx && SEC[k].main; }); if (!others.length) others = ORDER.filter(function (k) { return k !== ctx; });
-    if (others.length && !mh) { var tk = others[rot % others.length]; rows.push(['Take me to \u201c' + shortOf(SEC[tk].title, 40) + '\u201d', function () { jump(tk, ''); }]); }
+    if (others.length && !mh && !dl.length) { var tk = others[rot % others.length]; rows.push(['Take me to \u201c' + shortOf(SEC[tk].title, 40) + '\u201d', function () { jump(tk, ''); }]); }
     if (AUTO.desc) st.push(['What is this page about?', function () { clearMark(); set({ ask: null, pinned: true }); type(AUTO.desc, 'answer'); }]);
     st.push(['Who is Amrit?', function () { go('index.html#curio=top', 'the home page'); }]);
     if (!/(^|\/)work\.html$/.test(w.location.pathname)) st.push(['Show me his work', function () { go('work.html', 'the Work page'); }]);
@@ -1335,6 +1470,7 @@ function render() {
     offer.style.opacity = S.think ? '.45' : '1';
     askP.style.display = showOffer ? '' : 'none'; askP.textContent = S.ask || '';
     offer.style.display = showOffer || (told && !leavingNow) ? '' : 'none'; offer.classList.toggle('curio-told', told);
+    var dq = told && !leavingNow ? deeper(S.ctx) : null; deepRow.style.display = dq ? '' : 'none'; if (dq) deepTx.textContent = dq.item.q;
     okBtn.style.display = noBtn.style.display = told ? 'none' : ''; moreBtn.textContent = told ? 'Ask something else' : 'Something else';
     rowsWrap.style.display = showRows ? '' : 'none';
     if (showRows) {
@@ -1353,7 +1489,7 @@ function render() {
     var ch = card.getBoundingClientRect().height || 120, plan = ch;
     if (S.phase === 'typing') {
       textSpan.textContent = S.full; plan = card.getBoundingClientRect().height || ch; textSpan.textContent = S.typed;
-      if (!S.auto) plan += planMore ? 100 : 46;
+      if (!S.auto) plan += 46 + planMore;
     }
     /* places to try, best first. Each is [x, edge, kind]: kind 0 = the card's top sits at edge, kind 1 = its bottom does */
     var low = S.y > vh * 0.5, rightSide = (S.side === 'right' || S.beside), cands = [], xs, es, a, c2;
@@ -1439,7 +1575,7 @@ function mount() {
   card.addEventListener('pointerenter', function (e) { hoverIn('c', e); }); card.addEventListener('pointerleave', function (e) { hoverOut('c', e); });
   closeBtn.addEventListener('click', function () { closeCard(); });
   okBtn.addEventListener('click', ok); noBtn.addEventListener('click', notNow); moreBtn.addEventListener('click', somethingElse); browseBtn.addEventListener('click', browse);
-  turnBtn.addEventListener('click', function () { freshRows(); render(); });
+  turnBtn.addEventListener('click', function () { turned += 1; freshRows(); render(); });
   w.addEventListener('pointermove', onMove); w.addEventListener('pointerup', onUp); w.addEventListener('pointercancel', function () { if (drag) { drag = null; set({ dragging: false }, function () { sync(); }); } });
   d.addEventListener('scroll', onScroll, true);
   w.addEventListener('resize', function () { clearMark(); if (!HOME) autoCol(); onScroll(); });

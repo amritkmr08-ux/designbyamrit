@@ -839,7 +839,18 @@ html body nav.sn-menu.sn-page.has-rail{display:none !important}
 html body aside.rail .rail-in{position:relative !important}
 html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
 }
-</style><link rel="stylesheet" id="curio-css" href="curio.css?v=0fe7b956">
+</style><style id="ae-glance-css">/* at a glance: result, what shipped, what I decided, then the shipped screen */
+.shell header .glance{max-width:900px;margin:44px 0 0}
+.shell header .glance-pts{display:grid;grid-template-columns:repeat(3,1fr);gap:36px;margin:0;padding:0}
+.shell header .glance-pts dt{font-family:"Inter",sans-serif;font-size:14px;line-height:20px;font-weight:600;color:#191A18;margin:0 0 8px}
+.shell header .glance-pts dd{margin:0;font-family:"Inter",sans-serif;font-size:15px;line-height:1.6;color:#5F625C}
+.shell header .glance-pts .num{display:block;font-family:"Crimson Pro",Georgia,serif;font-size:32px;line-height:36px;color:#191A18;margin:0 0 6px;white-space:nowrap}
+.shell header .glance-pts a{color:#191A18;text-decoration:underline;text-decoration-color:#B7B8B2;text-underline-offset:3px;white-space:nowrap}
+.shell header .glance-pts a:hover{text-decoration-color:#191A18}
+.shell header .glance figure{margin:44px 0 72px}
+@media (max-width:760px){.shell header .glance{margin-top:32px}.shell header .glance-pts{grid-template-columns:1fr;gap:26px}.shell header .glance figure{margin:32px 0 48px}}
+</style>
+<link rel="stylesheet" id="curio-css" href="curio.css?v=d290e248">
 </head>
 <body><nav class="sn-menu sn-page has-rail" aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
 
@@ -887,6 +898,18 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
     <h1 class="reveal">An AI can extract 128 fields. A lawyer still has to <em>check every one</em>.</h1>
 <div class="tbar ae-listen hero-listen" id="tbar-ae" role="toolbar" aria-label="Listen to this case study">
       <button class="tb tb-play" type="button" aria-label="Listen to this case study"><svg class="i-play" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="12" cy="12" r="9"/><path d="M10.3 8.8v6.4l5-3.2z" fill="currentColor" stroke-linejoin="round"/></svg><svg class="i-pause" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6" stroke-width="1.8" stroke-linecap="round"/></svg><span class="tb-l">Listen</span></button>
+    </div>
+
+    <div class="glance reveal" id="ae-glance">
+      <dl class="glance-pts">
+        <div><dt>Result</dt><dd><span class="num">5.0% &rarr; 23.1%</span>Month-four retention, from an earlier group of users to a later one. A signal, not proof: the users and the AI model changed too. <a href="#release">See the data</a></dd></div>
+        <div><dt>What shipped</dt><dd>One click on an AI value opens the sentence it came from. Reviewers check it there, then accept or correct&nbsp;it.</dd></div>
+        <div><dt>What I decided</dt><dd>Start from the document, not the list of values. Put the field labels in its margin. Add a separate preview for people who want to scan&nbsp;first.</dd></div>
+      </dl>
+      <figure>
+        <div class="plate p1"><picture><img src="ae-review-screen.webp" width="2400" height="1462" alt="The shipped Auto Extraction review screen: contract text on the left, a panel of extracted fields on the right with accept and edit controls."></picture></div>
+        <figcaption><span>The shipped screen</span></figcaption>
+      </figure>
     </div>
 
     <section class="scn reveal" aria-label="In short: what this case study is about">
@@ -1761,6 +1784,6 @@ html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#n
 html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
 }
 </style>
-<script defer id="curio-js" src="curio.js?v=0fe7b956"></script>
+<script defer id="curio-js" src="curio.js?v=d290e248"></script>
 </body>
 </html>

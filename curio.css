@@ -107,3 +107,6 @@
 /* under an answer: one quiet line, no question and no button */
 .curio-offer.curio-told{margin-top:10px}
 .curio-told .curio-more{margin-left:0;padding-left:0}
+/* the deeper question under an answer */
+.curio-deep{border-top:1px solid #EEEDE8;margin-top:14px}
+.curio-deep + .curio-told{margin-top:4px}
