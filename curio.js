@@ -150,15 +150,17 @@ else {
 var vw0 = w.innerWidth || 1440, vh0 = w.innerHeight || 900;
 var S = { x: Math.max(16, vw0 - 470), y: Math.max(84, vh0 - 230), layout: 'side', side: 'right', home: 'right', crossing: false, homeY: vh0 - 230,
   open: false, typed: '', full: '', ask: null, phase: 'idle', topic: 'intro', dragging: false, flying: false, small: false,
-  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, think: false, lift: 0, fly: 1400, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
+  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, cta: null, think: false, lift: 0, fly: 1400, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
 var T = {}, hov = { k: false, c: false }, drag = null, jumping = false, idleFrom = Date.now(), treeSaid = false, introSaid = false, hinted = {};
 var hlRange = null, hlMore = [], boxesCache = null, mounted = false, retried = false;
 /* Curio's manners. It waits until the visitor has settled, drifts over, thinks for a moment, then offers one thing for the place they are at.
    An offer nobody takes dissolves by itself, and Curio stays quiet until the visitor scrolls to a place it has not spoken at yet.
    offered: places it has spoken at. nudged: places where the visitor closed it. ignored: offers closed with the x, in a row */
 var hold = false, openY = 0, glare = null;
+/* coming back. left: places the visitor has gone away from since Curio last spoke there. spokeAt: when that was. lastEnd: when Curio last stopped talking, anywhere */
+var left = {}, spokeAt = {}, lastPlace = null, lastEnd = 0, BACK_MS = 12000, GAP_MS = 5000;
 var offered = {}, nudged = {}, ignored = 0, introAt = 0, lastCov = false, ledUntil = 0, hurry = false, thinkFrom = 0, lastLook = 0;
-var SETTLE = 1000, FLY = 1400, FAST = 900, THINK_AT = 2500, THINK = 1700, STAY_ASK = 10000, STAY_HELLO = 12000, STAY_TIP = 8000, STAY_ANSWER = 25000;
+var SETTLE = 1000, FLY = 1400, FAST = 900, THINK_AT = 2500, THINK = 1700, STAY_HELLO = 12000, STAY_TIP = 8000, STAY_ANSWER = 25000;
 
 /* ---------- DOM ---------- */
 function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -181,6 +183,7 @@ var noteP = el('p', 'curio-note'); scrollEl.appendChild(noteP);
 var expEl = el('div', 'curio-exp');
 EXP.forEach(function (j) { var r = el('div', 'curio-job'); var a = el('span'); a.appendChild(el('b', null, j[0])); a.appendChild(el('i', null, j[1])); r.appendChild(a); r.appendChild(el('em', null, j[2])); expEl.appendChild(r); });
 scrollEl.appendChild(expEl);
+var ctaA = el('a', 'curio-cta'), ctaT = el('span'), ctaI = el('span', null, '\u2192'); ctaI.setAttribute('aria-hidden', 'true'); ctaA.appendChild(ctaT); ctaA.appendChild(ctaI); scrollEl.appendChild(ctaA);
 var askP = el('p', 'curio-ask'); scrollEl.appendChild(askP);
 var offer = el('div', 'curio-offer'); var okBtn = el('button', 'curio-ok', 'OK'); okBtn.type = 'button'; var noBtn = el('button', 'curio-no', 'Not now'); noBtn.type = 'button';
 var moreBtn = el('button', 'curio-no curio-more', 'Something else'); moreBtn.type = 'button';
@@ -192,7 +195,9 @@ foot.appendChild(browseBtn); foot.appendChild(turnBtn); rowsWrap.appendChild(foo
 root.appendChild(card);
 var btn = el('button', 'curio-btn'); btn.type = 'button'; btn.setAttribute('aria-label', 'Curio, Amrit\u2019s agent. Press to ask it about this page.'); btn.setAttribute('aria-expanded', 'false');
 var hintEl = el('span', 'curio-hint'); hintEl.setAttribute('aria-hidden', 'true'); btn.appendChild(hintEl);
-var bob = el('span', 'curio-body curio-bob'); var ball = el('span', 'curio-ball'); ball.setAttribute('aria-hidden', 'true'); var img = el('img'); img.alt = ''; img.draggable = false; img.src = IMG; bob.appendChild(img); bob.appendChild(ball); btn.appendChild(bob);
+var bob = el('span', 'curio-body curio-bob'); var ball = el('span', 'curio-ball'); ball.setAttribute('aria-hidden', 'true'); var img = el('img'); img.alt = ''; img.draggable = false; img.src = IMG; bob.appendChild(img); bob.appendChild(ball);
+/* the small shadow on the ground: it stays put while Curio floats above it */
+var shade = el('span', 'curio-shade'); shade.setAttribute('aria-hidden', 'true'); btn.appendChild(shade); btn.appendChild(bob);
 root.appendChild(btn);
 
 /* ---------- geometry. The page is drawn at 90% on wide screens, so positions are measured, never assumed ---------- */
@@ -361,6 +366,16 @@ function autoCol() {
   }
   var L = Math.max(0, edge(false)), R = Math.min(vw, edge(true));
   AUTO.col = { left: L - doc.left, right: R - doc.left };
+  /* is there a margin wide enough for Curio and its card? A margin that holds a fixed list (the chapters) is not empty */
+  var vhh = VH();
+  function taken(right) {
+    var iv = 0, seen = [];
+    rs.forEach(function (r) { if (r.fx && (right ? r.left >= R - 4 : r.right <= L + 4)) seen.push([Math.max(0, r.top), Math.min(vhh, r.bottom)]); });
+    seen.sort(function (x, y) { return x[0] - y[0]; }); var e1 = 0;
+    seen.forEach(function (q) { if (q[1] > e1) { iv += q[1] - Math.max(e1, q[0]); e1 = q[1]; } });
+    return iv > vhh * 0.4;
+  }
+  cramped = (vw - R < 234 || taken(true)) && (L < 234 || taken(false));
   /* one rail: the side with more room */
   var home = (L > (vw - R) + 60) ? 'left' : 'right';
   S.home = home; if (!mounted) S.side = home;
@@ -371,20 +386,28 @@ function boxAt(x, y, wd, ht) { return { left: x, top: y, right: x + wd, bottom: 
 /* ---------- state plumbing ---------- */
 function set(patch, cb) { for (var key in patch) S[key] = patch[key]; render(); if (cb) cb(); }
 function later(name, fn, ms) { clearTimeout(T[name]); T[name] = setTimeout(fn, ms); }
-function nextStep(sec) { var list = STEPS[sec] || []; return list[(S.prog[sec] || 0)] || null; }
+/* the next question for a place, skipping what one of Curio's own lines has already answered */
+function stepIx(sec) { var i = S.prog[sec] || 0; while (told[sec + ':' + i]) i++; return i; }
+function nextStep(sec) { var list = STEPS[sec] || []; return list[stepIx(sec)] || null; }
 function corner() { return S.layout === 'corner'; }
 
 /* where Curio may sit: a side margin beside the content column, with room for its card */
 function off() { return w.innerWidth < 300; }
 /* phones and tablets have no empty margin: there Curio is small and stays in the bottom right corner. It never opens its card by itself there */
-function compact() { return w.innerWidth < 981; }
+function phone() { return w.innerWidth < 981; }
+/* a laptop page with no empty margin on either side (the case studies, with their chapter list on the left) gets the same small Curio in the corner.
+   There it may still open its card by itself, but only while the space for the card is empty */
+var cramped = false;
+function compact() { return phone() || cramped; }
+function cardClear() { boxesCache = null; var h = 236, b = VH() - 72 - (S.lift || 0); return free(boxAt(VW() - 342, b - h, 334, h)); }
 var PH = 52, PGAP = 14;
+function sideGap() { return cramped && !phone() ? 6 : PGAP; }
 /* the corner may be taken: a page's own fixed buttons, the cookie note, or a link the visitor may want to press. Then Curio sits just above it.
    Returns how far to go up, or -1 when a sheet or a film is over the page */
 function phoneLift() {
   var vw = VW(), vh = VH(), up = 0;
   for (var pass = 0; pass < 6; pass++) {
-    var r = { left: vw - PGAP - PH, right: vw - PGAP, bottom: vh - PGAP - up }, hitTop = null; r.top = r.bottom - PH;
+    var r = { left: vw - sideGap() - PH, right: vw - sideGap(), bottom: vh - PGAP - up }, hitTop = null; r.top = r.bottom - PH;
     for (var ix = 0; ix < 3; ix++) for (var iy = 0; iy < 3; iy++) {
       var es = d.elementsFromPoint(r.left + 3 + ix * (PH - 6) / 2, r.top + 3 + iy * (PH - 6) / 2);
       for (var i = 0; i < es.length; i++) {
@@ -416,7 +439,7 @@ function place(yWanted, side) {
   var c = cornerSpot(); c.cw = Math.max(220, Math.min(300, Math.floor(vw - col.right - 14))); return c;
 }
 function cornerSpot() {
-  if (compact()) { var lf = phoneLift(); return { x: VW() - PGAP - PH, y: VH() - PGAP - PH - Math.max(0, lf), layout: 'corner', cw: 320, lift: Math.max(0, lf), gone: lf < 0 }; }
+  if (compact()) { var lf = phoneLift(); return { x: VW() - sideGap() - PH, y: VH() - PGAP - PH - Math.max(0, lf), layout: 'corner', cw: 320, lift: Math.max(0, lf), gone: lf < 0 }; }
   var vw = VW(), vh = VH(), x = vw - 92, y = vh - 92, ck = d.querySelector('.ck.on');
   if (ck) { var r = ck.getBoundingClientRect(); if (r.width && r.right > x && r.top < vh) y = Math.max(84, r.top - 96); }
   return { x: x, y: y, layout: 'corner', cw: 300 };
@@ -477,8 +500,12 @@ function placeNow() {
 function led() { return jumping || Date.now() < ledUntil; }
 /* the hello is never cut short by a scroll: it finishes, wherever the visitor has got to */
 function helloOn() { return S.topic === 'intro' && S.phase === 'typing'; }
-/* would Curio speak up by itself at this place? */
-function canOffer(c) { return !!c && ignored < 2 && !offered[c] && !nudged[c + ':x'] && !S.declined[c] && !!nextStep(c); }
+/* would Curio speak up by itself at this place? Only if it has a line it has not said yet. On a return: only after they really went somewhere else, and not straight after it last spoke here */
+function canOffer(c) {
+  if (!c || ignored >= 2 || nudged[c + ':x'] || S.declined[c]) return false;
+  if (!(HOME && c === 'tree' && !treeSaid && !compact()) && !nextNote(c)) return false;
+  return !offered[c] || (!!left[c] && Date.now() - (spokeAt[c] || 0) > BACK_MS);
+}
 /* a move the visitor asked for is quicker than one Curio makes by itself */
 function syncNow(force) { hurry = true; var r = sync(force); hurry = false; return r; }
 function sync(force) {
@@ -545,6 +572,7 @@ function sync(force) {
     else if (!best) { clearTimeout(T.hintIn); if (S.hint) patch.hint = false; }
   }
   var moved = best !== S.ctx;
+  if (best && best !== lastPlace) { if (lastPlace) { left[lastPlace] = true; delete hinted[lastPlace]; } lastPlace = best; }
   set(patch);
   if (moved) { freshRows(); render(); }
   return !!patch.crossing;
@@ -633,11 +661,12 @@ function type(text, topic, note) {
   clearInterval(T.typing); clearTimeout(T.askT); clearTimeout(T.fade); stopSmoke();
   var auto = topic === 'intro' || topic === 'tip';
   clearTimeout(T.hint); clearTimeout(T.hintIn);
-  S.think = false; if (!auto) S.nudge = false;
+  S.think = false; S.cta = null; if (!auto) S.nudge = false;
   function done() {
     later('askT', function () {
       var c = S.ctx, st = topic !== 'tip' && c && !S.declined[c] ? nextStep(c) : null;
       /* the hello leads into Curio's first question. The tree line says one thing */
+      if (topic === 'intro' && !HOME) { set({ phase: 'ready', ask: null, note: '' }); fadeIn(4500); return; }
       if (topic === 'intro') {
         fadeIn(STAY_HELLO);
         if (!st || corner() || S.away || !S.open) { set({ phase: 'ready', ask: null, note: '' }); return; }
@@ -671,7 +700,7 @@ function act(st, immediate) {
 }
 function run(sec, st, prefix) {
   offered[sec] = true;
-  var prog = {}; for (var key in S.prog) prog[key] = S.prog[key]; prog[sec] = (prog[sec] || 0) + 1;
+  var prog = {}; for (var key in S.prog) prog[key] = S.prog[key]; prog[sec] = stepIx(sec) + 1;
   if (st.jumpTo) { clearMark(); set({ prog: prog }); jump(st.jumpTo, ''); return; }
   var range = markFor(sec, st), text = st.say, more = null;
   if (st.dyn) { var dr = typeof st.dyn === 'function' ? st.dyn() : DYN[st.dyn](); text = dr.say; range = dr.range || null; more = dr.more || null; }
@@ -687,7 +716,10 @@ function run(sec, st, prefix) {
   hold = false;
   if (compact() && range && !st.scrollTo) {
     var fl = firstLine(range), vhp = VH();
-    if (fl && (fl.top < 70 || fl.bottom > vhp * 0.42)) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
+    /* on a laptop the words need moving only if they are off the screen, or where the card will be */
+    var move = fl && (phone() ? fl.top < 70 || fl.bottom > vhp * 0.42 : fl.top < 24 || fl.bottom > vhp - 24 || (fl.right > VW() - 350 && fl.bottom > vhp - 340));
+    /* a long chapter: words more than a screen away are not worth losing the reader's place for */
+    if (move && Math.abs(fl.top - vhp * 0.16) < vhp * (phone() ? 1.1 : 0.8)) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
   }
   set({ prog: prog, ask: null, pinned: true }, function () { if (syncNow()) later('say', say, FAST); else say(); });
   if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
@@ -716,6 +748,7 @@ function jump(sec, prefix) {
   var host = secEl(sec);
   var dec = {}; for (var k1 in S.declined) dec[k1] = S.declined[k1]; dec[sec] = false;
   var prog = {}; for (var k2 in S.prog) prog[k2] = S.prog[k2]; prog[sec] = 0;
+  Object.keys(told).forEach(function (k) { if (k.indexOf(sec + ':') === 0) delete told[k]; });
   hold = false; jumping = true; ledUntil = Date.now() + 5000; clearTimeout(T.fade); stopSmoke();
   set({ declined: dec, prog: prog, pinned: true, small: false, ask: null, open: true });
   if (host && HOME) host.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
@@ -731,12 +764,147 @@ function browse() {
   clearMark(); vanish('slow');
   set({ small: true, ask: null }, function () { sync(); });
 }
-/* Curio opens with its one question for this place. One question and OK, never a pile of options */
-function nudge(st) {
-  clearTimeout(T.hint); clearTimeout(T.hintIn); freshRows(); stopSmoke();
-  set({ open: true, pinned: false, small: false, auto: false, hint: false, think: false, phase: 'ready', ask: st.ask, typed: '', note: '', topic: 'ask', nudge: true }, function () { sync(); });
-  fadeIn(STAY_ASK);
+/* Curio says one line about Amrit that belongs to this place. The link under it, if there is one, is all it asks for */
+function sayNote(n) {
+  clearTimeout(T.hint); clearTimeout(T.hintIn); freshRows(); stopSmoke(); markSaid(n, S.ctx);
+  set({ open: true, pinned: false, small: false, auto: false, hint: false, think: false, phase: 'ready', ask: null, typed: n.say, full: n.say, note: '', topic: 'note', nudge: true, cta: n, keepCtx: S.ctx }, function () { sync(); });
+  fadeIn(Math.max(9000, 3500 + n.say.length * 75));
 }
+function followNote(e) {
+  var c = S.cta; engaged(); if (!c) { e.preventDefault(); return; }
+  if (c.href) { if (c.blank) later('fade', function () { vanish('slow'); }, 500); return; }
+  e.preventDefault();
+  if (c.to) jump(c.to, '');
+  else if (c.act) { clearTimeout(T.fade); act({ act: c.act }, true); if (c.act !== 'film') later('fade', function () { vanish('slow'); }, 1200); }
+}
+/* ---------- what Curio says by itself ----------
+   It tells, it does not ask: one short line worth knowing about Amrit, then at most one link. Every line is taken from Amrit's own pages.
+   Each is said once. Where there is nothing worth adding, Curio stays quiet.
+   say: the line, or a function that reads the page. cta: the words of the link; go / open / to / act: what it does. covers: the question this line has already answered */
+var NOTES = HOME ? {
+  'top': [
+    { say: 'Amrit came to product through graphic design, fashion, and a denim label he co-founded.', cta: 'His story', go: 'about.html' },
+    { say: 'He is based in Noida, and has been at Sirion for five years.', cta: 'How to reach him', to: 'contact' }
+  ],
+  'tree': [
+    { when: 'flown', say: function () { return 'You have set ' + birdWord(birdCount().n) + ' free so far. The tree is Amrit\u2019s own ink drawing.'; }, covers: 0 },
+    { say: 'The tree is Amrit\u2019s own ink drawing. He began as a graphic designer.' }
+  ],
+  'work': [
+    { say: 'In the AI contract review he designed, every AI answer opens the exact sentence it came from.', cta: 'See how he did it', go: 'auto-extraction.html' },
+    { say: 'In 2024 he won Best AI-Driven Design Concept at Sirion.', cta: 'See the projects', go: 'work.html' },
+    { say: 'At Airtel, one issue alone was driving over four million calls. He rebuilt help around what people were calling about.' }
+  ],
+  'writing': [
+    { say: 'One of his essays asks when an AI should speak. I try to follow it.', cta: 'Read that one', open: function () { return essayLink(/when ai knows/i); } },
+    { say: 'That idea, when an AI should speak, also has a full paper behind it.', cta: 'Open the paper', go: 'sensitivity-paper.html' }
+  ],
+  'talks': [
+    { say: 'The concept he spoke about: AI shows a reviewer the risky parts of a contract, suggests fixes, and drafts new clauses.', covers: 1, cta: 'Watch the concept video', go: 'about.html#talk' },
+    { say: 'A version of that idea later shipped in Sirion. He says plainly which part was his: the first concept and the talk.' }
+  ],
+  'side projects': [
+    { say: 'Curiofinds runs on 140 rules he wrote before the screens. One of them: no exact quote from the source, no card.', cta: 'See how it was made', go: 'curiofinds-story.html' },
+    { say: 'Zhero didn\u2019t survive, and he says so. It taught him to manage people and run a production pipeline.', cta: 'The Zhero story', go: 'zhero.html' },
+    { say: 'I\u2019m from here too. I began as the Curiofinds mascot.' }
+  ],
+  'film': [
+    { say: 'The film asks five questions people have about AI answers. His projects are his answers to them.', cta: 'Play the short film', act: 'film' }
+  ],
+  'essays': [
+    { say: function () { var e = newestEssay(); return e ? 'Amrit also loves to write. His newest is \u201c' + e.title + '\u201d' + (/[.!?]$/.test(e.title) ? '' : '.') : null; }, cta: 'Read it', open: function () { var e = newestEssay(); return e ? e.href : null; } },
+    { say: '\u201cWhen AI Knows the Answer\u201d is also a case study on this site, with the test that changed the design.', cta: 'Open the case study', go: 'sensitivity-scroll.html' }
+  ],
+  'curiocast': [
+    { say: function () { var b = d.querySelector('#curiocast .cc-ep .cc-tx b'); return b ? 'He makes this podcast too. A good one to start with: \u201c' + tx(b) + '\u201d' + (/[.!?]$/.test(tx(b)) ? '' : '.') : null; }, cta: 'Play it', act: 'episode' }
+  ],
+  'contact': [
+    { say: 'Amrit is available for Lead and Staff roles. His email and phone are right here.', covers: 0 }
+  ]
+} : ({
+  'work.html': [
+    { at: 'Sirion', say: 'He calls that 5% to 23% a signal, not proof. The case study lists what else had changed.', cta: 'Read that case study', go: 'auto-extraction.html' },
+    { at: 'Did it find every piece', say: 'He wanted search to land on the deal. Engineering wanted the document. The case study shows how it settled.', cta: 'Read the case study', go: 'search.html' },
+    { at: 'Can I see the exact words', say: 'Testing showed him he had mixed up two tasks here, scanning and reviewing. So he designed for both.', cta: 'Read the case study', go: 'auto-extraction.html' },
+    { at: 'If I accept it', say: 'This one isn\u2019t in the product yet. He builds a working prototype first, so people react to the real thing.' },
+    { at: 'Does it need me now', say: 'Sensitivity asks when an AI agent should stay quiet, hint, or interrupt. I try to follow it.', cta: 'Read how he got there', go: 'sensitivity-scroll.html' },
+    { at: 'Bharti Airtel', say: 'What he took from Airtel: at that scale, one unclear choice becomes millions of moments of friction.' },
+    { at: 'Earlier', say: 'Zhero was his own brand. It didn\u2019t survive, and it taught him to manage people and run production.', cta: 'The Zhero story', go: 'zhero.html' },
+    { at: 'Education', say: 'That UX India talk was his concept for AI-assisted contract redlining.', cta: 'Watch the concept video', go: 'about.html#talk' }
+  ],
+  'about.html': [
+    { at: 'I design for difficult', say: 'In 2013 he was designing at Lee Cooper. Contracts and AI came much later.', cta: 'See the work', go: 'work.html' },
+    { at: 'A career made', say: 'Between the first two chapters there was a bag brand of his own, Zhero Denim.', cta: 'The Zhero story', go: 'zhero.html' },
+    { at: 'Hypothesis', say: 'You can see this at work in Auto Extraction, where testing changed the design.', cta: 'Read that case study', go: 'auto-extraction.html' },
+    { at: 'This idea was picked', say: 'A year after this talk he won Best AI-Driven Design Concept at Sirion.' },
+    { at: 'Experience', say: 'Alongside the job he took an executive program in strategy and leadership at XLRI.', cta: 'Open his r\u00e9sum\u00e9', open: function () { return 'Amrit-Kumar-Resume.pdf'; } }
+  ],
+  'curiofinds-story.html': [
+    { at: 'Curiofinds', exact: true, say: 'The idea behind it: learn something useful in 60 seconds, and be able to check where it came from.' },
+    { at: 'It started as about 50', say: 'What the first cards taught him: more cards doesn\u2019t mean more knowledge.' },
+    { at: 'Who else does this', say: 'Before building more, he mapped it against Substack, Medium, Deepstash, Blinkist and others.' },
+    { at: 'I wrote the rules', say: '140 rules, written before the screens. When two clash, the lower number wins.' },
+    { at: 'How a card gets made', say: 'One part writes and another part checks, because the writer can\u2019t grade its own work.' },
+    { at: 'AI writes the code', say: 'What must never happen isn\u2019t left to a prompt here. It lives in code.' },
+    { at: 'Curio, the mascot', say: 'This part is about me.' },
+    { at: 'What I learned', say: 'He would rather show fewer cards than fill the feed with weak ones.', cta: 'See his work at Sirion', go: 'work.html' }
+  ],
+  'zhero.html': [
+    { at: 'Zhero Denim', say: 'Before contracts and AI, Amrit co-founded a bag brand and led its creative side.' },
+    { at: 'The research', say: 'They mapped the whole market before making a single bag.' },
+    { at: 'One bag I designed', say: 'He started from how heavy bags change the way people walk, then designed the bag.' },
+    { at: 'What I learned', say: 'It didn\u2019t survive, and he says so. It taught him to manage people and run a production pipeline.', cta: 'See what he does now', go: 'work.html' }
+  ],
+  'auto-extraction.html': [
+    { at: 'An AI can extract', say: 'Amrit led this design, from research to prototyping and testing.' },
+    { at: 'What I discovered', say: 'Reviewers relied on the contract, not on the AI\u2019s score. The new screen starts from the contract.' },
+    { at: 'Then, hover cards', say: 'This worked for one value. Then he pictured doing it across 128.' },
+    { at: 'What testing changed', say: 'Testing showed he had mixed up two tasks, scanning and reviewing. So he designed for both.' },
+    { at: 'What happened after', say: 'He calls the retention number a signal, not proof, and lists what else had changed.' },
+    { at: 'What I learned', say: 'His takeaway: the AI finding an answer is only the beginning. Someone still has to decide if it\u2019s right.' }
+  ],
+  'search.html': [
+    { at: 'Did it find every piece', say: 'This one is partly live in AskSirion. Amrit designed it alongside a co-designer.' },
+    { at: 'From a fixed hierarchy', say: 'He wanted results to land on the deal. Engineering wanted the document. Neither was right every time.' },
+    { at: 'When a question can mean', say: 'Almost nobody used the thumbs up or down. The real problem was questions with more than one meaning.' },
+    { at: 'Where the work stands', say: 'He marks what is live, what is still being built, and what is only a prototype.' }
+  ],
+  'sensitivity-scroll.html': [
+    { at: 'When AI knows', say: 'I try to follow this one myself: stay quiet, hint, or speak.' },
+    { at: 'Where it started', say: '200 AI insights by morning. A person can act on a handful.' },
+    { at: 'What testing changed', say: 'Seven people tried it. One of their answers surprised him, and it changed the design.' }
+  ],
+  'sensitivity-paper.html': [
+    { at: 'Sensitivity', say: 'This is Amrit\u2019s long version of one idea: how much attention a finding deserves.', cta: 'Read the shorter one', go: 'sensitivity-scroll.html' },
+    { at: 'Confidence is not', say: 'An AI can be sure and still not be worth interrupting you for.' }
+  ],
+  'sketchbook.html': [
+    { at: 'Sketchbook', say: 'Thirteen boards: the small parts behind the big case studies. Look around, I\u2019ll stay out of the way.' }
+  ]
+}[(w.location.pathname.split('/').pop() || 'index.html').replace(/^([a-z-]+)$/, '$1.html')] || []);
+var said = {}, told = {};
+function newestEssay() {
+  var a = d.querySelector('#writing a.blog-card'); if (!a) return null;
+  var h = a.querySelector('.blog-t') || a.querySelector('h3,h4,b,strong'), t = tx(h || a).replace(/\s*[\u2192\u2197]\s*$/, '').trim();
+  return t ? { title: t, href: a.href } : null;
+}
+function essayLink(re) { var as = d.querySelectorAll('#writing a.blog-card'); for (var i = 0; i < as.length; i++) if (re.test(as[i].textContent)) return as[i].href; return null; }
+/* the next line worth saying at a place, or nothing */
+function nextNote(c) {
+  if (!c) return null;
+  var list = NOTES, i, n, key, t;
+  if (HOME) list = NOTES[c] || [];
+  for (i = 0; i < list.length; i++) {
+    n = list[i]; key = (HOME ? c : 'p') + ':' + i; if (said[key]) continue;
+    if (!HOME) { t = SEC[c] ? SEC[c].title : ''; if (n.exact ? t !== n.at : t.toLowerCase().indexOf(n.at.toLowerCase()) !== 0) continue; }
+    if (n.when && (n.when === 'flown') !== (birdCount().n > 0)) continue;
+    var say = typeof n.say === 'function' ? n.say() : n.say; if (!say) continue;
+    var href = n.go || (n.open ? n.open() : null);
+    return { key: key, say: say, cta: (n.cta && (href || n.to || n.act)) ? n.cta : null, href: href, blank: !!n.open, to: n.to, act: n.act, covers: n.covers };
+  }
+  return null;
+}
+function markSaid(n, c) { said[n.key] = true; if (n.covers != null) told[c + ':' + n.covers] = true; }
 /* let what is open dissolve after a while. Never under the visitor's pointer or keyboard, and never mid-sentence */
 function fadeIn(ms) {
   later('fade', function gone() {
@@ -865,8 +1033,9 @@ function vanish(how) {
   ['typing'].forEach(function (k) { clearInterval(T[k]); });
   ['askT', 'fade', 'say', 'okT', 'hint', 'hintIn'].forEach(function (k) { clearTimeout(T[k]); });
   if (!S.open) return;
+  lastEnd = Date.now();
   if (!S.away && !S.crossing) smoke(how);
-  hold = false;
+  hold = false; if (S.ctx) { spokeAt[S.ctx] = Date.now(); left[S.ctx] = false; }
   var patch = { open: false, pinned: false, nudge: false, think: false, auto: false };
   if (S.phase === 'typing') { patch.phase = 'ready'; patch.typed = S.full; }
   hov.c = false; set(patch);
@@ -881,7 +1050,10 @@ function openCard(pin) {
   if (S.phase === 'typing') { set({ open: true, pinned: pin || S.pinned, small: false, hint: false }); return; }
   freshRows();
   var st = S.ctx && !S.declined[S.ctx] ? nextStep(S.ctx) : null;
-  var keep = (S.topic === 'answer' || S.topic === 'exp' || S.topic === 'tip') && !!S.typed && S.keepCtx === S.ctx;
+  var keep = (S.topic === 'answer' || S.topic === 'exp' || S.topic === 'tip' || S.topic === 'note') && !!S.typed && S.keepCtx === S.ctx;
+  /* opened by the visitor before Curio has said its line here: the line first, then the question */
+  var nn = keep ? null : nextNote(S.ctx);
+  if (nn) { markSaid(nn, S.ctx); keep = true; S.typed = nn.say; S.note = ''; S.topic = 'note'; S.keepCtx = S.ctx; st = !S.declined[S.ctx] ? nextStep(S.ctx) : null; }
   set({ open: true, pinned: pin || S.pinned, small: false, auto: false, nudge: false, hint: false, phase: 'ready', ask: st ? st.ask : null,
     typed: keep ? S.typed : (st ? '' : 'What would you like to see?'), note: keep ? S.note : '', topic: keep ? S.topic : (st ? 'ask' : 'prompt') }, function () { syncNow(); });
   fadeIn(STAY_ANSWER);
@@ -896,7 +1068,7 @@ function closeCard(withHint) {
 }
 function toggle() {
   var wasNudge = S.nudge; engaged();
-  if (wasNudge && S.open) { S.nudge = false; set({ pinned: true }); return; }
+  if (wasNudge && S.open) { if (S.topic === 'note') { openCard(true); return; } S.nudge = false; set({ pinned: true }); return; }
   if (S.open && S.auto && S.phase !== 'typing') { openCard(true); return; }
   if (S.open && S.pinned) { closeCard(false); return; }
   if (S.open) { set({ pinned: true }); return; }
@@ -1144,7 +1316,7 @@ function render() {
   if (!mounted) return;
   var vw = VW(), vh = VH(), ready = S.phase === 'ready', crn = corner();
   var cmp = compact(), size = cmp ? 50 : ((S.small || crn) ? 64 : 88);
-  root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px');
+  root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px'); root.style.setProperty('--side', sideGap() + 'px');
   /* Curio. On phones and tablets the stylesheet pins it to the corner, so it stays put while the browser's bars come and go */
   btn.style.left = cmp ? '' : px(S.x, 'x'); btn.style.top = cmp ? '' : px(S.y, 'y');
   var glide = (S.fly / 1000) + 's cubic-bezier(.45,.05,.2,1)';
@@ -1154,6 +1326,7 @@ function render() {
   btn.setAttribute('aria-expanded', S.open ? 'true' : 'false');
   bob.className = 'curio-body' + ((S.dragging || S.flying) ? '' : ' curio-bob') + (S.think ? ' curio-think' : '') + (size === 64 ? ' curio-sm' : '');
   img.style.width = size + 'px';
+  shade.className = 'curio-shade' + ((S.dragging || S.flying) ? '' : ' curio-shade-bob'); shade.style.width = Math.round(size * 0.54) + 'px';
   /* the label */
   var showH = !S.open && !S.small && !S.dragging;
   hintEl.style.display = showH ? '' : 'none'; hintEl.textContent = S.hintText;
@@ -1170,7 +1343,9 @@ function render() {
     noteP.style.display = (ready && S.note) ? '' : 'none'; noteP.textContent = S.note;
     if (S.phase !== 'typing') { var srT = (S.typed || '') + (S.note ? ' ' + S.note : '') + (S.ask ? ' ' + S.ask : ''); if (srSpan.textContent !== srT) srSpan.textContent = srT; }
     expEl.style.display = (S.topic === 'exp' && ready) ? '' : 'none';
-    var showOffer = ready && !!S.ask, showRows = ready && !S.ask && !S.auto;
+    var showOffer = ready && !!S.ask, showRows = ready && !S.ask && !S.auto && !(S.topic === 'note' && S.nudge), showCta = ready && S.topic === 'note' && S.nudge && !!S.cta && !!S.cta.cta;
+    ctaA.style.display = showCta ? '' : 'none';
+    if (showCta) { ctaT.textContent = S.cta.cta; ctaA.href = S.cta.href || '#'; if (S.cta.blank) { ctaA.target = '_blank'; ctaA.rel = 'noopener'; } else { ctaA.removeAttribute('target'); ctaA.removeAttribute('rel'); } }
     offer.style.opacity = S.think ? '.45' : '1';
     askP.style.display = showOffer ? '' : 'none'; askP.textContent = S.ask || '';
     offer.style.display = showOffer ? '' : 'none';
@@ -1232,7 +1407,7 @@ function onScroll(e) {
   idleFrom = Date.now(); boxesCache = null;
   if (hlRange && !nativeHL) drawMark();
   if (S.think && !S.open) unthink();
-  if (compact() && S.open) { if (led()) openY = w.scrollY; else if (Math.abs(w.scrollY - openY) > 120) vanish('quick'); }
+  if (compact() && S.open) { if (led()) openY = w.scrollY; else if (Math.abs(w.scrollY - openY) > (S.nudge && !S.pinned ? 60 : 120)) vanish('quick'); }
   /* look, a few times a second: once the visitor has left the place, what was open there goes */
   var now = Date.now();
   if (S.open && !hold && !led() && !helloOn() && now - lastLook > 140) { lastLook = now; if (placeNow().best !== S.ctx) vanish('quick'); }
@@ -1263,6 +1438,7 @@ function mount() {
   btn.addEventListener('pointerenter', function (e) { hoverIn('k', e); }); btn.addEventListener('pointerleave', function (e) { hoverOut('k', e); });
   card.addEventListener('pointerenter', function (e) { hoverIn('c', e); }); card.addEventListener('pointerleave', function (e) { hoverOut('c', e); });
   closeBtn.addEventListener('click', function () { closeCard(true); });
+  ctaA.addEventListener('click', followNote);
   okBtn.addEventListener('click', ok); noBtn.addEventListener('click', notNow); moreBtn.addEventListener('click', somethingElse); browseBtn.addEventListener('click', browse);
   turnBtn.addEventListener('click', function () { freshRows(); render(); });
   w.addEventListener('pointermove', onMove); w.addEventListener('pointerup', onUp); w.addEventListener('pointercancel', function () { if (drag) { drag = null; set({ dragging: false }, function () { sync(); }); } });
@@ -1301,7 +1477,7 @@ function mount() {
     introSaid = true; introAt = Date.now(); sync();
     if (S.open || off() || S.away) return;
     try { w.sessionStorage.setItem('curioHi', '1'); } catch (e) {}
-    if (corner()) showHint(seen ? null : SHORT);
+    if (corner() && !(cramped && !phone() && !seen && cardClear())) showHint(seen ? null : SHORT);
     else if (!seen) type(FULL, 'intro');
     else if (!canOffer(S.ctx)) showHint();
   }, 2600);
@@ -1313,24 +1489,27 @@ function mount() {
     if ((!HOME || compact()) && !off()) { var cv = covered() || (compact() && !S.open && phoneLift() < 0); if (cv !== lastCov) { lastCov = cv; sync(); } }
     if (S.open || S.phase === 'typing' || drag || jumping || overlayOpen()) { idleFrom = now; return; }
     if (off() || !introSaid || S.small || S.away || (corner() && !compact()) || S.flying || d.hidden) { if (S.think) unthink(); return; }
-    if (now - idleFrom < THINK_AT || now - introAt < (compact() ? 6500 : 1500) || !canOffer(S.ctx)) { if (S.think) unthink(); return; }
+    /* back at a place where everything has been said: only the small label, to show it is there */
+    if (!S.think && !S.open && !compact() && S.ctx && (!offered[S.ctx] || (left[S.ctx] && now - (spokeAt[S.ctx] || 0) > BACK_MS)) && now - idleFrom > THINK_AT && now - introAt > 1500 && ignored < 2 && !nudged[S.ctx + ':x'] && !S.declined[S.ctx] && !nextNote(S.ctx)) { offered[S.ctx] = true; spokeAt[S.ctx] = now; left[S.ctx] = false; showHint(); return; }
+    if ((!S.think && now - lastEnd < GAP_MS) || now - idleFrom < THINK_AT || now - introAt < (compact() ? 6500 : 1500) || !canOffer(S.ctx)) { if (S.think) unthink(); return; }
     if (HOME && S.ctx === 'tree' && !treeSaid && !compact()) {
       var r = treeRect(); if (!r || !r.height) return;
       var vh = VH(), seenH = Math.min(r.bottom, vh) - Math.max(r.top, 0);
       if (seenH < r.height * 0.7) return;
     }
-    if (!S.think) { thinkFrom = now; set({ think: true, hint: false }); if (!compact()) scanOn(S.ctx); return; }
+    if (!S.think) { thinkFrom = now; set({ think: true, hint: false }); if (!phone() && !offered[S.ctx] && (!cramped || cardClear())) scanOn(S.ctx); return; }
     if (now - thinkFrom < (reduce ? 300 : THINK)) return;
-    offered[S.ctx] = true;
+    offered[S.ctx] = true; left[S.ctx] = false; spokeAt[S.ctx] = now;
     /* on a phone the glow is all: it has something here, and waits to be tapped */
-    if (compact()) { set({ think: false }); return; }
+    if (compact() && (phone() || !cardClear())) { set({ think: false }); return; }
     if (HOME && S.ctx === 'tree' && !treeSaid) { treeSaid = true; type(TREE_TIP, 'tip'); return; }
-    nudge(nextStep(S.ctx));
+    var nt = nextNote(S.ctx); if (!nt) { set({ think: false }); return; }
+    sayNote(nt);
   }, 200);
   render();
 }
 /* for the test scripts only: nothing on the site sets this */
-if (w.__curioTest === true) w.__curioTest = { S: S, SEC: SEC, ORDER: ORDER, STEPS: STEPS, AUTO: AUTO, col: colRect, boxes: function () { boxesCache = null; return boxes(); } };
+if (w.__curioTest === true) w.__curioTest = { S: S, SEC: SEC, ORDER: ORDER, STEPS: STEPS, AUTO: AUTO, note: function (c) { return nextNote(c); }, said: said, NOTES: NOTES, col: colRect, boxes: function () { boxesCache = null; return boxes(); } };
 if (HOME) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount(); }
 else {
   /* other pages are read once they have finished loading (or after 4 seconds, whichever comes first), so nothing is missed */

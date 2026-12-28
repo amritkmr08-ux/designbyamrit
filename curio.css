@@ -7,7 +7,7 @@
 .curio-btn:focus{outline:0}
 .curio-btn:focus-visible{outline:2px solid #2F5D46;outline-offset:4px}
 .curio-body{display:flex;align-items:flex-end;justify-content:center;width:88px;height:88px;transform-origin:50% 100%}
-.curio-body img{display:block;height:auto;max-width:none;filter:drop-shadow(0 10px 12px rgba(25,26,24,.18));pointer-events:none;transition:width .4s ease;-webkit-user-select:none;user-select:none}
+.curio-body img{display:block;height:auto;max-width:none;filter:drop-shadow(0 6px 10px rgba(25,26,24,.08));pointer-events:none;transition:width .4s ease;-webkit-user-select:none;user-select:none}
 .curio-hint{position:absolute;white-space:nowrap;padding:7px 12px;border-radius:99px;background:#fff;box-shadow:0 1px 2px rgba(25,26,24,.06),0 8px 18px -10px rgba(25,26,24,.3);font:500 13px/18px 'Inter',sans-serif;color:#191A18;transition:opacity .5s ease}
 .curio-hint[data-pos="right"]{left:90px;top:10px}
 .curio-hint[data-pos="left"]{right:92px;top:10px}
@@ -40,6 +40,11 @@
 .curio-ok:hover{background:#2F5D46}
 .curio-no{border:0;background:transparent;color:#6F716A;font:500 13px/18px 'Inter',sans-serif;padding:10px 12px;border-radius:99px;cursor:pointer;-webkit-appearance:none;appearance:none}
 .curio-no:hover{color:#191A18}
+#curio-root .curio-cta{display:inline-flex;align-items:center;gap:7px;margin:0 0 2px;padding:6px 0;font:500 14px/20px 'Inter',sans-serif;color:#2F5D46;text-decoration:none;border:0;background:none;cursor:pointer}
+#curio-root .curio-cta span:first-child{text-decoration:underline;text-decoration-color:rgba(47,93,70,.35);text-underline-offset:4px;text-decoration-thickness:1px}
+#curio-root .curio-cta:hover span:first-child{text-decoration-color:#2F5D46}
+#curio-root .curio-cta:focus-visible{outline:2px solid #2F5D46;outline-offset:3px;border-radius:4px}
+.curio-compact .curio-cta{min-height:44px}
 .curio-rows{border-top:1px solid #EEEDE8}
 .curio-row{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;margin:0;border:0;border-bottom:1px solid #EEEDE8;border-radius:0;background:transparent;padding:12px 2px;font:500 14px/20px 'Inter',sans-serif;color:#191A18;cursor:pointer;text-align:left;-webkit-appearance:none;appearance:none}
 .curio-row:hover{color:#2F5D46}
@@ -50,6 +55,10 @@
 @keyframes curioCaret{50%{opacity:0}}
 @keyframes curioIn{from{opacity:0;transform:translateY(6px);filter:blur(8px)}to{filter:blur(0)}}
 .curio-bob{animation:curioBob 5.5s ease-in-out infinite}
+/* the small shadow under its feet. It draws in a little as Curio floats up */
+.curio-shade{position:absolute;left:51%;bottom:-8px;width:48px;height:8px;border-radius:50%;background:rgba(25,26,24,.26);filter:blur(3px);transform:translateX(-50%);pointer-events:none;transition:width .4s ease}
+.curio-shade-bob{animation:curioShade 5.5s ease-in-out infinite}
+@keyframes curioShade{0%,100%{transform:translateX(-50%) scale(1);opacity:1}50%{transform:translateX(-50%) scale(.9);opacity:.78}}
 /* thinking: the orange ball glows and Curio leans its head a little */
 .curio-body{position:relative}
 .curio-body img{position:relative;transform-origin:50% 90%;transition:width .4s ease,transform 1.1s cubic-bezier(.4,0,.2,1)}
@@ -64,7 +73,7 @@
 .curio-ghost-sh{position:absolute;inset:0;border-radius:22px;box-shadow:0 1px 2px rgba(25,26,24,.05),0 14px 34px -14px rgba(25,26,24,.22)}
 .curio-ghost .curio-panel{height:100%;box-shadow:none}
 .curio-smoke{position:absolute;z-index:3;pointer-events:none;max-width:none}
-@media (prefers-reduced-motion:reduce){.curio-bob,.curio-caret,.curio-card,.curio-think::before{animation:none}.curio-think::before{opacity:.6;transform:none}.curio-compact .curio-btn{transition:none}.curio-body img{transition:none}.curio-hint{transition:none}}
+@media (prefers-reduced-motion:reduce){.curio-bob,.curio-shade-bob,.curio-caret,.curio-card,.curio-think::before{animation:none}.curio-think::before{opacity:.6;transform:none}.curio-compact .curio-btn{transition:none}.curio-body img{transition:none}.curio-hint{transition:none}}
 @media print{#curio-root{display:none !important}}
 /* the glare: one slanted band, pale in the middle with a grey shoulder on each side, seen through a window with soft edges */
 .curio-scan{position:absolute;overflow:hidden;pointer-events:none;z-index:0;transition:opacity .25s ease;-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent),linear-gradient(transparent,#000 30px,#000 calc(100% - 30px),transparent);-webkit-mask-composite:source-in;mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent),linear-gradient(transparent,#000 30px,#000 calc(100% - 30px),transparent);mask-composite:intersect}
@@ -75,9 +84,10 @@
 /* phones and tablets: small, pinned to the bottom right corner */
 #curio-root.curio-compact{right:0;bottom:0;width:auto;height:auto;pointer-events:none}
 .curio-compact .curio-btn,.curio-compact .curio-card{pointer-events:auto}
-.curio-compact .curio-btn{position:absolute;right:14px;bottom:calc(14px + var(--lift,0px) + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;touch-action:manipulation;transition:opacity .3s ease,bottom .7s cubic-bezier(.45,.05,.2,1)}
+.curio-compact .curio-btn{position:absolute;right:var(--side,14px);bottom:calc(14px + var(--lift,0px) + env(safe-area-inset-bottom,0px));width:52px;height:52px;border-radius:50%;touch-action:manipulation;transition:opacity .3s ease,bottom .7s cubic-bezier(.45,.05,.2,1)}
 .curio-compact .curio-body{width:52px;height:52px}
-.curio-compact .curio-body img{filter:drop-shadow(0 5px 7px rgba(25,26,24,.2))}
+.curio-compact .curio-body img{filter:drop-shadow(0 4px 6px rgba(25,26,24,.1))}
+.curio-compact .curio-shade{bottom:-5px;height:5px;filter:blur(2px)}
 .curio-compact .curio-body::before{left:46px;top:7px;width:36px;height:36px;margin:-18px 0 0 -18px}
 .curio-compact .curio-think::before{left:43px;top:5px}
 .curio-compact .curio-hint[data-pos]{left:auto;right:60px;top:8px}
