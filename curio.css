@@ -124,3 +124,17 @@
 .curio-btn:hover .curio-hint-q{color:#2F5D46}
 .curio-hint-q[data-pos="top"]{top:auto;bottom:calc(100% + 4px)}
 .curio-hint[data-pos="bottom"]{right:0;top:calc(100% + 10px)}
+
+.curio-hint-wide{max-width:172px}
+/* the summary: three short lines */
+.curio-sum{margin:0 0 4px}
+#curio-root .curio-sum dt{margin:10px 0 1px;font:500 12px/16px 'Inter',sans-serif;color:#6F716A}
+#curio-root .curio-sum div:first-child dt{margin-top:0}
+#curio-root .curio-sum dd{margin:0;font:400 14px/20px 'Inter',sans-serif;color:#191A18}
+#curio-root .curio-narrow .curio-sum div{margin:0 0 6px;font-size:13.5px;line-height:19px}
+#curio-root .curio-narrow .curio-sum dt,#curio-root .curio-narrow .curio-sum dd{display:inline;margin:0;font-size:13.5px;line-height:19px}
+#curio-root .curio-narrow .curio-sum dt{margin-right:6px}
+/* the visitor's own mark while they circle something: orange is the visitor, green is Curio */
+.curio-ink{position:absolute;pointer-events:none;transition:opacity .45s ease;z-index:0}
+::highlight(curio-point){background-color:rgba(240,160,50,.22)}
+::highlight(curio-part){background-color:rgba(47,93,70,.12)}
