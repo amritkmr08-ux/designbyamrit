@@ -119,3 +119,8 @@
 .curio-tight .curio-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .curio-tight .curio-row{font-size:13.5px;line-height:19px;padding-top:10px;padding-bottom:10px}
 .curio-tight .curio-deep{margin-top:8px}
+/* the label when it carries a question */
+.curio-hint-q{white-space:normal;box-sizing:content-box;width:max-content;max-width:150px;border-radius:16px;text-align:left;cursor:pointer}
+.curio-btn:hover .curio-hint-q{color:#2F5D46}
+.curio-hint-q[data-pos="top"]{top:auto;bottom:calc(100% + 4px)}
+.curio-hint[data-pos="bottom"]{right:0;top:calc(100% + 10px)}
