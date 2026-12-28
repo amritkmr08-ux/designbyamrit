@@ -33,8 +33,8 @@ var ORDER = ['top', 'tree', 'work', 'writing', 'talks', 'side projects', 'film',
 /* ---------- what Curio can say. Facts are the pages' own; the third-person wording is Curio's ---------- */
 var STEPS = {
   'top': [
-    { ask: 'Should I introduce Amrit?', say: 'Amrit Kumar is a Senior UX Designer at Sirion, and was at Airtel before. He has 13 years in design, the last 3 on AI.', mark: 'a Senior UX Designer at Sirion. Ex Airtel. 13 years in design, the last 3 on AI.' },
-    { ask: 'Should I tell you what he is looking for?', say: 'Amrit is available for Lead and Staff roles.', mark: 'Available for Lead and Staff roles' },
+    { ask: "Should I introduce Amrit?", say: "Here is the short version. First he made things you could hold: graphics, then denim bags under his own brand. Then he moved to screens, and for five years now to AI that reads contracts. One question runs through all of it. What does this person need to see before they can decide?", mark: "a Senior UX Designer at Sirion. Ex Airtel. 13 years in design, the last 3 on AI." },
+    { ask: "Should I tell you what he is looking for?", joins: true, say: "Lead and Staff roles. What helps to know is how he already works. He led Auto Extraction from research to testing, and he reviews the work of other designers at Sirion. He also builds his own working prototypes, so a team can try an idea instead of arguing about a picture of it.", mark: "Available for Lead and Staff roles" },
     { ask: 'Should I list where he has worked?', say: 'Here is where Amrit has worked:', exp: true, from: 'Work page' },
     { ask: 'Should I show you the work?', say: 'Here is the work.', scrollTo: 'work' }
   ],
@@ -42,38 +42,38 @@ var STEPS = {
     { ask: 'Should I tell you about this tree?', dyn: 'tree' }
   ],
   'work': [
-    { ask: 'Should I explain the work?', say: 'Amrit is a Senior UX Designer at Sirion, where legal teams at companies like IBM and Vodafone manage 7M+ contracts. He designs how they check AI answers before they act on them.', mark: 'I design how they check AI answers before they act on them.' },
-    { ask: 'Should I show what that work changed?', say: 'The AI contract review Amrit designed took month-four retention from 5% to 23%.', mark: 'The AI contract review I designed took month-four retention from 5% to 23%.' },
-    { ask: 'Should I tell you what he did before Sirion?', say: 'At Airtel Thanks, Amrit redesigned help and support, used by 3M+ people a day. Calls dropped 9%.', mark: 'Before that, at Airtel Thanks, I redesigned help and support, used by 3M+ people a day. Calls dropped 9%.' },
+    { ask: "Should I tell you what the work is really about?", say: "Imagine an AI tells a lawyer the notice period is 30 days. If that is wrong, the lawyer answers for it, not the AI. So she won\u2019t use it until she has seen the words herself. Amrit designs that step, the one between an AI\u2019s answer and a person\u2019s decision. His projects are different sides of it.", mark: "I design how they check AI answers before they act on them." },
+    { ask: "Should I help you read the 5% to 23%?", say: "With the old version, very few people were still using it by month four. In the later group, nearly one in four was. It is a good sign, and he is careful with it: the users were different and the AI had improved too. Ask him about that number. The answer shows how he thinks about proof.", mark: "The AI contract review I designed took month-four retention from 5% to 23%.", from: "Auto Extraction case study" },
+    { ask: "Should I tell you what worked at Airtel?", say: "A help menu expects you to know what your problem is called. People with a problem rarely do. So the redesign put the likely reason in front of them. Calls fell, and people also used the app more. A help page that only hides the phone number could do the first. It would hardly do the second.", mark: "Before that, at Airtel Thanks, I redesigned help and support, used by 3M+ people a day. Calls dropped 9%.", from: "Work page" },
     { ask: 'Should I take you to the projects?', say: 'Opening the Work page.', link: 'See the projects', go: 'work.html' }
   ],
   'writing': [
-    { ask: 'Should I explain what Amrit writes about?', say: 'Designing for AI: when an AI should speak, and what the screen should show when AI does the work. The essays are on Medium and Curiofinds.', mark: 'when an AI should speak, and what the screen should show when AI does the work' },
+    { ask: "Should I tell you the question behind his writing?", say: "What happens after the AI is good? Picture a morning where it has 200 things to tell you, all of them correct. Someone still has to decide which ones deserve you. Most writing about AI stops at whether the answer is right. He is more interested in the part after that.", mark: "when an AI should speak, and what the screen should show when AI does the work" },
     { ask: 'Should I take you to the latest essays?', say: 'Here are the latest three.', scrollTo: 'essays' }
   ],
   'talks': [
-    { ask: 'Should I tell you about Amrit\u2019s talk?', say: 'Amrit\u2019s concept for AI-assisted contract redlining was picked for a Lightning Talk at UX India 2023 in Bengaluru.', mark: 'My concept for AI-assisted contract redlining was picked for a Lightning Talk at UX India 2023 in Bengaluru.' },
-    { ask: 'Should I tell you what the concept did?', say: 'It pointed reviewers to the risky parts of a contract, suggested fixes, and drafted replacement clauses. The initial concept and the talk were Amrit\u2019s; he did not work on the version that later shipped.', from: 'About page' },
+    { ask: "Should I tell you why this idea was picked?", say: "I can\u2019t speak for the jury, but here is why I like it. It doesn\u2019t ask if an AI can write a contract. It asks something smaller: where should a reviewer look first, and what could she change it to? The person still decides. That is the line he has kept in every project since.", mark: "My concept for AI-assisted contract redlining was picked for a Lightning Talk at UX India 2023 in Bengaluru." },
+    { ask: "Should I tell you where that idea went next?", say: "Two ways. Sirion later shipped its own version, and he says plainly that he didn\u2019t work on that one. His own next step is Reach, a concept that starts after you accept a change: which other clauses does it break? The first idea helps you make an edit. The second helps you live with it.", from: "About and Work pages" },
     { ask: 'Should I take you to the concept video?', say: 'Opening the About page at the video.', link: 'Watch the concept video', go: 'about.html#talk' },
-    { ask: 'Should I tell you about Curiocast?', say: 'Curiocast is a short podcast on design and AI that Amrit makes, in English and Hinglish.', mark: 'I also make Curiocast, a short podcast on design and AI, in English and Hinglish.' },
+    { ask: "Should I tell you when to listen to Curiocast?", say: "When your eyes are busy and your head is free, like on a walk. One idea, 4 to 10 minutes, and it ends. There is an English version and a Hinglish one, so you can listen in the language you talk about work in.", mark: "I also make Curiocast, a short podcast on design and AI, in English and Hinglish." },
     { ask: 'Should I take you to the episodes?', say: 'Here are the episodes.', scrollTo: 'curiocast' }
   ],
   'side projects': [
-    { ask: 'Should I explain Curiofinds?', say: 'Curiofinds puts good ideas about design, product and AI on one wall, each linked to its source. Amrit designed it and built it with Claude and ChatGPT.', mark: 'Curiofinds puts good ideas about design, product and AI on one wall, each linked to its source' },
-    { ask: 'Should I tell you how Curiofinds works?', say: 'It is a discovery feed for designers and product people. AI turns good articles into short idea cards, and code checks each card against its article before it goes live.', from: 'Curiofinds page' },
-    { ask: 'Should I tell you about Zhero Denim?', say: 'Zhero Denim was a bag brand Amrit started with his co-founders from NIFT: unisex bags in denim and leather, handcrafted in India.', mark: 'I co-founded Zhero Denim, a bag brand.', from: 'Zhero page' },
+    { ask: "Should I tell you the real problem behind Curiofinds?", say: "Anyone can ask an AI to summarise an article. What you can\u2019t see is whether the summary says what the writer said. Curiofinds is built around that doubt, so every card has to carry proof you can open. It is close to his day job, with articles in place of contracts.", mark: "Curiofinds puts good ideas about design, product and AI on one wall, each linked to its source" },
+    { ask: "Should I tell you how it stays honest?", joins: true, say: "The way a newspaper does. One part finds the article, another writes the card, and a different one checks it, because a writer is a poor judge of their own work. The rules came before the screens, and they are ranked. When two of them disagree, being true wins over being interesting.", from: "Curiofinds page" },
+    { ask: "Should I tell you why Zhero still matters?", say: "It explains how he works now. When you make a real object, you find the mistake early or you pay for it. The brand didn\u2019t survive. The habit did: a working prototype first, then people use it, then it changes. Once you know that, his case studies read differently.", mark: "co-founded Zhero Denim", from: "Zhero page" },
     { ask: 'Should I take you to the Curiofinds story?', say: 'Opening the Curiofinds story.', link: 'Curiofinds story', go: 'curiofinds-story.html' }
   ],
   'film': [
-    { ask: 'Should I explain this picture?', say: 'It shows one company, 40,000 contracts, and the layers of data inside them. AI can now connect meaning within the scattered pieces.', mark: 'One company, 40,000 contracts, and the layers of data inside them.' },
+    { ask: "Should I tell you what to see in this picture?", say: "One company, and then how fast it spreads. No person can hold 40,000 contracts in their head, so an AI that joins the pieces sounds like the answer. The film then asks the awkward question. Fine, but would you trust what it found? All of his projects are attempts at that second question.", mark: "One company, 40,000 contracts, and the layers of data inside them." },
     { ask: 'Should I play the short film about it?', say: 'Playing the film.', act: 'film' }
   ],
   'essays': [
-    { ask: 'Should I tell you what these essays are about?', say: 'Amrit writes about designing for AI: when an AI should speak, and what the screen should show when AI does the work.' },
+    { ask: 'Should I tell you which one to read?', dyn: 'essays' },
     { ask: 'Should I open the newest one?', say: 'Opening it in a new tab.', act: 'essay' }
   ],
   'curiocast': [
-    { ask: 'Should I tell you about Curiocast?', say: 'A short podcast on Curiofinds, Amrit\u2019s side project: one idea about design, product or AI per episode, in English and Hinglish, 4 to 10 minutes each.', mark: 'one idea about design, product or AI per episode, in English and Hinglish, 4 to 10 minutes each' },
+    { ask: "Should I tell you which one to start with?", say: "Start with \u201cThe design is wrong. But what is?\u201d. I like the title, because every designer has heard that something feels off from a person who can\u2019t say why. It takes 4 minutes. If you enjoy it, the others are built the same way: one idea, then it stops.", mark: "one idea about design, product or AI per episode, in English and Hinglish, 4 to 10 minutes each" },
     { ask: 'Should I play the first episode?', say: 'Playing the first episode.', act: 'episode' }
   ],
   'contact': [
@@ -140,17 +140,12 @@ var EXP = [
 ];
 
 if (!HOME) { SEC = {}; ORDER = []; STEPS = {}; MORE = {}; }
-else {
-  /* Curio leads: where a place has nothing more to say, it offers the next one */
-  var NEXTNAME = { work: 'his work', essays: 'his writing', curiocast: 'Curiocast', contact: 'how to reach him' };
-  ['tree', 'film', 'essays', 'curiocast'].forEach(function (k) { var nx = ORDER[ORDER.indexOf(k) + 1]; if (nx && NEXTNAME[nx]) STEPS[k].push({ ask: 'Next is ' + NEXTNAME[nx] + '. Should I take you there?', jumpTo: nx }); });
-}
 
 /* ---------- state ---------- */
 var vw0 = w.innerWidth || 1440, vh0 = w.innerHeight || 900;
 var S = { x: Math.max(16, vw0 - 470), y: Math.max(84, vh0 - 230), layout: 'side', side: 'right', home: 'right', crossing: false, homeY: vh0 - 230,
   open: false, typed: '', full: '', ask: null, phase: 'idle', topic: 'intro', dragging: false, flying: false, small: false,
-  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, think: false, lift: 0, fly: 1400, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
+  ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, think: false, lift: 0, fly: 1400, hint: false, hintText: 'Ask me', beside: false, edge: false, cover: 0, keepCtx: null, prog: {}, declined: {}, note: '' };
 var T = {}, hov = { k: false, c: false }, drag = null, jumping = false, idleFrom = Date.now(), treeSaid = false, introSaid = false;
 var hlRange = null, hlMore = [], boxesCache = null, mounted = false, retried = false;
 /* Curio's manners. It waits until the visitor has settled, drifts over, thinks for a moment, then offers one thing for the place they are at.
@@ -236,7 +231,7 @@ function hit(a, b) { return a.left < b.right - 1 && a.right > b.left + 1 && a.to
 function boxes() {
   if (boxesCache) return boxesCache;
   var out = [], vh = VH(), vw = VW();
-  function add(r) { if (r.width > 1 && r.height > 1 && r.bottom > -40 && r.top < vh + 40 && r.right > 0 && r.left < vw) out.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom }); }
+  function add(r, word) { if (r.width > 1 && r.height > 1 && r.bottom > -40 && r.top < vh + 40 && r.right > 0 && r.left < vw) out.push({ left: r.left, right: r.right, top: r.top, bottom: r.bottom, tx: !!word }); }
   if (!HOME) { boxesCache = scan(false); return boxesCache; }
   ['#sheet', '#rf2'].forEach(function (sel) {
     var host = d.querySelector(sel); if (!host) return;
@@ -246,7 +241,7 @@ function boxes() {
       if (!/\S/.test(n.nodeValue)) continue;
       var pe = n.parentElement; if (!pe || pe.closest('script,style,[hidden]')) continue;
       var pr = pe.getBoundingClientRect(); if (pr.bottom < -40 || pr.top > vh + 40 || (!pr.width && !pr.height)) continue;
-      rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) add(rs[i]);
+      rg.selectNodeContents(n); var rs = rg.getClientRects(); for (var i = 0; i < rs.length; i++) add(rs[i], true);
     }
     var media = host.querySelectorAll('img,video,canvas,.lh-viz,.cc-play,.lh-chip'); for (var m = 0; m < media.length; m++) add(media[m].getBoundingClientRect());
   });
@@ -281,12 +276,12 @@ function scan(all) {
     for (i = 0; i < every.length; i++) { el2 = every[i]; if (w.getComputedStyle(el2).position === 'fixed') for (a = el2.parentElement; a && !fixAnc.has(a); a = a.parentElement) fixAnc.add(a); }
     pageBg = [w.getComputedStyle(d.body).backgroundColor, w.getComputedStyle(d.documentElement).backgroundColor];
   }
-  function push(r, v) {
+  function push(r, v, word, tap) {
     if (v.hid) return;
     var l = Math.max(r.left, v.l), rr = Math.min(r.right, v.r), t = Math.max(r.top, v.t), b = Math.min(r.bottom, v.b);
     if (rr - l <= 1 || b - t <= 1) return;
     if (!all && (b < -40 || t > vh + 40 || rr <= 0 || l >= vw)) return;
-    out.push({ left: l, right: rr, top: t, bottom: b, fx: v.fx });
+    out.push({ left: l, right: rr, top: t, bottom: b, fx: v.fx, tx: !!word, tap: !!tap });
   }
   var tw = d.createTreeWalker(d.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT, { acceptNode: function (nd) {
     if (nd.nodeType === 3) return /\S/.test(nd.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP;
@@ -320,7 +315,7 @@ function scan(all) {
     if (seen && er.width < vw * 0.92 && er.height <= vh * 2.5) {
       var bg = cs.backgroundColor;
       if ((bg && bg !== 'rgba(0, 0, 0, 0)' && bg !== 'transparent' && bg !== pageBg[0] && bg !== pageBg[1]) || cs.backgroundImage !== 'none' || cs.boxShadow !== 'none' || (parseFloat(cs.borderTopWidth) > 0 && parseFloat(cs.borderLeftWidth) > 0 && cs.borderTopStyle !== 'none')) {
-        v = vis(nd.parentElement); push(er, cs.position === 'fixed' ? VFIX : v);
+        v = vis(nd.parentElement); push(er, cs.position === 'fixed' ? VFIX : v, false, nd.closest('a,button,summary,[role="button"]'));
       }
     }
     return NodeFilter.FILTER_SKIP;
@@ -328,7 +323,7 @@ function scan(all) {
   while ((n = tw.nextNode())) {
     var pe = n.parentElement; if (!pe) continue;
     var pv = vis(pe); if (pv.hid || w.getComputedStyle(pe).visibility === 'hidden') continue;
-    rg.selectNodeContents(n); var rs = rg.getClientRects(); for (i = 0; i < rs.length; i++) push(rs[i], pv);
+    rg.selectNodeContents(n); var tapIn = pe.closest('a,button,summary,[role="button"]'), rs = rg.getClientRects(); for (i = 0; i < rs.length; i++) push(rs[i], pv, true, tapIn);
   }
   return out;
 }
@@ -364,7 +359,7 @@ function autoCol() {
   }
   var L = Math.max(0, edge(false)), R = Math.min(vw, edge(true));
   AUTO.col = { left: L - doc.left, right: R - doc.left };
-  /* is there a margin wide enough for Curio and its card? A margin that holds a fixed list (the chapters) is not empty */
+  /* a margin that holds a fixed list (the chapters) is not empty */
   var vhh = VH();
   function taken(right) {
     var iv = 0, seen = [];
@@ -373,9 +368,8 @@ function autoCol() {
     seen.forEach(function (q) { if (q[1] > e1) { iv += q[1] - Math.max(e1, q[0]); e1 = q[1]; } });
     return iv > vhh * 0.4;
   }
-  cramped = (vw - R < 234 || taken(true)) && (L < 234 || taken(false));
   /* one rail: the side with more room */
-  var home = (L > (vw - R) + 60) ? 'left' : 'right';
+  var home = (L > (vw - R) + 60 && !taken(false)) || taken(true) ? 'left' : 'right';
   S.home = home; if (!mounted) S.side = home;
 }
 function free(r) { var b = boxes(); for (var i = 0; i < b.length; i++) if (hit(r, b[i])) return false; return true; }
@@ -384,24 +378,23 @@ function boxAt(x, y, wd, ht) { return { left: x, top: y, right: x + wd, bottom: 
 /* ---------- state plumbing ---------- */
 function set(patch, cb) { for (var key in patch) S[key] = patch[key]; render(); if (cb) cb(); }
 function later(name, fn, ms) { clearTimeout(T[name]); T[name] = setTimeout(fn, ms); }
-function nextStep(sec) { var list = STEPS[sec] || []; return list[(S.prog[sec] || 0)] || null; }
+/* the next thing Curio could tell at a place: the first one the visitor has not had yet */
+function nextStep(sec) { var list = STEPS[sec] || []; for (var i = 0; i < list.length; i++) if (!list[i].had) return list[i]; return null; }
+/* Curio asks one question at a place. Once the visitor has had an answer there, it does not ask the next one: they choose */
+function firstAsk(sec) { return sec && !S.declined[sec] && !S.prog[sec] ? nextStep(sec) : null; }
 function corner() { return S.layout === 'corner'; }
 
 /* where Curio may sit: a side margin beside the content column, with room for its card */
 function off() { return w.innerWidth < 300; }
 /* phones and tablets have no empty margin: there Curio is small and stays in the bottom right corner. It never opens its card by itself there */
-function phone() { return w.innerWidth < 981; }
-/* a laptop page with no empty margin on either side (the case studies, with their chapter list on the left) gets the same small Curio in the corner */
-var cramped = false;
-function compact() { return phone() || cramped; }
+function compact() { return w.innerWidth < 981; }
 var PH = 52, PGAP = 14;
-function sideGap() { return cramped && !phone() ? 6 : PGAP; }
 /* the corner may be taken: a page's own fixed buttons, the cookie note, or a link the visitor may want to press. Then Curio sits just above it.
    Returns how far to go up, or -1 when a sheet or a film is over the page */
 function phoneLift() {
   var vw = VW(), vh = VH(), up = 0;
   for (var pass = 0; pass < 6; pass++) {
-    var r = { left: vw - sideGap() - PH, right: vw - sideGap(), bottom: vh - PGAP - up }, hitTop = null; r.top = r.bottom - PH;
+    var r = { left: vw - PGAP - PH, right: vw - PGAP, bottom: vh - PGAP - up }, hitTop = null; r.top = r.bottom - PH;
     for (var ix = 0; ix < 3; ix++) for (var iy = 0; iy < 3; iy++) {
       var es = d.elementsFromPoint(r.left + 3 + ix * (PH - 6) / 2, r.top + 3 + iy * (PH - 6) / 2);
       for (var i = 0; i < es.length; i++) {
@@ -427,13 +420,14 @@ function place(yWanted, side) {
   if (!col) return cornerSpot();
   var right = (side || S.home) === 'right', m = right ? vw - col.right : col.left;
   if (m >= 436) return { x: right ? col.right + 28 : col.left - 116, y: y, layout: 'side', cw: 300 };
-  if (m >= 246) return { x: right ? col.right + 18 : col.left - 106, y: y, layout: 'stack', cw: Math.min(300, Math.floor(m - 26)) };
-  /* a few pixels short (a 1280px laptop): on other pages tuck in closer rather than disappear */
-  if (!HOME && m >= 234) return { x: right ? col.right + 10 : col.left - 98, y: y, layout: 'stack', cw: Math.floor(m - 18), tight: true };
-  var c = cornerSpot(); c.cw = Math.max(220, Math.min(300, Math.floor(vw - col.right - 14))); return c;
+  if (m >= 290) return { x: right ? col.right + 18 : col.left - 106, y: y, layout: 'stack', cw: Math.min(300, Math.floor(m - 26)) };
+
+  /* no room at the side (a small laptop, or a page with wide pictures): Curio stays at the edge of the window, beside the same words, and may cover a little */
+  var ex = m >= 114 ? m - 106 : 0;
+  return { x: right ? vw - 98 - Math.max(0, ex - 8) : 10 + Math.max(0, ex - 8), y: y, layout: 'stack', cw: 264, tight: true, edge: true };
 }
 function cornerSpot() {
-  if (compact()) { var lf = phoneLift(); return { x: VW() - sideGap() - PH, y: VH() - PGAP - PH - Math.max(0, lf), layout: 'corner', cw: 320, lift: Math.max(0, lf), gone: lf < 0 }; }
+  if (compact()) { var lf = phoneLift(); return { x: VW() - PGAP - PH, y: VH() - PGAP - PH - Math.max(0, lf), layout: 'corner', cw: 320, lift: Math.max(0, lf), gone: lf < 0 }; }
   var vw = VW(), vh = VH(), x = vw - 92, y = vh - 92, ck = d.querySelector('.ck.on');
   if (ck) { var r = ck.getBoundingClientRect(); if (r.width && r.right > x && r.top < vh) y = Math.max(84, r.top - 96); }
   return { x: x, y: y, layout: 'corner', cw: 300 };
@@ -441,15 +435,19 @@ function cornerSpot() {
 function overlayOpen() { return !!d.querySelector('.ov.on,.ov.open,.lh-ov.on') || d.documentElement.classList.contains('lh-lock'); }
 /* beside the tree, on its right, with room between them: that part of the column is empty */
 var TREE_GAP = 72, treeClick = 0;
-/* the visitor is setting birds free: Curio keeps to the corner of the screen until they have stopped for a while */
+/* the visitor is setting birds free: Curio takes a few steps back, to the margin at the height of the tree, and watches. It stays there afterwards */
 function playing() { return Date.now() - treeClick < 7000; }
 function placeTree(r) {
+  if (treeClick) return place(r.top + r.height * 0.3, S.home);
   var base = place(r.top + 8, S.home), vw = VW();
   if (base.layout !== 'corner' && r.right + TREE_GAP + 404 <= vw && S.home === 'right') return { x: r.right + TREE_GAP, y: Math.min(Math.max(84, r.top + 8), VH() - 108), layout: 'side', beside: true, cw: 300 };
   return base;
 }
 /* the discipline: if the spot is on top of something, slide to the nearest clear spot in the same margin */
-function cardRoom(cw) { return cw >= 280 ? 380 : 440; }
+/* the length of the answer about to be given, and about how tall its card will be */
+var planLen = 0, planMore = 0;
+function tallOf(cw) { return planMore + (cw < 290 ? 140 : 132) + Math.ceil(planLen * 8.2 / (cw - 36)) * 23; }
+function cardRoom(cw) { return Math.max(cw >= 280 ? 380 : 440, planLen ? tallOf(cw) : 0); }
 function nestFree(x, yy, t, side) {
   if (HOME || !t) return free(boxAt(x - 6, yy - 10, 100, 104));
   /* on other pages Curio also keeps a little air between itself and whatever is nearest */
@@ -475,6 +473,30 @@ function clearY(x, y, t, side) {
     if (up >= lo && ok(up)) return up;
   }
   return null;
+}
+
+function over(a, b) { return Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)); }
+/* words count most, the words being pointed at far more; pictures and panels less */
+function weigh(r) {
+  var b = boxes(), sum = 0, i, ls;
+  for (i = 0; i < b.length; i++) sum += over(r, b[i]) * (b[i].fx || b[i].tap ? 8 : b[i].tx ? 1.6 : 0.6);
+  if (hlRange) { ls = lineRects(hlRange); for (i = 0; i < ls.length; i++) sum += over(r, ls[i]) * 9; }
+  return sum;
+}
+function textUnder(r) { var b = boxes(), sum = 0; for (var i = 0; i < b.length; i++) if (b[i].tx) sum += over(r, b[i]); return sum; }
+function leastY(t, side) {
+  var vw = VW(), vh = VH(), cw = t.cw || 280, H = Math.min(planLen ? tallOf(cw) : 176, vh - 120), bx = side === 'left' ? Math.max(8, Math.min(t.x, 8)) : Math.min(t.x, vw - cw - 8), best = null;
+  for (var yy = 84; yy <= vh - 108; yy += 12) {
+    var ball = weigh(boxAt(t.x - 6, yy - 14, 100, 116)) * 2, cost = 1e12, cov = 0;
+    [[yy + 96, 0], [yy - 8 - H, 1]].forEach(function (q) {
+      if (q[0] < 8 || q[0] + H > vh - 8) return;
+      var bb = boxAt(bx, q[0], cw, H), k = weigh(bb); if (k < cost) { cost = k; cov = textUnder(bb) / (cw * H); }
+    });
+    if (cost === 1e12) continue;
+    cost += ball + Math.abs(yy - t.y) * 9;
+    if (!best || cost < best.cost) best = { y: yy, cost: cost, cover: cov };
+  }
+  return best || { y: t.y, cover: 1 };
 }
 
 /* proximity is context: the section on the reading line is what Curio talks about, and it floats beside it */
@@ -504,6 +526,7 @@ function sync(force) {
   calibrate(); boxesCache = null;
   var vh = VH(), pn = placeNow(), best = pn.best, headR = pn.headR;
   if (force && SEC[force]) { var fr = headRect(force); if (fr) { best = force; headR = fr; } }
+  if (HOME && playing() && !compact() && !force) best = 'tree';
   var treeR = null;
   if (best === 'tree') { treeR = treeRect(); if (!treeR || !treeR.height) { best = null; treeR = null; } }
   /* on a phone Curio may have moved the page itself, to show the words it is quoting: the place stays the one it was asked about */
@@ -519,7 +542,7 @@ function sync(force) {
   if (best && best !== 'tree' && best !== 'top') yT = first ? first.top - 30 : headR.top - 10;
   else if (best === 'top' && first) yT = first.top - 30;
   var side = S.home, t;
-  if (compact() || (HOME && playing())) { t = cornerSpot(); side = S.home; }
+  if (compact()) { t = cornerSpot(); side = S.home; }
   else if (treeR) { t = placeTree(treeR); if (t.beside) side = 'right'; }
   else {
     var col = colRect();
@@ -527,24 +550,24 @@ function sync(force) {
     t = place(yT, side);
     if (t.layout === 'corner' && side !== S.home) { side = S.home; t = place(yT, side); }
   }
-  /* nowhere clear to stand: on the home page keep the spot; on other pages step aside until there is room */
-  var away = false;
+  /* nowhere clear to stand: the spot beside the words that covers least. Curio does not leave for lack of room */
+  var away = false, tightSpot = false, cover = 0, ly;
   if (compact()) away = !!t.gone || (!HOME && covered());
-  else if (HOME) { if (t.layout !== 'corner') { var cyy = clearY(t.x, t.y, t, side); if (cyy !== null) t.y = cyy; } }
+  else if (HOME) { if (t.layout !== 'corner') { var cyy = clearY(t.x, t.y, t, side); if (cyy !== null) t.y = cyy; else { ly = leastY(t, side); t.y = ly.y; cover = ly.cover; tightSpot = true; } } }
   else {
     /* other pages: the margin beside the words being shown, else the page's usual margin, else the opposite one
-       (a chapter rail may have taken one of them). No clear spot in any of them: Curio steps aside */
+       (a chapter rail may have taken one of them) */
     var tries = [side, S.home, S.home === 'right' ? 'left' : 'right'], found = false, tried = {};
     for (var ti = 0; ti < tries.length && !found; ti++) {
       var s2 = tries[ti]; if (tried[s2]) continue; tried[s2] = true;
-      var t2 = place(yT, s2); if (t2.layout === 'corner') continue;
+      var t2 = place(yT, s2); if (t2.layout === 'corner' || t2.edge) continue;
       var c2 = clearY(t2.x, t2.y, t2, s2); if (c2 === null) continue;
       side = s2; t = t2; t.y = c2; found = true;
     }
-    if (!found) away = true;
+    if (!found) { side = S.home; t = place(yT, side); if (t.layout !== 'corner') { ly = leastY(t, side); t.y = ly.y; cover = ly.cover; tightSpot = true; } }
   }
   if (!HOME && (!ORDER.length || (!compact() && covered()))) away = true;
-  patch.away = away;
+  patch.away = away; patch.edge = tightSpot; patch.cover = cover;
   if (away) { patch.open = false; patch.pinned = false; patch.hint = false; patch.nudge = false; patch.think = false; clearTimeout(T.hintIn); clearTimeout(T.fade); clearInterval(T.typing); if (S.phase === 'typing') patch.phase = 'ready'; }
   var crossing = side !== S.side && !reduce && t.layout !== 'corner' && S.layout !== 'corner' && S.open;
   patch.lift = t.lift || 0; patch.layout = t.layout; patch.beside = !!t.beside; patch.side = side; patch.cw = t.cw || 300;
@@ -553,8 +576,8 @@ function sync(force) {
     if (crossing) { patch.crossing = true; hov.c = false; }
     later('land', function () { set({ flying: false, crossing: false }); }, patch.fly + 40);
   }
-  if (best !== S.ctx && S.phase !== 'typing' && !jumping) {
-    var st = best && !S.declined[best] ? nextStep(best) : null;
+  if (best !== S.ctx && S.phase !== 'typing' && !jumping && !S.open) {
+    var st = firstAsk(best);
     patch.ask = st ? st.ask : null;
     if (st) { patch.typed = ''; patch.note = ''; patch.topic = 'ask'; patch.phase = 'ready'; }
   }
@@ -596,7 +619,20 @@ function findRange(host, needle) {
   var a = f.map[at], b = f.map[at + needle.length - 1], rg = d.createRange();
   rg.setStart(a[0], a[1]); rg.setEnd(b[0], Math.min(b[1] + 1, b[0].nodeValue.length)); return rg;
 }
+/* on the other pages a place runs from its heading to the next one: the smallest block in between that holds the words */
+function findIn(sc, str) {
+  var want = str.replace(/\s+/g, ' '), all = d.body.querySelectorAll(HEADSEL + ',p,li,td,th,figcaption,dt,dd,blockquote,a,b,strong,span,div'), hit = null, i, e;
+  for (i = 0; i < all.length; i++) {
+    e = all[i];
+    if (e !== sc.el && !(sc.el.compareDocumentPosition(e) & 4)) continue;
+    if (sc.next && (e === sc.next || (sc.next.compareDocumentPosition(e) & 4))) break;
+    if (e.closest('#curio-root,script,style') || (sc.next && e.contains(sc.next)) || e.textContent.replace(/\s+/g, ' ').indexOf(want) < 0 || !e.getClientRects().length) continue;
+    if (!hit || hit.contains(e)) hit = e; else break;
+  }
+  return hit ? findRange(hit, str) : null;
+}
 function markFor(sec, st) {
+  if (!HOME) return st.mark && SEC[sec] ? findIn(SEC[sec], st.mark) : null;
   var host = boxEl(sec); if (!host) return null;
   if (st.link) {
     var as = host.querySelectorAll('a');
@@ -642,16 +678,20 @@ function showHint(text) {
   if (S.open || S.small || S.away || drag || off()) return;
   set({ hint: true, hintText: text || 'Ask me' });
   /* the plain label stays for as long as Curio rests there; the hello, and any label on a phone, goes by itself */
-  if (text || phone()) later('hint', function () { set({ hint: false }); }, 5200);
+  if (text || compact()) later('hint', function () { set({ hint: false }); }, 5200);
 }
+/* after most answers Curio asks nothing. It does when the text was cut short, or when the next part grows out of this one, and never twice in a row */
+var follow = null, passed = '';
+function joined(sec, st) { var n = nextStep(sec); return n && (n.ask === 'Should I go on?' || (n.joins && !st.joins)) ? n : null; }
 function type(text, topic, note) {
+  var fo = follow; follow = null;
   clearInterval(T.typing); clearTimeout(T.askT); clearTimeout(T.fade); stopSmoke();
   var auto = topic === 'intro' || topic === 'tip';
   clearTimeout(T.hint); clearTimeout(T.hintIn);
   S.think = false; if (!auto) S.nudge = false;
   function done() {
     later('askT', function () {
-      var c = S.ctx, st = topic !== 'tip' && c && !S.declined[c] ? nextStep(c) : null;
+      var c = S.ctx, st = topic === 'intro' ? firstAsk(c) : (fo && c && S.keepCtx === c && !S.declined[c] ? fo : null);
       /* the hello leads into Curio's first question. The tree line says one thing */
       if (topic === 'intro') {
         fadeIn(STAY_HELLO);
@@ -667,9 +707,9 @@ function type(text, topic, note) {
   srSpan.textContent = text + (note ? ' ' + note : '');
   if (reduce) { set({ open: true, small: false, auto: auto, hint: false, topic: topic, typed: text, full: text, ask: null, note: '', phase: 'typing', keepCtx: S.ctx }); done(); return; }
   set({ open: true, small: false, auto: auto, hint: false, topic: topic, typed: '', full: text, ask: null, note: '', phase: 'typing', keepCtx: S.ctx });
-  var i = 0;
+  var i = 0, by = text.length > 150 ? 4 : 2;
   T.typing = setInterval(function () {
-    i += 2;
+    i += by;
     if (i >= text.length) { clearInterval(T.typing); set({ typed: text }); done(); }
     else set({ typed: text.slice(0, i) });
   }, auto ? 44 : 34);
@@ -685,9 +725,8 @@ function act(st, immediate) {
   else if (st.act === 'episode') { later('act', function () { var b = d.querySelector('#curiocast .cc-play'); if (b) b.click(); }, reduce ? 200 : 900); }
 }
 function run(sec, st, prefix) {
-  offered[sec] = true;
+  offered[sec] = true; st.had = true;
   var prog = {}; for (var key in S.prog) prog[key] = S.prog[key]; prog[sec] = (prog[sec] || 0) + 1;
-  if (st.jumpTo) { clearMark(); set({ prog: prog }); jump(st.jumpTo, ''); return; }
   var range = markFor(sec, st), text = st.say, more = null;
   if (st.dyn) { var dr = typeof st.dyn === 'function' ? st.dyn() : DYN[st.dyn](); text = dr.say; range = dr.range || null; more = dr.more || null; }
   if (st.contact) {
@@ -695,18 +734,18 @@ function run(sec, st, prefix) {
     if (as.length >= 2) { text = 'Email ' + as[0].textContent.trim() + ', or call ' + as[1].textContent.trim() + '.'; range = d.createRange(); range.setStartBefore(as[0]); range.setEndAfter(as[1]); }
   }
   var note = st.from ? 'From the ' + st.from + '.' : '';
-  function say() { type((prefix || '') + text, st.exp ? 'exp' : 'answer', note); act(st, false); }
+  function say() { follow = joined(sec, st); type((prefix || '') + text, st.exp ? 'exp' : 'answer', note); act(st, false); }
   clearTimeout(T.say);
   act(st, true);
   if (range) setMark(range, sec, more); else clearMark();
   hold = false;
   if (compact() && range && !st.scrollTo) {
     var fl = firstLine(range), vhp = VH();
-    /* on a laptop the words need moving only if they are off the screen, or where the card will be */
-    var move = fl && (phone() ? fl.top < 70 || fl.bottom > vhp * 0.42 : fl.top < 24 || fl.bottom > vhp - 24 || (fl.right > VW() - 350 && fl.bottom > vhp - 340));
+    var move = fl && (fl.top < 70 || fl.bottom > vhp * 0.42);
     /* a long chapter: words more than a screen away are not worth losing the reader's place for */
-    if (move && Math.abs(fl.top - vhp * 0.16) < vhp * (phone() ? 1.1 : 0.8)) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
+    if (move && Math.abs(fl.top - vhp * 0.16) < vhp * 1.1) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
   }
+  planLen = text && text.length > 150 ? text.length : 0; planMore = joined(sec, st) ? 60 : 0;
   set({ prog: prog, ask: null, pinned: true }, function () { if (syncNow()) later('say', say, FAST); else say(); });
   if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
 }
@@ -733,7 +772,7 @@ function headTo(e) {
 function jump(sec, prefix) {
   var host = secEl(sec);
   var dec = {}; for (var k1 in S.declined) dec[k1] = S.declined[k1]; dec[sec] = false;
-  var prog = {}; for (var k2 in S.prog) prog[k2] = S.prog[k2]; prog[sec] = 0;
+  var prog = {}; for (var k2 in S.prog) prog[k2] = S.prog[k2]; 
   hold = false; jumping = true; ledUntil = Date.now() + 5000; clearTimeout(T.fade); stopSmoke();
   set({ declined: dec, prog: prog, pinned: true, small: false, ask: null, open: true });
   if (host && HOME) host.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'center' });
@@ -742,7 +781,7 @@ function jump(sec, prefix) {
   later('jump', function arrive() {
     /* a long page can grow while it scrolls (pictures arriving), leaving the heading short of its place: go again */
     if (!HOME && host && tries < 3) { var hr = host.getBoundingClientRect(), vh = VH(); if (hr.top < vh * 0.1 || hr.top > vh * 0.4) { tries += 1; headTo(host); later('jump', arrive, reduce ? 120 : 1200); return; } }
-    syncNow(sec); jumping = false; ledUntil = Date.now() + 1800; var st = nextStep(sec); if (st) run(sec, st, prefix);
+    syncNow(sec); jumping = false; ledUntil = Date.now() + 1800; var st = (STEPS[sec] || [])[0]; if (st) run(sec, st, prefix);
   }, reduce ? 80 : 1500);
 }
 function browse() {
@@ -847,8 +886,8 @@ function vanish(how) {
   hold = false;
   var patch = { open: false, pinned: false, nudge: false, think: false, auto: false };
   if (S.phase === 'typing') { patch.phase = 'ready'; patch.typed = S.full; }
-  hov.c = false; set(patch);
-  if (how === 'slow' && phone()) later('hintIn', function () { showHint(); }, reduce ? 0 : 2300);
+  planLen = 0; hov.c = false; set(patch);
+  if (how === 'slow' && compact()) later('hintIn', function () { showHint(); }, reduce ? 0 : 2300);
 }
 /* the visitor touched Curio: it may speak up by itself again */
 function engaged() { ignored = 0; }
@@ -859,14 +898,13 @@ function openCard(pin) {
   if (S.ctx) offered[S.ctx] = true;
   if (S.phase === 'typing') { set({ open: true, pinned: pin || S.pinned, small: false, hint: false }); return; }
   freshRows();
-  var st = S.ctx && !S.declined[S.ctx] ? nextStep(S.ctx) : null;
-  var keep = (S.topic === 'answer' || S.topic === 'exp' || S.topic === 'tip') && !!S.typed && S.keepCtx === S.ctx;
+  var st = firstAsk(S.ctx), keep = S.topic === 'tip' && !!S.typed && S.keepCtx === S.ctx;
   set({ open: true, pinned: pin || S.pinned, small: false, auto: false, nudge: false, hint: false, phase: 'ready', ask: st ? st.ask : null,
     typed: keep ? S.typed : (st ? '' : 'What would you like to see?'), note: keep ? S.note : '', topic: keep ? S.topic : (st ? 'ask' : 'prompt') }, function () { syncNow(); });
   fadeIn(STAY_ANSWER);
 }
 /* leave this section's question for later and show the general options */
-function somethingElse() { engaged(); clearMark(); freshRows(); fadeIn(STAY_ANSWER); set({ nudge: false, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
+function somethingElse() { engaged(); passed = S.ask || ''; clearMark(); freshRows(); fadeIn(STAY_ANSWER); set({ nudge: false, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
 function closeCard() {
   if (S.nudge) ignored += 1;
   /* closed by the visitor: Curio does not open by itself again at this place. Twice in a row: not anywhere, until they touch it */
@@ -898,7 +936,13 @@ function hoverOut(which, e) {
 function tx(e) { return e ? e.textContent.replace(/\s+/g, ' ').trim() : ''; }
 function birdCount() { var n = d.querySelector('.hv-art .tree-n'), b = d.querySelector('.hv-art .tree-best'); return { n: n ? parseInt(n.textContent, 10) || 0 : 0, best: b ? parseInt(b.textContent, 10) || 0 : 0 }; }
 function birdWord(n) { return n + (n === 1 ? ' bird' : ' birds'); }
+/* which essay for which problem. It names only the ones that are in the list on the page now */
+var ESSAY_FOR = [[/when ai knows/i, 'If your AI talks too much, read \u201cWhen AI Knows the Answer\u201d.'], [/when ai does/i, 'If people can\u2019t tell what the AI has done, read \u201cWhen AI Does the Work\u201d.'], [/navigate design/i, 'If you have ten versions and can\u2019t choose, read \u201cHow to Navigate Design Explorations\u201d.'], [/simplify/i, 'If your words are simple and people are still lost, read \u201cDon\u2019t Just Simplify Words\u201d.']];
 var DYN = {
+  essays: function () {
+    var list = tx(d.querySelector('#writing') || d.querySelector('#work .blog') || SEC.essays.el), out = ESSAY_FOR.filter(function (e) { return e[0].test(list); }).slice(0, 3).map(function (e) { return e[1]; });
+    return { say: out.length ? 'Pick by your problem. ' + out.join(' ') : 'They are about designing for AI: when it should speak, and what the screen should show when it does the work.' };
+  },
   tree: function () {
     var c = birdCount();
     return { say: 'It is Amrit\u2019s own ink drawing. ' + (c.n ? 'You have set ' + birdWord(c.n) + ' free so far.' : (coarse ? 'Tap' : 'Click') + ' it and birds fly out.') };
@@ -991,6 +1035,125 @@ function listStep(ask, list) {
     return { say: 'This part lists: ' + names.join('; ') + '.', range: marks[0] || null, more: marks.slice(1) };
   } };
 }
+/* What Curio says on the other pages: the thinking behind a part, an everyday comparison, or a link to his other work. Never a repeat of the page.
+   Facts about Amrit come from his pages; the comparisons are Curio's. at = start of the heading, in page order. If a page changes, read its lines again. */
+var DEEP = {
+  "zhero.html": [
+    { at: "Zhero Denim", ask: "Should I tell you why this page matters?", say: "Before Amrit designed software, he made something you could hold. A bag has a cost, a maker, a stitch that can fail and a customer standing at a stall, and he had to think about all of it at once. Keep that in mind as you read. The same habits turn up later in his AI work.", mark: "We built the brand, the strategy and the concept ourselves" },
+    { at: "The idea", ask: "Should I tell you what is clever about the name?", say: "The name works like a brief. \u201cZhe\u201d is for everyone, so the bags are unisex. \u201cHero\u201d is about stepping out, so they needed a material people live in, and denim has that history. When a name makes some of the decisions for you, a small team can say no to things faster.", mark: "Everyone could be a Zhero." },
+    { at: "The research", ask: "Should I show you how to read this map?", say: "Look at the empty middle. An empty space can mean a chance, or it can mean nobody wants it, and a map can\u2019t tell you which. What I like is the price line: they wrote down which part they were sure of and which part was a guess. He still does that today when he talks about AI numbers.", mark: "nobody owned the space in between" },
+    { at: "What I did", ask: "Should I tell you what this says about him?", say: "He had both halves: the creative side, and the people and production line that had to make it. That changes how you design, because you can\u2019t draw something and leave the hard part to someone else. On his About page he says a beautiful direction still has to survive the hands that make it.", mark: "I also managed the people, the production pipeline" },
+    { at: "One bag I designed", ask: "Should I tell you the thinking behind Helix?", say: "Hold a full bucket close to your body, then at arm\u2019s length. Same weight, very different effort. That is the idea in Helix. What I find telling is the order: he began with how people walk, and only then drew a bag. Years later he did the same with lawyers. First how they check a value, then the screen.", mark: "a narrow backpack that keeps the load close to the back" },
+    { at: "The printed collection", ask: "Should I tell you why each bag has a name?", say: "Go back to the research on this page. It had found that people buy the story as much as the product. So here every bag gets something to say when a customer picks it up. The thread is part of it too. Matching it to each print is slow work, and it is the kind of thing you notice only when you hold the bag.", mark: "Each bag got its own name and story." },
+    { at: "The launch", ask: "Should I tell you what a stall is good for?", say: "A stall is also a test. You see which bag people pick up first, what they ask, and where the price makes them stop. No survey tells you that. He still works this way: put a real, working thing in front of people early, and trust what they do more than what they say.", mark: "The kiosk had a pin-up wall of inspiration and swatches" },
+    { at: "The range", ask: "Should I point out the quiet detail here?", say: "Being able to wash it at home changes who can own the bag. Leather looks good and asks for care. Denim gets dirty and forgives you. Keeping the leather to the trims, and letting a pocket come off, gives the look without most of the trouble. It is a small choice that a customer feels every week.", mark: "bags you could wash at home" },
+    { at: "What I learned", ask: "Should I tell you where this shows up later?", say: "With a bag, you find the mistake before production or you pay for it. You can see that lesson in how he works now: a working prototype first, then people use it, then it changes. In his Auto Extraction project, testing showed he had mixed up two different tasks. He changed the design before it shipped.", mark: "it taught me how to manage people" },
+    { at: "In the press", ask: "Should I tell you which one to open?", say: "If you have two minutes, take the brand research. The finished bags are nice to look at, but the research shows the thinking: who the bags were for, who else was selling, and where the gap was. That is closer to what Amrit does today than the photos are.", mark: "Brand research" }
+  ],
+  "about.html": [
+    { at: "I design for difficult", ask: "Should I tell you what connects all this?", say: "Graphic design, a denim label, then AI for contracts. It looks like a jump. The link is attention: what someone sees first, what can wait, and what should be left out. A contract with 128 AI answers in it has the same problem as a crowded page. There is just more at stake if you miss something.", mark: "reduce what competes for attention" },
+    { at: "A career made", ask: "Should I tell you what the middle one taught him?", say: "At Airtel, more than 3 million people a day used the help he redesigned. At that size, a confusing word turns into a queue of phone calls. After that it is hard to call any choice small. You can see it in his case studies, where he explains things like one short pause after a click.", mark: "one unclear choice becomes millions of moments of friction" },
+    { at: "Hypothesis", ask: "Should I show you this loop in real work?", say: "In his Sensitivity study he believed that if a payment date is unknown, the AI should ask the user. Seven people tried it, and nobody wanted that question. They didn\u2019t know the date either. Finance did. So the design changed to ask Finance. One wrong guess, found early, and back to the first step.", mark: "What they do counts for more than what they say." },
+    { at: "This idea was picked", ask: "Should I tell you why the last line matters?", say: "He writes which part was his and which part wasn\u2019t. He could have left that out and nobody would have asked. It is a useful clue for the rest of this site: he marks where his work starts and where it stops. His case studies do the same with numbers that could be read too generously.", mark: "I didn\u2019t work on the version that later shipped" },
+    { at: "Experience", ask: "Should I tell you what to notice here?", say: "Look at late 2018 to the end of 2019. In about a year he closed his own brand, took two short UI jobs and landed at Airtel. That is the hinge of this list. Before it he made objects. After it he made products people use on a screen, first for a phone company and then for lawyers.", mark: "Co-founder and Creative Director" }
+  ],
+  "work.html": [
+    { at: "Sirion", ask: "Should I tell you what the job is really about?", say: "Imagine an AI tells a lawyer the notice period is 30 days. If that is wrong, the lawyer answers for it, not the AI. So she needs to see the words herself before she uses it. Almost everything Amrit designs at Sirion starts from that moment. It is why the projects below are named as questions.", mark: "when AI should explain, suggest, act or stay out of the way" },
+    { at: "Did it find every", ask: "Should I tell you why this is harder than it looks?", say: "Searching the web gives you a page. Searching contracts has to tell you what is true today, for this supplier, after every change. An old agreement can say one thing and last month\u2019s amendment another, and both are real documents. So the design question was where an answer should land.", mark: "someone has to find every contract that no longer meets it" },
+    { at: "Background", ask: "Should I tell you what changed in people?", say: "The pressure came from outside the product. Once you have asked an AI something in plain words and got an answer, boxes and filters start to feel slow. Habits from one tool become demands on the next. It is worth remembering in any product: your users\u2019 patience is set by the best thing they used this week.", mark: "they expected the same from their contracts" },
+    { at: "Problem", ask: "Should I give you a simple picture of this?", say: "Think of a recipe card with notes stuck on it over the years: less salt, bake it longer, ignore the last note. Search can find every note. It can\u2019t tell you how to bake the cake today. Contracts with amendments are like that. This project is about the gap between finding and knowing.", mark: "which term actually applies" },
+    { at: "What I did", ask: "Should I tell you the argument behind this?", say: "Two sensible sides disagreed. Amrit wanted results on the deal, because meaning sits between documents. Engineering wanted the document, because that is how retrieval works. Each was right for a different question. When your team is stuck, it helps to check if you are arguing about one question or two.", mark: "results that follow the question", then: "search.html", thenAsk: "Should I open the full case study?" },
+    { at: "Can I see the exact", ask: "Should I tell you what a lawyer does with an AI answer?", say: "She looks at the words around it. The same date can be a start, an end or a deadline, depending on the sentence it sits in. An AI that hands over only the date has done the easy half. The useful half is showing her the sentence, quickly enough that checking doesn\u2019t feel like doing the work again.", mark: "a contract reviewer needs to see where it came from" },
+    { at: "Background", ask: "Should I tell you what this changed for reviewers?", say: "The job flips. A reviewer used to look for information. Now she checks what someone else found. That sounds easier, but it is harder to stay alert when everything already looks done. The design had to work against that feeling, and keep her really looking.", mark: "in seconds" },
+    { at: "Problem", ask: "Should I tell you why a score doesn\u2019t help?", say: "Say the AI is 92% sure. Is this one of the 92, or one of the 8? The number describes the AI on average. The reviewer has one clause in front of her, and has to sign. What she can use is the sentence itself. That was the one thing the old screen made her go and find.", mark: "model scores that didn\u2019t help a legal decision" },
+    { at: "What I did", ask: "Should I tell you about a small choice I like?", say: "After she accepts a value, the screen could jump straight to the next one. He made it wait a moment and show that the decision was saved. It is slower on purpose. When someone is signing off on something serious, feeling sure is worth more than a second.", mark: "the next value comes to her", then: "auto-extraction.html", thenAsk: "Should I open the full case study?" },
+    { at: "If I accept it", ask: "Should I tell you why this one is hard?", say: "Clauses lean on each other. Change one, and a definition many pages earlier may no longer fit. It is easy to miss, because people read a contract one clause at a time. Reach takes that as its job: after an edit, look for what else moved. It is a concept, so treat it as a question he is testing.", mark: "flags the other clauses it would break" },
+    { at: "Does it need me", ask: "Should I tell you how I use this idea?", say: "I follow a small version of it. I could speak at every heading here. I wait until you stop, ask once, and then leave you alone. Sensitivity asks the same thing at a bigger scale. An agent may know 200 things, and every one of them costs you attention. Being right is not enough reason to interrupt.", mark: "ranked by what\u2019s at stake, not by confidence", then: "sensitivity-scroll.html", thenAsk: "Should I open the case study?" },
+    { at: "Bharti Airtel", ask: "Should I tell you what made the difference?", say: "A help menu expects you to know what your problem is called. People with a problem rarely do. So the likely reason was put in front of them. Now look at the two results together. A help page that only hides the phone number could cut calls. It would hardly make people use the app more.", mark: "what people were most likely calling about" },
+    { at: "Earlier", ask: "Should I tell you how these fit together?", say: "Read it from the bottom. A fashion company, then his own bag brand, then two short jobs that moved him to screens. By the time he reached Airtel he had already managed people and run a production line. That is not how most people arrive in UX, and it shows in how early he builds things.", mark: "Co-founder and Creative Director" },
+    { at: "Education", ask: "Should I tell you which line is the recent one?", say: "The strategy and leadership program at XLRI. He took it alongside the job at Sirion. It fits what he is looking for now, Lead and Staff roles, where the work is as much about direction and people as it is about screens.", mark: "Executive Development Program in Strategy and Leadership" }
+  ],
+  "curiofinds-story.html": [
+    { at: "Curiofinds", ask: "Should I tell you the real problem it solves?", say: "Anyone can ask an AI to summarise an article now. What you can\u2019t see is whether the summary says what the writer said. Curiofinds is built around that doubt, so every card has to carry proof you can open. It is close to Amrit\u2019s day job: AI answers about contracts that a person must be able to check.", mark: "code checks each card against its article before it goes live" },
+    { at: "It started as", ask: "Should I tell you what the weak cards taught him?", say: "Weak is harder to catch than wrong, because nothing looks broken. A card can be neat, short and well written, and still leave you with nothing. If you judge AI writing yourself, ask a second question after \u201cis it true?\u201d. Ask \u201cwould I miss it if it were gone?\u201d.", mark: "A card has to carry one complete idea." },
+    { at: "Who else does this", ask: "Should I tell you how to use these charts?", say: "Look for who is closest, not for who is biggest. The nearest one is where the real choice is, because that is what people would use instead. And read the small line under the scores, where he calls them his own estimate. A chart that tells you how far to trust it is worth more than a neat one.", mark: "I mapped where Curiofinds sits" },
+    { at: "Substack fits", ask: "Should I tell you why he lists where others win?", say: "It stops you from building for everyone. If a person wants to follow a writer, or earn from writing, something good already exists. Saying that out loud leaves you with one small thing to do well. Try it with your own product: write down who should not use it, and the rest gets clearer.", mark: "Learn a useful idea in 60 seconds" },
+    { at: "How I plan to get", ask: "Should I tell you why he won\u2019t explain it to people?", say: "When you show someone your own product, the urge is to explain it. Then you only learn how well you explain. If they open a second card on their own, or go and check the source, that tells you something a compliment never will. It is the same rule he uses in testing at work.", mark: "Watch, don\u2019t coach" },
+    { at: "Don\u2019t", ask: "Should I tell you the test behind this list?", say: "There is an easy way to use it. Read the post aloud, as if a designer friend were sitting across from you. The bait and the big claims become embarrassing, and they drop out by themselves. He holds the product to it as well. One of its rules is simply \u201cCalm, not compulsive\u201d.", mark: "would I say this to another designer in conversation?" },
+    { at: "I wrote the rules", ask: "Should I tell you why the order matters?", say: "A list of rules is easy to write and hard to use, because rules disagree. One says keep the feed interesting. Another says every card must be true. If they aren\u2019t ranked, someone has to argue it out each time, or the AI picks for you. Here the answer is already written down.", mark: "the lower number wins" },
+    { at: "Seven parts", ask: "Should I tell you the idea underneath?", say: "It is how a newspaper works. The person who writes the story isn\u2019t the person who checks it. Give one AI both jobs and it tends to agree with itself. When you read the table, look at the \u201cnever\u201d column first. It tells you what he is worried about.", mark: "each has one thing it must never do" },
+    { at: "How a card gets made", ask: "Should I tell you where this can go wrong?", say: "At the very start. If the article is dull, no later check can save the card. After that the danger is a smooth sentence, a claim that sounds right and isn\u2019t in the source. People skim past those too. So the machine is asked to do the boring part a person would skip: match every claim to a quote.", mark: "Both go through the same checks." },
+    { at: "Curate", ask: "Should I tell you why there are two ways in?", say: "The daily run brings you things you didn\u2019t know to look for. This way starts with something you already care about. A product needs both. The first gives you a reason to come back, and the second makes it yours. Neither one gets an easier check.", mark: "Their source comes first." },
+    { at: "Curate", ask: "Should I tell you which test I would steal?", say: "The one that says browsing and search must work with the AI switched off. It is a good question for any AI product. If the model is down this morning, what can people still do? If the answer is nothing, you have built a demo with a login page.", mark: "Browsing and search work with AI switched off" },
+    { at: "AI writes the code", ask: "Should I tell you the most useful part?", say: "The three ways back. When something fails, the quick move is to patch the code. He first asks which one was wrong: the code, the spec or the idea. Patch the code when the spec was wrong, and the same problem comes back somewhere else. That holds for teams of people as well.", mark: "My spec was wrong" },
+    { at: "How I plan to test", ask: "Should I explain precision and recall simply?", say: "Send a friend to the market for five things. She brings back two, both perfect. Everything she bought was right, and you still can\u2019t cook dinner. Precision looks at the two. Recall notices the three. With AI it is easy to check what came back and forget to ask what is missing.", mark: "Checking only the published cards would never show the three it missed." },
+    { at: "What\u2019s next", ask: "Should I tell you why that signal is a good one?", say: "A like costs nothing. Going back to something you kept, because you needed it that day, is different. It means it was useful when it mattered. It is a harder number to grow. It is also a harder one to fool yourself with, and that is the better reason to choose it.", mark: "people save a card for a real task and come back to it" },
+    { at: "See it in use", ask: "Should I tell you what to watch for?", say: "Watch where a thumb would be. The main bar, the sharing panel and the things you press most are already there. Then notice the header getting smaller as you scroll. Nothing here asks to be noticed, so what stays with you is the card.", mark: "Sharing slides up from the bottom, where your thumb already is." },
+    { at: "Curio, the mascot", ask: "Should I tell you about me?", say: "I was made for Curiofinds: the face in the films, the mark in the logo, the name behind Ask Curio. On this site I have a second job, showing you around. The orange ball does some work here too. When it glows, I am thinking about the part you have stopped at.", mark: "Curious. Thoughtful. Playful." },
+    { at: "What I learned", ask: "Should I tell you what this has to do with his job?", say: "We think of design as how a thing looks and works. Here most of the decisions were about what a card is allowed to say. With AI products that is becoming the design work: setting the limits, and choosing what gets checked before a person sees it. He does the same with contracts at Sirion.", mark: "the rules mattered more than the screens" }
+  ],
+  "search.html": [
+    { at: "Did it find every", ask: "Should I tell you how to read this one?", say: "Read it as a story about one word: where. Finding text is an old problem. Deciding where to put a person, on a supplier, a deal or one clause, changes what they understand. Put them in the wrong place and a correct result can still mislead them.", mark: "Where should a search result actually land?" },
+    { at: "The scale problem", ask: "Should I give you a simple picture?", say: "Ask ten relatives when the wedding is. You get ten honest answers, because some heard the first date and some heard the change. A list of what everyone said isn\u2019t an answer. You need to know who heard last. A family of contracts is like that, with a lot more relatives.", mark: "The answer may depend on a whole family of agreements." },
+    { at: "From a fixed", ask: "Should I tell you what settled the argument?", say: "Neither side won. They had been asking which order is better. The useful question turned out to be what the person is trying to do. When a design debate goes in circles, it is often because the user isn\u2019t in the room. Here, the subject-matter experts brought the user back in.", mark: "they may be trying to do different things" },
+    { at: "When a question", ask: "Should I tell you what is smart about this rule?", say: "It weighs two things: how sure the AI is, and what a wrong guess would cost. A shop assistant does this without thinking. Ask for a blue shirt and she hands you one. Ask for a wedding ring and she checks the size. If a mistake is cheap, go ahead and say what you assumed. If not, ask.", mark: "getting it wrong would make little difference" },
+    { at: "Making search", ask: "Should I tell you why this helps when search fails?", say: "When a search goes wrong, you can\u2019t tell if you asked badly or it heard you badly. Showing what it understood, in words you can edit, separates the two. You fix one piece and carry on. It is the same idea as his contract review: show the working, in a place where a person can correct it.", mark: "people can see how search understood their question" },
+    { at: "Where the work", ask: "Should I explain the doubt he mentions?", say: "Mark a whole deal as a problem, and every contract inside it looks guilty, even when only one is. Summaries do this quietly all the time. They save you reading, and they spread the blame while they do it. He hasn\u2019t solved it, and he says so. I would ask him about it.", mark: "without making every contract in that deal appear to have the same issue" },
+    { at: "What next", ask: "Should I tell you what gets harder here?", say: "When search only finds things, a mistake costs you a minute. When it starts drafting documents for you, a mistake can leave the building. So this next step needs what his other two case studies are about: showing the proof before someone acts, and knowing when to stop and ask.", mark: "ask the AI to act on it" }
+  ],
+  "auto-extraction.html": [
+    { at: "An AI can extract", ask: "Should I tell you what to look for?", say: "Watch how often he changes his mind. He wanted to remove the side panel, and the shipped screen has one. He designed for one value at a time, then added a view of all of them. He had a good number at the end and still wrote down why it may not be his. That is the story here, more than the final screen." },
+    { at: "The problem", ask: "Should I tell you why this is easy to miss?", say: "Busy screens are easy to mistake for helpful ones. There is a quick test you can use on any AI tool. Pick one value and count what you have to do to be sure of it. Here you had to leave the panel and search the contract yourself. All those labels and percentages didn\u2019t shorten that.", mark: "they often had to search through the contract themselves" },
+    { at: "What I discovered", ask: "Should I tell you why the words around it matter?", say: "Take the word Apple. On a shopping list and in a share report it means two things, and you don\u2019t need a score to know which. You look at what is around it. Reviewers read contracts the same way. A value without its sentence is half a fact, and nobody signs for half a fact.", mark: "The location and context help them decide." },
+    { at: "Rethinking", ask: "Should I tell you what this question changes?", say: "It turns the usual AI screen around. Many tools put the machine\u2019s answer in the middle and let you visit the source. He put the source in the middle and let the machine\u2019s work sit beside it. Try this on any AI product: what is at the centre of the screen, the answer or the evidence?", mark: "What if we started with the document instead of the extracted data?" },
+    { at: "First, inline", ask: "Should I tell you what this version was missing?", say: "A sense of progress. Highlighting is good for reading and poor for finishing. A marked page tells you what was found. It doesn\u2019t tell you how many are left, or if you have already checked the one in front of you. Any task that takes an hour needs a way to see how far you have come.", mark: "highlighting was only part of the job" },
+    { at: "Then, hover", ask: "Should I tell you the lesson in this one?", say: "Always multiply. One hover is nothing. In a long contract it becomes more than a hundred small stops, for one person, on one document, before lunch. Many ideas look good in a demo because a demo does everything once. The real job does it all day.", mark: "But imagine doing that across 128 fields." },
+    { at: "Finally, assist", ask: "Should I tell you why the margin works?", say: "People have written in margins for as long as there have been books, and for a good reason. The note stays next to the line without covering it. These labels borrow that habit. You can see what was found and what is left, and the contract stays readable the whole time.", mark: "a way to work through the review" },
+    { at: "Making the next", ask: "Should I tell you why it doesn\u2019t rush?", say: "If a screen jumps the moment you press Accept, a small doubt starts. Did that save? Did I press the right one? With a contract, that doubt sends you back to check. A short wait costs less than going back. He took the searching out of the job and left the deciding in.", mark: "I deliberately kept the confirmation visible" },
+    { at: "What testing", ask: "Should I give you an everyday version of this?", say: "Think of a supermarket. Some people come with a list. Others walk the aisles to see what is there. Build a shop only for the list, and the others leave. Reviewing is the list, scanning is the aisles, and he had built for the list. About five people were enough to show him.", mark: "I had been treating scanning and reviewing as if they were the same task." },
+    { at: "A review doesn\u2019t", ask: "Should I tell you why this admission is useful?", say: "He says this part came from judgement, with no measurement behind it. Every designer makes choices like that, and few write them down. When someone marks what came from evidence and what came from experience, you can trust the evidence parts more.", mark: "This wasn't something we had measured as a user problem." },
+    { at: "Working through", ask: "Should I tell you the principle here?", say: "Don\u2019t design the normal day around the bad day. Repeating the text everywhere would have protected the few cases where the AI pointed to the wrong place, and made every good case heavier. He argued for something like a spare tyre: there when you need it, out of the way when you don\u2019t.", mark: "without taking over the interface" },
+    { at: "Letting people", ask: "Should I tell you why the feeling matters?", say: "If correcting the AI feels like reporting a fault, people avoid it. They accept something that is nearly right and move on, and the mistake goes into the record. When fixing is as ordinary as accepting, you get honest reviews. The tone of a button can change the quality of the data.", mark: "feel like a normal part of reviewing" },
+    { at: "Keeping larger", ask: "Should I tell you why he chose the extra click?", say: "Fewer clicks is a rule many of us learn early, and it is only half true. It helps when you can see the thing you want. With a lot of fields, one more click into tidy groups is faster than reading a wall of labels. The shapes work the same way: they let you recognise a type without reading it.", mark: "finding a particular item also became harder" },
+    { at: "What happened", ask: "Should I help you read this number?", say: "5% to 23% is the kind of number people put in a headline. Look at what he puts under it: different users, a changed customer mix, a better AI model. The design probably helped, and nobody can say by how much. If you are hiring, that paragraph may tell you more than the number does.", mark: "the redesign alone caused it" },
+    { at: "What I learned", ask: "Should I tell you which one I would keep?", say: "The last one, about deciding what to measure first. The other three make one project better. That one changes how you judge every project, because once a design is live you can\u2019t go back and measure how things were before it." },
+    { at: "Start with", ask: "Should I give you a way to use this?", say: "Take any screen and look at its headings. If they name what the system made, like results, scores and outputs, the screen is arranged for the machine. If they name what the person does next, it is arranged for the decision. This project moved from the first kind to the second.", mark: "what the reviewer actually needed to do" },
+    { at: "Don\u2019t confuse", ask: "Should I tell you how to spot this?", say: "Watch for people who ignore your careful flow and scroll around instead. It is tempting to call that using it wrong. Often it is a second task you hadn\u2019t seen yet, asking for its own space on the screen.", mark: "people also needed to scan and understand the whole document" },
+    { at: "Technical limitations", ask: "Should I tell you the question underneath?", say: "When the technology isn\u2019t ready, how much of that should people see? Hide it, and they get a nasty surprise. Show it everywhere, and the whole product feels broken. The answer here was in between: show it only at the moment it fails, with a way around it ready.", mark: "provide a fallback without letting it define the whole experience" },
+    { at: "Decide what", ask: "Should I tell you what is missing from the number?", say: "Coming back is a habit. It doesn\u2019t prove anyone got faster, or stopped missing things. People also come back to tools they have to use. Time per review and mistakes caught would answer the real question, and both are easier to set up before launch than after.", mark: "whether review had become faster or more accurate" },
+    { at: "Some of this", ask: "Should I suggest what to ask him?", say: "Ask about the time the AI kept pointing to the wrong passage, and the PM wanted the text repeated on the screen. Both of them had a fair point. How a designer talks about a disagreement like that tells you a lot about working with them.", mark: "worth a conversation" }
+  ],
+  "sensitivity-scroll.html": [
+    { at: "When AI knows", ask: "Should I tell you why the phone call works?", say: "Because nobody had to teach you. In less than a second you weigh the hour, the person and what you know about their week. An AI agent has the message and none of the rest. This study is about how much of the rest it needs before it is allowed to ring your phone.", mark: "you understand the situation" },
+    { at: "Where it started", ask: "Should I tell you what went wrong with a good agent?", say: "It did its job well, and that made the trouble. Too little information used to be the problem. Now it is too much that is correct. Ranking doesn\u2019t fix it, because a rank has no clock. The top item might wait until spring while the sixth one matters before lunch.", mark: "We\u2019d simply replaced reading contracts with reading AI." },
+    { at: "Same finding", ask: "Should I tell you what to take from this?", say: "We like to label things: this is critical, that is minor. Then we leave the label on. Here the same sentence is worth a small note in one case and a hard stop in the other. The label belongs to the moment, not to the fact. It is a good thing to check in any alert you design.", mark: "What changed is how much attention it deserves." },
+    { at: "What should the agent", ask: "Should I tell you which one gets forgotten?", say: "The fourth. Many systems know how to start warning you, and few know how to stop. When a problem is handled and the alert stays, people learn to look past alerts. Then they look past the one that counts. Going quiet at the right time is part of being trusted.", mark: "Someone has already handled it." },
+    { at: "When the agent gets", ask: "Should I tell you the uncomfortable part?", say: "You can\u2019t fix this by giving the AI more documents. The fact that decides it is often said on a phone call, or after a meeting, and never written down. So the person has to be able to add it, in a second, without filling in a form. That small reply is worth more than another thousand pages.", mark: "Some facts may never reach the system." },
+    { at: "What the agent needs", ask: "Should I tell you how his thinking changed?", say: "He used to begin with the volume: five levels, from silence to a full stop. Then he saw that choosing a level is the easy part. Working out what the moment needs is the hard part. So the questions come first now, and the level is what falls out at the end.", mark: "The level of attention is the outcome." },
+    { at: "What testing changed", ask: "Should I tell you why I like this test?", say: "The AI asked a good question to the wrong person. We all do it. Something is missing, so we ask whoever is in front of us, and they feel bad for not knowing. The fix wasn\u2019t a better question. It needed a better address. A small test found that, and a long discussion might not have.", mark: "without considering who could actually provide it" },
+    { at: "Where this stands", ask: "Should I tell you what is old and what is new?", say: "Researchers were already studying when to interrupt people in 1999, when computers had much less to say. What is new is an agent that finds hundreds of things by itself, most of them right. When being right becomes cheap, knowing when to speak becomes the valuable part.", mark: "The idea that timing and context affect attention isn\u2019t new." }
+  ],
+  "sensitivity-paper.html": [
+    { at: "Sensitivity", ask: "Should I tell you which version to read?", say: "Take the ten screens first. They are quick, and you can play with them. Open the long one when you want to argue with it. One tip for both: look for the small words \u201cverified\u201d and \u201cproposal\u201d. The first means someone has studied it. The second means it is his idea and still needs testing.", mark: "Read the story" },
+    { at: "The same call", ask: "Should I tell you what to hold on to from this?", say: "That a message needs a situation to mean anything. It is obvious for a phone call, and we forget it with software. The same little sound tells you about a birthday and about a problem at the bank. Everything after this screen tries to give an agent some of that 3 a.m. sense.", mark: "the meaning of a signal is not in the signal" },
+    { at: "Overnight", ask: "Should I tell you what to try here?", say: "Look for the one that matters in the feed first, and give yourself ten seconds. It is number 136, so you probably won\u2019t find it. Then switch the view and watch it come forward. Nothing was added. Only the order and the weight changed, and that is what a designer controls.", mark: "Which ones need you?" },
+    { at: "What just happened", ask: "Should I tell you why this is unusual?", say: "AI is mostly sold by how much it can produce. This turns that around and counts how little you have to read. Look at how many of the 200 stay silent in the second view. An agent that did all that work and then says almost nothing would be hard to show in a demo, and very good to work with.", mark: "It is how few of its conclusions a person has to read." },
+    { at: "The contract page", ask: "Should I tell you who is doing the work here?", say: "Follow the person, not the screen. Before, her day went into opening, remembering and adding up, which a computer does better. After, she starts at \u201cwhy?\u201d, which she does better. It only holds if the reason is one step away. If it isn\u2019t, she goes back to opening every document.", mark: "The redesign turned that around." },
+    { at: "Before attention", ask: "Should I give you an everyday version?", say: "A new assistant opens your post and puts the electricity bill on top of the letter from your lawyer. The reading was perfect. The judgement wasn\u2019t there yet, because that comes from knowing you. This model keeps the two jobs apart, so when something goes wrong you can see which one failed.", mark: "These are different jobs" },
+    { at: "The same finding", ask: "Should I tell you what the agent had to know?", say: "In the second case the contract isn\u2019t enough. The agent also has to see Finance\u2019s payment plan, which lives in another system. Without it, the agent would stay quiet and feel sure about it. When you design something like this, list what it can\u2019t see. That list matters more than the clever part.", mark: "The run is in a system the agent can read." },
+    { at: "Five levels", ask: "Should I tell you why each level has a price?", say: "Because loud is easy to ask for. Every team thinks its message deserves the red banner. Once a level has a cost in someone\u2019s attention, you have to say what you are buying with it. Pick a few below and notice how cheap the first two are. Most things should live there.", mark: "What it costs them" },
+    { at: "Confidence is not", ask: "Should I give you an example?", say: "A smoke alarm isn\u2019t sure there is a fire, and you still want it loud. A friend is certain it is Tuesday, and that can wait. How sure and how serious are two separate dials. A lot of software ties them together. Try the two sliders here with one high and the other low.", mark: "Two different numbers are easy to confuse." },
+    { at: "Sure about", ask: "Should I tell you what would have helped?", say: "Nothing in the contract. The missing fact was spoken and never recorded, so reading harder is no use. What helps is small: show what the reading was based on. Then the one person who knows better can see the gap and fill it, before anyone acts on the wrong conclusion.", mark: "no amount of re-reading the contract would fix that" },
+    { at: "The deadline climb", ask: "Should I tell you what to notice while you drag?", say: "How long it stays quiet. For the first week it is only a small grey line. And look at what happens after the date has passed: it goes silent again. Shouting about something you can no longer change only uses up attention that the next thing will need.", mark: "Drag the date and watch the same item climb." },
+    { at: "Why the climb", ask: "Should I tell you what this borrows from people?", say: "A good colleague mentions a thing once, reminds you later, and knocks on your door on the last day. If they went straight to the door, you would wonder what happened. The steps keep that trust. And a good colleague also stops when the plan has changed.", mark: "The steps let the reader see it coming." },
+    { at: "What has and has not", ask: "Should I tell you how to weigh this paper?", say: "Treat the problem as known and the answer as a bet. There are real studies behind the claim that too many alerts make people respond less. The five levels are his own design, and nobody has tested them yet. It is rare to see an author draw that line for you, in a table.", mark: "the solution is still a proposal" },
+    { at: "What a first test", ask: "Should I tell you why the third measure matters?", say: "You can be fast and correct for the wrong reason, by doing whatever the screen says. Asking people afterwards why the system suggested it shows if they understood or only followed. For anything that ends in a signature, I would want to know which one it was.", mark: "The third measure is the one that matters most" },
+    { at: "The moment decides", ask: "Should I tell you the part I try to follow?", say: "The bit about saying nothing. It is hard for something like me, because I could comment on every line of this page. I wait until you stop, say one thing, and go quiet. If I got that wrong while you were reading, you have just tested his idea for him.", mark: "Most of the time, the right answer is nothing at all." }
+  ],
+  "sketchbook.html": [
+    { at: "Sketchbook", ask: "Should I suggest a way to look at these?", say: "You don\u2019t need to go in order. Pick any board and ask one thing: if the AI is wrong here, what can the person do about it? On most of them you will find an answer, like refining a clause, proposing a different group or choosing the position yourself. It is a quick way to judge any AI screen." }
+  ]
+};
 function autoConfig() {
   visMap = new Map();
   var nodes = d.body.querySelectorAll(HEADSEL + ',p,ul,ol,li'), heads = [], cur = null, i, e, t;
@@ -1019,18 +1182,24 @@ function autoConfig() {
     if (last && Math.abs(r.top - last.top) < 8 && r.left > last.left + 20) { last.group.push(h); return; }
     last = { top: r.top, left: r.left, group: [h] }; places.push(last);
   });
+  /* the written answers, matched to the headings in page order. A small heading without one belongs to the part before it */
+  var deep = DEEP[(w.location.pathname.split('/').pop() || 'index.html').replace(/^([^.]+)$/, '$1.html')], from = 0;
+  if (deep) places = places.filter(function (pl, ix) {
+    for (var q = from; q < deep.length; q++) if (pl.group[0].text.replace(/\s+/g, ' ').replace(/'/g, '\u2019').trim().indexOf(deep[q].at) === 0) { pl.deep = deep[q]; from = q + 1; return true; }
+    return ix === 0;
+  });
   places.forEach(function (pl, ix) {
     var key = 's' + ix, nxt = places[ix + 1], steps = [], first = pl.group[0];
     SEC[key] = { el: first.el, next: nxt ? nxt.group[0].el : null, name: shortOf(first.text, 28), title: shortOf(first.text, 64), main: first.lvl <= 2 || pl.group.length > 1 };
     ORDER.push(key);
-    pl.group.forEach(function (h, gi) {
+    if (pl.deep) { steps.push(pl.deep); if (pl.deep.then) steps.push({ ask: pl.deep.thenAsk, say: 'Opening it.', go: pl.deep.then }); }
+    else pl.group.forEach(function (h, gi) {
       var about = askAbout(shortOf(h.text, 64));
       /* a list whose rows carry a line of text each is still read as a list */
       var inList = h.list && h.paras.length && h.paras.every(function (pe) { return h.list.contains(pe); });
       if (h.paras.length && !inList) chunksOf(h.paras, pl.group.length > 1 ? 1 : 3).forEach(function (q, k) { steps.push(quoteStep(k === 0 ? about : 'Should I go on?', q)); });
       else steps.push(listStep(about, h.list));
     });
-    if (nxt) steps.push({ ask: 'Next is \u201c' + shortOf(nxt.group[0].text, 64) + '\u201d. Should I take you there?', jumpTo: 's' + (ix + 1) });
     STEPS[key] = steps;
   });
   var md = d.querySelector('meta[name="description"]'); AUTO.desc = md ? (md.getAttribute('content') || '').replace(/\s+/g, ' ').trim() : '';
@@ -1082,6 +1251,7 @@ function nextMore(ctx) {
 function askMore(ctx, m) {
   var it = m.item, text = it.say, range = null;
   asked[m.key] = true;
+  if (ctx) { var pg = {}; for (var pk in S.prog) pg[pk] = S.prog[pk]; pg[ctx] = (pg[ctx] || 0) + 1; S.prog = pg; }
   if (it.dyn) { var r = DYN[it.dyn](); text = r.say; range = r.range || null; }
   else if (it.mark || it.link) range = markFor(ctx, it);
   if (it.open) { var a = d.querySelector(it.open); if (a) w.open(a.href, '_blank', 'noopener'); }
@@ -1092,16 +1262,30 @@ function askMore(ctx, m) {
   if (ctx) offered[ctx] = true;
   set({ ask: null, pinned: true }, function () { if (syncNow()) later('say', say, FAST); else say(); });
 }
+/* Curio's question turned into the visitor's: "Should I tell you how it works?" -> "Tell me how it works" */
+function asMine(q) {
+  var m = q.match(/^(\u201c.*\u201d) Should I tell you about this part\?$/); if (m) return 'Tell me about ' + m[1];
+  m = q.match(/^Should I (.*)\?$/); if (!m) return q;
+  var t = m[1].replace(/^(tell|show|take|help|give|read) you\b/, '$1 me'); return t.charAt(0).toUpperCase() + t.slice(1);
+}
+/* the next part of this place. A question they have just passed over is not put back in front of them */
+function moreHere(ctx) {
+  var list = STEPS[ctx] || [], left = list.filter(function (x) { return !x.had; });
+  if (left[0] && (left[0].ask === passed || (!S.prog[ctx] && left[0] === list[0]))) left.shift();
+  return left[0] || null;
+}
 /* three options: one about the place Curio is at, two that are always useful. Each time they are shown they turn over a little. */
 function freshRows() {
   rot += 1;
   var ctx = S.ctx, rows = [], m = (HOME && ctx) ? nextMore(ctx) : null;
+  var mh = ctx ? moreHere(ctx) : null;
+  if (mh) rows.push([asMine(mh.ask), function () { engaged(); run(ctx, mh, ''); }]);
   if (m) rows.push([m.item.q, function () { askMore(ctx, m); }]);
   var st = [];
   if (!HOME) {
     /* one option about this page (another part of it), then the ones that are always useful */
     var others = ORDER.filter(function (k) { return k !== ctx && SEC[k].main; }); if (!others.length) others = ORDER.filter(function (k) { return k !== ctx; });
-    if (others.length) { var tk = others[rot % others.length]; rows.push(['Take me to \u201c' + shortOf(SEC[tk].title, 40) + '\u201d', function () { jump(tk, ''); }]); }
+    if (others.length && !mh) { var tk = others[rot % others.length]; rows.push(['Take me to \u201c' + shortOf(SEC[tk].title, 40) + '\u201d', function () { jump(tk, ''); }]); }
     if (AUTO.desc) st.push(['What is this page about?', function () { clearMark(); set({ ask: null, pinned: true }); type(AUTO.desc, 'answer'); }]);
     st.push(['Who is Amrit?', function () { go('index.html#curio=top', 'the home page'); }]);
     if (!/(^|\/)work\.html$/.test(w.location.pathname)) st.push(['Show me the work', function () { go('work.html', 'the Work page'); }]);
@@ -1112,6 +1296,7 @@ function freshRows() {
     if (ctx !== 'talks') st.push(['Has Amrit given any talks?', function () { jump('talks', 'Yes. '); }]);
     if (ctx !== 'contact') st.push(['How do I reach him?', function () { jump('contact', ''); }]);
   }
+  st = st.filter(function (r) { return !mh || r[0] !== rows[0][0]; });
   var need = 3 - rows.length, picked = [];
   for (var i = 0; i < st.length && picked.length < need; i++) picked.push((rot + i) % st.length);
   picked.sort(function (a, b) { return a - b; });
@@ -1123,7 +1308,7 @@ function render() {
   if (!mounted) return;
   var vw = VW(), vh = VH(), ready = S.phase === 'ready', crn = corner();
   var cmp = compact(), size = cmp ? 50 : ((S.small || crn) ? 64 : 88);
-  root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px'); root.style.setProperty('--side', sideGap() + 'px');
+  root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px');
   /* Curio. On phones and tablets the stylesheet pins it to the corner, so it stays put while the browser's bars come and go */
   btn.style.left = cmp ? '' : px(S.x, 'x'); btn.style.top = cmp ? '' : px(S.y, 'y');
   var glide = (S.fly / 1000) + 's cubic-bezier(.45,.05,.2,1)';
@@ -1132,13 +1317,14 @@ function render() {
   btn.style.opacity = S.away ? '0' : '1'; btn.style.pointerEvents = S.away ? 'none' : 'auto'; btn.tabIndex = S.away ? -1 : 0;
   btn.setAttribute('aria-expanded', S.open ? 'true' : 'false');
   bob.className = 'curio-body' + ((S.dragging || S.flying) ? '' : ' curio-bob') + (S.think ? ' curio-think' : '') + (size === 64 ? ' curio-sm' : '');
+  btn.classList.toggle('curio-watch', !!(HOME && playing() && !cmp && !S.open)); btn.classList.toggle('curio-watch-right', S.side === 'left');
   img.style.width = size + 'px';
   shade.className = 'curio-shade' + ((S.dragging || S.flying) ? '' : ' curio-shade-bob'); shade.style.width = Math.round(size * 0.54) + 'px';
   /* the label */
   var showH = !S.open && !S.small && !S.dragging;
   hintEl.style.display = showH ? '' : 'none'; hintEl.textContent = S.hintText;
   hintEl.style.opacity = S.hint ? '1' : '0'; hintEl.style.pointerEvents = S.hint ? 'auto' : 'none';
-  hintEl.setAttribute('data-pos', crn ? 'corner' : ((S.side === 'right' || S.beside) ? 'right' : 'left'));
+  hintEl.setAttribute('data-pos', crn || (!S.beside && S.side === 'right' && S.x + 160 > vw) || (S.side === 'left' && S.x < 72) ? (crn ? 'corner' : 'top') : ((S.side === 'right' || S.beside) ? 'right' : 'left'));
   /* the card */
   /* what Curio opens by itself arrives slowly; what the visitor opens is there at once */
   if (S.open && card.hidden) { card.classList.toggle('curio-slow', S.nudge || S.auto); openY = w.scrollY; }
@@ -1150,10 +1336,11 @@ function render() {
     noteP.style.display = (ready && S.note) ? '' : 'none'; noteP.textContent = S.note;
     if (S.phase !== 'typing') { var srT = (S.typed || '') + (S.note ? ' ' + S.note : '') + (S.ask ? ' ' + S.ask : ''); if (srSpan.textContent !== srT) srSpan.textContent = srT; }
     expEl.style.display = (S.topic === 'exp' && ready) ? '' : 'none';
-    var showOffer = ready && !!S.ask, showRows = ready && !S.ask && !S.auto;
+    var showOffer = ready && !!S.ask, told = ready && !S.ask && !S.auto && (S.topic === 'answer' || S.topic === 'exp'), showRows = ready && !S.ask && !S.auto && !told, leavingNow = /^(Opening|Playing)\b/.test(S.typed);
     offer.style.opacity = S.think ? '.45' : '1';
     askP.style.display = showOffer ? '' : 'none'; askP.textContent = S.ask || '';
-    offer.style.display = showOffer ? '' : 'none';
+    offer.style.display = showOffer || (told && !leavingNow) ? '' : 'none'; offer.classList.toggle('curio-told', told);
+    okBtn.style.display = noBtn.style.display = told ? 'none' : ''; moreBtn.textContent = told ? 'Ask something else' : 'Something else';
     rowsWrap.style.display = showRows ? '' : 'none';
     if (showRows) {
       if (!curRows) freshRows();
@@ -1166,12 +1353,12 @@ function render() {
     card.style.opacity = S.crossing ? '0' : '1'; card.style.pointerEvents = S.crossing ? 'none' : 'auto';
     if (cmp) { card.style.left = card.style.top = card.style.width = card.style.transition = scrollEl.style.maxHeight = ''; return; }
     /* where the card goes: beside Curio in the margin, never on the page's text or pictures if any clear spot exists */
-    var cw = Math.min(S.dragging ? 300 : S.cw, vw - 16); card.style.width = (cw / cal.k) + 'px';
-    if (!HOME) scrollEl.style.maxHeight = ((cardRoom(cw) - 150) / cal.k) + 'px';
+    var cw = Math.min(S.dragging ? 300 : S.cw, vw - 16); card.style.width = (cw / cal.k) + 'px'; card.classList.toggle('curio-narrow', cw < 290);
+    if (!HOME) scrollEl.style.maxHeight = (Math.max(230, Math.min(430, vh - 230)) / cal.k) + 'px';
     var ch = card.getBoundingClientRect().height || 120, plan = ch;
     if (S.phase === 'typing') {
       textSpan.textContent = S.full; plan = card.getBoundingClientRect().height || ch; textSpan.textContent = S.typed;
-      if (!S.auto) plan += (S.ctx && STEPS[S.ctx] && nextStep(S.ctx)) ? 96 : 196;
+      if (!S.auto) plan += planMore ? 100 : 46;
     }
     /* places to try, best first. Each is [x, edge, kind]: kind 0 = the card's top sits at edge, kind 1 = its bottom does */
     var low = S.y > vh * 0.5, rightSide = (S.side === 'right' || S.beside), cands = [], xs, es, a, c2;
@@ -1182,7 +1369,7 @@ function render() {
     for (a = 0; a < xs.length; a++) for (c2 = 0; c2 < es.length; c2++) cands.push([Math.min(Math.max(8, xs[a]), Math.max(8, vw - cw - 8)), es[c2][0], es[c2][1]]);
     var pick = null, c, top;
     for (c = 0; c < cands.length && !pick; c++) { top = cands[c][2] ? cands[c][1] - plan : cands[c][1]; if (top >= 8 && top + plan <= vh - 8 && (S.dragging || free(boxAt(cands[c][0], top, cw, plan)))) pick = cands[c]; }
-    for (c = 0; c < cands.length && !pick; c++) { top = cands[c][2] ? cands[c][1] - plan : cands[c][1]; if (top >= 8 && top + plan <= vh - 8) pick = cands[c]; }
+    if (!pick) { var lo = Infinity, wv; for (c = 0; c < cands.length; c++) { top = cands[c][2] ? cands[c][1] - plan : cands[c][1]; if (top < 8 || top + plan > vh - 8) continue; wv = weigh(boxAt(cands[c][0], top, cw, plan)); if (wv < lo) { lo = wv; pick = cands[c]; } } }
     if (!pick) pick = cands[0];
     var x = pick[0], y = pick[2] ? pick[1] - ch : pick[1];
     y = Math.min(Math.max(8, y), Math.max(8, vh - ch - 8));
@@ -1212,27 +1399,28 @@ function onScroll(e) {
   idleFrom = Date.now(); boxesCache = null;
   if (hlRange && !nativeHL) drawMark();
   if (S.think && !S.open) unthink();
-  if (compact() && S.open) { if (led()) openY = w.scrollY; else if (Math.abs(w.scrollY - openY) > 120) vanish('quick'); }
+  if ((compact() || S.edge) && S.open) { if (led()) openY = w.scrollY; else if (Math.abs(w.scrollY - openY) > 120) vanish('quick'); }
   /* look, a few times a second: once the visitor has left the place, what was open there goes */
   var now = Date.now();
   if (S.open && !hold && !led() && !helloOn() && now - lastLook > 140) { lastLook = now; if (placeNow().best !== S.ctx) vanish('quick'); }
   /* come over only when they have settled. If Curio is standing on something, it steps aside first */
   later('scroll', function () {
     if (compact()) { sync(); return; }
-    if (!S.small && !corner() && !S.away && !free(boxAt(S.x - 6, S.y - 10, 100, 104))) { syncNow(); return; }
+    if (!S.small && !corner() && !S.away && !S.edge && !free(boxAt(S.x - 6, S.y - 10, 100, 104))) { syncNow(); return; }
     later('scroll', function () { sync(); }, SETTLE - 380);
   }, 380);
 }
-/* at rest, with nothing open, the label says that Curio can be asked. It steps aside while Curio flies or thinks, and where it would sit on the page's content */
+/* at rest, with nothing open, the label says that Curio can be asked. It steps aside while Curio flies or thinks */
 function restLabel(now) {
   var idle = now - idleFrom, ready = !S.flying && idle > 450 && now - lastEnd > (lastSlow ? 2300 : 500) && now - introAt > 900, coming = canOffer(S.ctx) && !compact(), want = ready && !coming;
   if (S.hint && S.hintText !== 'Ask me') return;
-  if (want && !labelClear()) want = false;
   if (want && !S.hint) showHint(); else if (S.hint && !want && (S.flying || coming || idle > 450)) set({ hint: false });
 }
-function labelClear() {
-  if (!compact()) return true;
-  var x = VW() - sideGap() - PH, y = VH() - PGAP - PH - (S.lift || 0); return free(boxAt(x - 84, y + 2, 78, 42));
+/* a small jump when the birds go. Not on every click, or it would look nervous */
+var hopAt = 0;
+function hop() {
+  var now = Date.now(); if (reduce || compact() || S.open || S.away || now - hopAt < 1800) return;
+  hopAt = now; later('hop', function () { btn.classList.add('curio-hop'); later('hop', function () { btn.classList.remove('curio-hop'); }, 760); }, 260);
 }
 function mount() {
   d.body.appendChild(vpEl); d.body.appendChild(root);
@@ -1266,7 +1454,8 @@ function mount() {
     treeSaid = true; clearTimeout(T.tip); treeClick = Date.now(); idleFrom = treeClick;
     if (S.open && (S.auto || S.nudge) && !S.pinned) vanish('soft');
     if (S.think) unthink();
-    syncNow(); later('play', function () { idleFrom = Date.now(); sync(); }, 7200);
+    if (S.hint) set({ hint: false });
+    sync(); hop(); later('play', function () { idleFrom = Date.now(); sync(); }, 7200);
   }, true);
   /* a press anywhere on the page is the visitor doing something: the stillness clock starts again */
   d.addEventListener('pointerdown', function (e) { var t = e.target; if (t && t.closest && !t.closest('#curio-root')) { idleFrom = Date.now(); if (S.think && !S.open) unthink(); } }, true);
@@ -1304,7 +1493,8 @@ function mount() {
     if ((!HOME || compact()) && !off()) { var cv = covered() || (compact() && !S.open && phoneLift() < 0); if (cv !== lastCov) { lastCov = cv; sync(); } }
     if (S.open || S.phase === 'typing' || drag || jumping || overlayOpen()) { idleFrom = now; return; }
     if (off() || !introSaid || S.small || S.away || (corner() && !compact()) || d.hidden) { if (S.think) unthink(); return; }
-    if (!S.think && !phone()) restLabel(now);
+    if (HOME && playing() && !compact()) { if (S.think) unthink(); return; }
+    if (!S.think && !compact()) restLabel(now);
     if (now - idleFrom < THINK_AT || now - introAt < (compact() ? 6500 : 1500) || !canOffer(S.ctx)) { if (S.think) unthink(); return; }
     if (HOME && S.ctx === 'tree' && !treeSaid && !compact()) {
       if (now - idleFrom < TREE_AT) return;
@@ -1317,13 +1507,15 @@ function mount() {
     offered[S.ctx] = true;
     /* on a phone the glow is all: it has something here, and waits to be tapped */
     if (compact()) { set({ think: false }); return; }
+    /* it would lie over the text here: the label is enough, and a press opens it */
+    if (S.cover > 0.16) { set({ think: false }); return; }
     if (HOME && S.ctx === 'tree' && !treeSaid) { treeSaid = true; type(TREE_TIP, 'tip'); return; }
     nudge(nextStep(S.ctx));
   }, 200);
   render();
 }
 /* for the test scripts only: nothing on the site sets this */
-if (w.__curioTest === true) w.__curioTest = { S: S, SEC: SEC, ORDER: ORDER, STEPS: STEPS, AUTO: AUTO, col: colRect, boxes: function () { boxesCache = null; return boxes(); } };
+if (w.__curioTest === true) w.__curioTest = { S: S, SEC: SEC, ORDER: ORDER, STEPS: STEPS, AUTO: AUTO, col: colRect, mark: function (k, st) { return markFor(k, st); }, boxes: function () { boxesCache = null; return boxes(); } };
 if (HOME) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount(); }
 else {
   /* other pages are read once they have finished loading (or after 4 seconds, whichever comes first), so nothing is missed */
