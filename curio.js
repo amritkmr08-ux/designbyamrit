@@ -151,14 +151,15 @@ var vw0 = w.innerWidth || 1440, vh0 = w.innerHeight || 900;
 var S = { x: Math.max(16, vw0 - 470), y: Math.max(84, vh0 - 230), layout: 'side', side: 'right', home: 'right', crossing: false, homeY: vh0 - 230,
   open: false, typed: '', full: '', ask: null, phase: 'idle', topic: 'intro', dragging: false, flying: false, small: false,
   ctx: null, pinned: false, auto: false, cw: 300, away: false, nudge: false, think: false, lift: 0, fly: 1400, hint: false, hintText: 'Ask me', beside: false, keepCtx: null, prog: {}, declined: {}, note: '' };
-var T = {}, hov = { k: false, c: false }, drag = null, jumping = false, idleFrom = Date.now(), treeSaid = false, introSaid = false, hinted = {};
+var T = {}, hov = { k: false, c: false }, drag = null, jumping = false, idleFrom = Date.now(), treeSaid = false, introSaid = false;
 var hlRange = null, hlMore = [], boxesCache = null, mounted = false, retried = false;
 /* Curio's manners. It waits until the visitor has settled, drifts over, thinks for a moment, then offers one thing for the place they are at.
    An offer nobody takes dissolves by itself, and Curio stays quiet until the visitor scrolls to a place it has not spoken at yet.
    offered: places it has spoken at. nudged: places where the visitor closed it. ignored: offers closed with the x, in a row */
 var hold = false, openY = 0, glare = null;
 var offered = {}, nudged = {}, ignored = 0, introAt = 0, lastCov = false, ledUntil = 0, hurry = false, thinkFrom = 0, lastLook = 0;
-var SETTLE = 1000, FLY = 1400, FAST = 900, THINK_AT = 2500, THINK = 1700, STAY_ASK = 10000, STAY_HELLO = 12000, STAY_TIP = 8000, STAY_ANSWER = 25000;
+var SETTLE = 600, FLY = 1300, FAST = 900, THINK_AT = 700, TREE_AT = 2500, THINK = 2000, STAY_ASK = 20000, STAY_HELLO = 20000, STAY_TIP = 14000, STAY_ANSWER = 40000;
+var lastEnd = 0, lastSlow = false;
 
 /* ---------- DOM ---------- */
 function el(tag, cls, text) { var e = d.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
@@ -192,7 +193,9 @@ foot.appendChild(browseBtn); foot.appendChild(turnBtn); rowsWrap.appendChild(foo
 root.appendChild(card);
 var btn = el('button', 'curio-btn'); btn.type = 'button'; btn.setAttribute('aria-label', 'Curio, Amrit\u2019s agent. Press to ask it about this page.'); btn.setAttribute('aria-expanded', 'false');
 var hintEl = el('span', 'curio-hint'); hintEl.setAttribute('aria-hidden', 'true'); btn.appendChild(hintEl);
-var bob = el('span', 'curio-body curio-bob'); var ball = el('span', 'curio-ball'); ball.setAttribute('aria-hidden', 'true'); var img = el('img'); img.alt = ''; img.draggable = false; img.src = IMG; bob.appendChild(img); bob.appendChild(ball); btn.appendChild(bob);
+var bob = el('span', 'curio-body curio-bob'); var ball = el('span', 'curio-ball'); ball.setAttribute('aria-hidden', 'true'); var img = el('img'); img.alt = ''; img.draggable = false; img.src = IMG; bob.appendChild(img); bob.appendChild(ball);
+/* the small shadow on the ground: it stays put while Curio floats above it */
+var shade = el('span', 'curio-shade'); shade.setAttribute('aria-hidden', 'true'); btn.appendChild(shade); btn.appendChild(bob);
 root.appendChild(btn);
 
 /* ---------- geometry. The page is drawn at 90% on wide screens, so positions are measured, never assumed ---------- */
@@ -361,6 +364,16 @@ function autoCol() {
   }
   var L = Math.max(0, edge(false)), R = Math.min(vw, edge(true));
   AUTO.col = { left: L - doc.left, right: R - doc.left };
+  /* is there a margin wide enough for Curio and its card? A margin that holds a fixed list (the chapters) is not empty */
+  var vhh = VH();
+  function taken(right) {
+    var iv = 0, seen = [];
+    rs.forEach(function (r) { if (r.fx && (right ? r.left >= R - 4 : r.right <= L + 4)) seen.push([Math.max(0, r.top), Math.min(vhh, r.bottom)]); });
+    seen.sort(function (x, y) { return x[0] - y[0]; }); var e1 = 0;
+    seen.forEach(function (q) { if (q[1] > e1) { iv += q[1] - Math.max(e1, q[0]); e1 = q[1]; } });
+    return iv > vhh * 0.4;
+  }
+  cramped = (vw - R < 234 || taken(true)) && (L < 234 || taken(false));
   /* one rail: the side with more room */
   var home = (L > (vw - R) + 60) ? 'left' : 'right';
   S.home = home; if (!mounted) S.side = home;
@@ -377,14 +390,18 @@ function corner() { return S.layout === 'corner'; }
 /* where Curio may sit: a side margin beside the content column, with room for its card */
 function off() { return w.innerWidth < 300; }
 /* phones and tablets have no empty margin: there Curio is small and stays in the bottom right corner. It never opens its card by itself there */
-function compact() { return w.innerWidth < 981; }
+function phone() { return w.innerWidth < 981; }
+/* a laptop page with no empty margin on either side (the case studies, with their chapter list on the left) gets the same small Curio in the corner */
+var cramped = false;
+function compact() { return phone() || cramped; }
 var PH = 52, PGAP = 14;
+function sideGap() { return cramped && !phone() ? 6 : PGAP; }
 /* the corner may be taken: a page's own fixed buttons, the cookie note, or a link the visitor may want to press. Then Curio sits just above it.
    Returns how far to go up, or -1 when a sheet or a film is over the page */
 function phoneLift() {
   var vw = VW(), vh = VH(), up = 0;
   for (var pass = 0; pass < 6; pass++) {
-    var r = { left: vw - PGAP - PH, right: vw - PGAP, bottom: vh - PGAP - up }, hitTop = null; r.top = r.bottom - PH;
+    var r = { left: vw - sideGap() - PH, right: vw - sideGap(), bottom: vh - PGAP - up }, hitTop = null; r.top = r.bottom - PH;
     for (var ix = 0; ix < 3; ix++) for (var iy = 0; iy < 3; iy++) {
       var es = d.elementsFromPoint(r.left + 3 + ix * (PH - 6) / 2, r.top + 3 + iy * (PH - 6) / 2);
       for (var i = 0; i < es.length; i++) {
@@ -416,7 +433,7 @@ function place(yWanted, side) {
   var c = cornerSpot(); c.cw = Math.max(220, Math.min(300, Math.floor(vw - col.right - 14))); return c;
 }
 function cornerSpot() {
-  if (compact()) { var lf = phoneLift(); return { x: VW() - PGAP - PH, y: VH() - PGAP - PH - Math.max(0, lf), layout: 'corner', cw: 320, lift: Math.max(0, lf), gone: lf < 0 }; }
+  if (compact()) { var lf = phoneLift(); return { x: VW() - sideGap() - PH, y: VH() - PGAP - PH - Math.max(0, lf), layout: 'corner', cw: 320, lift: Math.max(0, lf), gone: lf < 0 }; }
   var vw = VW(), vh = VH(), x = vw - 92, y = vh - 92, ck = d.querySelector('.ck.on');
   if (ck) { var r = ck.getBoundingClientRect(); if (r.width && r.right > x && r.top < vh) y = Math.max(84, r.top - 96); }
   return { x: x, y: y, layout: 'corner', cw: 300 };
@@ -540,9 +557,6 @@ function sync(force) {
     var st = best && !S.declined[best] ? nextStep(best) : null;
     patch.ask = st ? st.ask : null;
     if (st) { patch.typed = ''; patch.note = ''; patch.topic = 'ask'; patch.phase = 'ready'; }
-    /* the label shows only where Curio would not speak by itself: after two closed offers in a row */
-    if (st && ignored >= 2 && best !== 'top' && (best !== 'tree' || treeSaid) && !S.open && !S.small && !away && !hinted[best] && t.layout !== 'corner') { hinted[best] = true; later('hintIn', function () { showHint(); }, reduce ? 0 : FLY); }
-    else if (!best) { clearTimeout(T.hintIn); if (S.hint) patch.hint = false; }
   }
   var moved = best !== S.ctx;
   set(patch);
@@ -627,7 +641,8 @@ function showHint(text) {
   clearTimeout(T.hint);
   if (S.open || S.small || S.away || drag || off()) return;
   set({ hint: true, hintText: text || 'Ask me' });
-  later('hint', function () { set({ hint: false }); }, text ? 5200 : 4500);
+  /* the plain label stays for as long as Curio rests there; the hello, and any label on a phone, goes by itself */
+  if (text || phone()) later('hint', function () { set({ hint: false }); }, 5200);
 }
 function type(text, topic, note) {
   clearInterval(T.typing); clearTimeout(T.askT); clearTimeout(T.fade); stopSmoke();
@@ -687,7 +702,10 @@ function run(sec, st, prefix) {
   hold = false;
   if (compact() && range && !st.scrollTo) {
     var fl = firstLine(range), vhp = VH();
-    if (fl && (fl.top < 70 || fl.bottom > vhp * 0.42)) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
+    /* on a laptop the words need moving only if they are off the screen, or where the card will be */
+    var move = fl && (phone() ? fl.top < 70 || fl.bottom > vhp * 0.42 : fl.top < 24 || fl.bottom > vhp - 24 || (fl.right > VW() - 350 && fl.bottom > vhp - 340));
+    /* a long chapter: words more than a screen away are not worth losing the reader's place for */
+    if (move && Math.abs(fl.top - vhp * 0.16) < vhp * (phone() ? 1.1 : 0.8)) { hold = true; ledUntil = Date.now() + 1600; w.scrollBy({ top: fl.top - vhp * 0.16, behavior: reduce ? 'auto' : 'smooth' }); }
   }
   set({ prog: prog, ask: null, pinned: true }, function () { if (syncNow()) later('say', say, FAST); else say(); });
   if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
@@ -779,10 +797,10 @@ function scanOff() { if (!glare) return; var b = glare; glare = null; b.style.op
 /* the visitor moved while Curio was thinking: drop it quietly */
 function unthink() { scanOff(); set({ think: false }); }
 
-/* ---------- leaving like smoke ----------
-   The card is not switched off. A still copy of it breaks up grain by grain, from the far edge towards Curio,
-   and each grain that lets go drifts up and thins out. The real card is already closed underneath, so nothing waits for this. */
-var puff = null, ghost = null, smokeId = 0;
+/* ---------- leaving ----------
+   The card is not switched off. A still copy of it softens, lifts a little and thins out, and a few fine grains rise off it.
+   The real card is already closed underneath, so nothing waits for this. */
+var ghost = null, smokeId = 0;
 function stopSmoke() { smokeId += 1; if (ghost) { ghost.remove(); ghost = null; } }
 function ghostOf(r) {
   var g = el('div', 'curio-ghost'); g.setAttribute('aria-hidden', 'true'); g.setAttribute('inert', '');
@@ -793,83 +811,44 @@ function ghostOf(r) {
   var sc = pn.querySelector('.curio-scroll'); if (sc) sc.scrollTop = scrollEl.scrollTop;
   return { box: g, glow: gl, shade: sh, panel: pn };
 }
-/* where the ink is on the card: lines of text and the black button. Those grains are dark, the rest are pale */
-function inkOf(r) {
-  var out = [], tw = d.createTreeWalker(panel, NodeFilter.SHOW_TEXT, null), n, rg = d.createRange(), i;
-  while ((n = tw.nextNode())) {
-    if (!/\S/.test(n.nodeValue) || n.parentElement.closest('.curio-sr')) continue;
-    rg.selectNodeContents(n); var rs = rg.getClientRects();
-    for (i = 0; i < rs.length; i++) if (rs[i].width > 1) out.push([rs[i].left - r.left, rs[i].top + rs[i].height * 0.22 - r.top, rs[i].right - r.left, rs[i].bottom - rs[i].height * 0.22 - r.top, 0.34]);
-  }
-  var br = okBtn.getBoundingClientRect(); if (br.width) out.push([br.left - r.left, br.top - r.top, br.right - r.left, br.bottom - r.top, 0.42]);
-  return out;
-}
 function smoke(how) {
   var r = card.getBoundingClientRect(); if (reduce || !r.width || r.height < 20) return;
-  stopSmoke(); var id = smokeId, g = ghostOf(r); ghost = g.box;
+  stopSmoke(); var id = smokeId, g = ghostOf(r), slow = how === 'slow', OUT = slow ? 2200 : 450; ghost = g.box;
   function clear() { if (id === smokeId) stopSmoke(); else g.box.remove(); }
-  if (how === 'soft' || !g.box.animate) { g.box.style.transition = 'opacity .45s ease'; void g.box.offsetWidth; g.box.style.opacity = '0'; setTimeout(clear, 480); return; }
-  var SWEEP = how === 'quick' ? 800 : 2000, LIFE = how === 'quick' ? 900 : 2000, SPREAD = 0.38;
-  var cell = r.height > 240 ? 4 : 3, gw = Math.ceil(r.width / cell), gh = Math.ceil(r.height / cell), FR = how === 'quick' ? 24 : 54;
-  /* the far edge goes first, the edge beside Curio last */
-  var cur = btn.getBoundingClientRect(), fromRight = (cur.left + cur.right) / 2 < (r.left + r.right) / 2;
-  var when = new Float32Array(gw * gh), ink = inkOf(r), grains = [], x, y, i, k;
-  var PALE = ['255,185,166', '215,194,255', '169,229,211', '255,227,154', '190,189,182', '190,189,182'];
-  for (y = 0; y < gh; y++) for (x = 0; x < gw; x++) {
-    var u = fromRight ? 1 - x / gw : x / gw, v = y / gh;
-    /* a slow wave in the front, so it does not leave as a straight line */
-    var t0 = (u * 0.8 + (1 - v) * 0.2 + 0.05 * Math.sin(v * 7 + u * 5)) * (1 - SPREAD) + Math.random() * SPREAD;
-    t0 = Math.min(0.97, Math.max(0, t0)); when[y * gw + x] = t0;
-    var px0 = x * cell + 1.5, py0 = y * cell + 1.5, p = 0.05, dark = false;
-    for (i = 0; i < ink.length; i++) { k = ink[i]; if (px0 >= k[0] && px0 <= k[2] && py0 >= k[1] && py0 <= k[3]) { p = k[4]; dark = true; break; } }
-    if (Math.random() < p) grains.push({ x: px0, y: py0, t: t0 * SWEEP, l: LIFE * (0.6 + Math.random() * 0.4), s: dark ? 0.9 + Math.random() * 0.9 : 1.2 + Math.random() * 1.2, a: dark ? 0.5 : 0.75,
-      c: dark ? (Math.random() < 0.35 ? '47,93,70' : '74,76,70') : PALE[(Math.random() * PALE.length) | 0], w: Math.random() * 6.28, d: (0.6 + Math.random() * 0.8) });
-  }
-  /* the break-up, drawn once as a strip of frames and stepped through as a mask over the copy */
-  var strip = d.createElement('canvas'); strip.width = gw; strip.height = gh * FR; var sx = strip.getContext('2d'), im = sx.createImageData(gw, gh * FR), dt = im.data;
-  for (var f = 0; f < FR; f++) { var now0 = f / (FR - 1); for (i = 0; i < gw * gh; i++) { var al = 1 - (now0 - when[i]) / 0.05; dt[(f * gw * gh + i) * 4 + 3] = f === FR - 1 ? 0 : Math.max(0, Math.min(1, al)) * 255; } }
-  sx.putImageData(im, 0, 0);
-  var cv = d.createElement('canvas'), PX = 70, UP = 170, DN = 30, cw = r.width + PX * 2, chh = r.height + UP + DN, dpr = Math.min(2, w.devicePixelRatio || 1);
+  g.box.style.transition = slow ? 'opacity ' + OUT + 'ms cubic-bezier(.45,0,.55,1), filter ' + OUT + 'ms ease-in, transform ' + OUT + 'ms ease-in-out' : 'opacity ' + OUT + 'ms ease';
+  void g.box.offsetWidth; g.box.style.opacity = '0'; if (slow) { g.box.style.filter = 'blur(7px)'; g.box.style.transform = 'translateY(-10px)'; }
+  setTimeout(clear, OUT + 40);
+  if (!slow) return;
+  var PX = 40, UP = 90, cw = r.width + PX * 2, chh = r.height + UP + 20, dpr = Math.min(2, w.devicePixelRatio || 1), cv = d.createElement('canvas'), cx = cv.getContext('2d'), grains = [], i, t1 = 0, END = 3000;
   cv.className = 'curio-smoke'; cv.setAttribute('aria-hidden', 'true'); cv.width = Math.round(cw * dpr); cv.height = Math.round(chh * dpr);
   cv.style.left = px(r.left - PX, 'x'); cv.style.top = px(r.top - UP, 'y'); cv.style.width = (cw / cal.k) + 'px'; cv.style.height = (chh / cal.k) + 'px';
-  var cx = cv.getContext('2d');
-  if (!puff) { puff = d.createElement('canvas'); puff.width = puff.height = 128; var pc = puff.getContext('2d'), gr = pc.createRadialGradient(64, 64, 0, 64, 64, 64); gr.addColorStop(0, 'rgba(176,176,170,.5)'); gr.addColorStop(0.5, 'rgba(182,182,176,.17)'); gr.addColorStop(1, 'rgba(188,188,182,0)'); pc.fillStyle = gr; pc.fillRect(0, 0, 128, 128); }
-  var wisps = [], WN = how === 'quick' ? 6 : 12; for (i = 0; i < WN; i++) { var q = i / (WN - 1); wisps.push({ x: r.width * (fromRight ? 1 - q : q), y: r.height * (0.25 + Math.random() * 0.6), t: q * SWEEP * 0.8, l: LIFE * 1.15, r: 34 + Math.random() * 26, w: Math.random() * 6.28 }); }
-  var out = fromRight ? 1 : -1, END = SWEEP + LIFE * 1.2, t1 = 0;
-  function start(url) {
-    if (id !== smokeId) { g.box.remove(); return; }
-    root.appendChild(cv);
-    if (url) { var m = 'url("' + url + '")'; ['webkitMask', 'mask'].forEach(function (pfx) { g.panel.style[pfx + 'Image'] = m; g.panel.style[pfx + 'Size'] = '100% ' + (FR * 100) + '%'; g.panel.style[pfx + 'Repeat'] = 'no-repeat'; g.panel.style[pfx + 'Position'] = '0 0'; }); }
-    g.shade.style.transition = g.glow.style.transition = 'opacity ' + (SWEEP * 0.7 / 1000) + 's ease'; void g.box.offsetWidth; g.shade.style.opacity = '0'; g.glow.style.opacity = '0';
-    if (!url) { g.panel.style.transition = 'opacity ' + (SWEEP / 1000) + 's ease'; g.panel.style.opacity = '0'; }
-    w.requestAnimationFrame(function step(ts) {
-      if (!t1) t1 = ts; var e = ts - t1, i, o, q, a;
-      if (g.box.parentNode) { if (e >= SWEEP) clear(); else if (url) { var fr = Math.min(FR - 1, Math.floor(e / SWEEP * FR)); var pos = '0 ' + (fr / (FR - 1) * 100) + '%'; g.panel.style.webkitMaskPosition = pos; g.panel.style.maskPosition = pos; } }
-      cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cw, chh);
-      for (i = 0; i < wisps.length; i++) { o = wisps[i]; q = (e - o.t) / o.l; if (q <= 0 || q >= 1) continue; a = Math.sin(Math.PI * Math.min(1, q * 1.15)) * 0.3; if (a <= 0) continue; var R = o.r * (0.8 + q * 1.5); cx.globalAlpha = a; cx.drawImage(puff, PX + o.x + out * 16 * q + Math.sin(o.w + q * 3) * 8 - R, UP + o.y - 70 * q - R, R * 2, R * 2); }
-      for (i = 0; i < grains.length; i++) {
-        o = grains[i]; q = (e - o.t) / o.l; if (q <= 0 || q >= 1) continue;
-        var up = q * q * (3 - 2 * q); a = o.a * (1 - q) * Math.min(1, q * 12); var sz = o.s * (1 - q * 0.45);
-        cx.globalAlpha = a; cx.fillStyle = 'rgb(' + o.c + ')';
-        cx.fillRect(PX + o.x + out * 20 * up * o.d + Math.sin(o.w + o.y * 0.02 + q * 4) * 9 * up, UP + o.y - 78 * up * o.d, sz, sz);
-      }
-      cx.globalAlpha = 1;
-      if (e < END) w.requestAnimationFrame(step); else { cv.remove(); if (g.box.parentNode) clear(); }
-    });
-  }
-  /* the strip has to be ready before it is used, or the copy would blink */
-  try { var url = strip.toDataURL(), pi = new Image(); pi.onload = function () { start(url); }; pi.onerror = function () { start(null); }; pi.src = url; } catch (e) { start(null); }
+  var TONE = ['196,170,160', '176,164,200', '150,186,174', '204,184,130', '160,160,152', '160,160,152'], N = Math.min(150, Math.round(r.width * r.height / 330));
+  for (i = 0; i < N; i++) grains.push({ x: Math.random() * r.width, y: r.height * (0.08 + Math.random() * 0.9), t: 250 + Math.random() * 1250, l: 1100 + Math.random() * 500, s: 1 + Math.random() * 0.9, c: TONE[(Math.random() * TONE.length) | 0], w: Math.random() * 6.28, d: 0.6 + Math.random() * 0.8 });
+  root.appendChild(cv);
+  w.requestAnimationFrame(function step(ts) {
+    if (!t1) t1 = ts; var e = ts - t1, o, q, up;
+    if (id !== smokeId || e >= END) { cv.remove(); return; }
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, cw, chh);
+    for (i = 0; i < grains.length; i++) {
+      o = grains[i]; q = (e - o.t) / o.l; if (q <= 0 || q >= 1) continue;
+      up = q * (2 - q); cx.globalAlpha = 0.55 * Math.sin(Math.PI * Math.min(1, q * 1.1 + 0.05)); cx.fillStyle = 'rgb(' + o.c + ')';
+      cx.fillRect(PX + o.x + Math.sin(o.w + q * 3) * 6 * up, UP + o.y - 46 * up * o.d, o.s, o.s);
+    }
+    w.requestAnimationFrame(step);
+  });
 }
-/* close what is open. slow: it turns to pixel smoke. quick: the same, over sooner, because the visitor is already moving. soft: a plain fade */
+/* close what is open. slow: it softens and lifts away. quick and soft: a short plain fade, because the visitor is already moving */
 function vanish(how) {
   ['typing'].forEach(function (k) { clearInterval(T[k]); });
   ['askT', 'fade', 'say', 'okT', 'hint', 'hintIn'].forEach(function (k) { clearTimeout(T[k]); });
   if (!S.open) return;
+  lastEnd = Date.now(); lastSlow = how === 'slow' && !reduce;
   if (!S.away && !S.crossing) smoke(how);
   hold = false;
   var patch = { open: false, pinned: false, nudge: false, think: false, auto: false };
   if (S.phase === 'typing') { patch.phase = 'ready'; patch.typed = S.full; }
   hov.c = false; set(patch);
+  if (how === 'slow' && phone()) later('hintIn', function () { showHint(); }, reduce ? 0 : 2300);
 }
 /* the visitor touched Curio: it may speak up by itself again */
 function engaged() { ignored = 0; }
@@ -888,17 +867,17 @@ function openCard(pin) {
 }
 /* leave this section's question for later and show the general options */
 function somethingElse() { engaged(); clearMark(); freshRows(); fadeIn(STAY_ANSWER); set({ nudge: false, ask: null, typed: 'What would you like to see?', note: '', topic: 'prompt', phase: 'ready', pinned: true, auto: false }); }
-function closeCard(withHint) {
+function closeCard() {
   if (S.nudge) ignored += 1;
   /* closed by the visitor: Curio does not open by itself again at this place. Twice in a row: not anywhere, until they touch it */
   if (S.ctx) nudged[S.ctx + ':x'] = true;
-  vanish('slow'); if (withHint) later('hintIn', function () { showHint(); }, reduce ? 0 : 1100);
+  vanish('slow');
 }
 function toggle() {
   var wasNudge = S.nudge; engaged();
   if (wasNudge && S.open) { S.nudge = false; set({ pinned: true }); return; }
   if (S.open && S.auto && S.phase !== 'typing') { openCard(true); return; }
-  if (S.open && S.pinned) { closeCard(false); return; }
+  if (S.open && S.pinned) { closeCard(); return; }
   if (S.open) { set({ pinned: true }); return; }
   openCard(true);
 }
@@ -1144,7 +1123,7 @@ function render() {
   if (!mounted) return;
   var vw = VW(), vh = VH(), ready = S.phase === 'ready', crn = corner();
   var cmp = compact(), size = cmp ? 50 : ((S.small || crn) ? 64 : 88);
-  root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px');
+  root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px'); root.style.setProperty('--side', sideGap() + 'px');
   /* Curio. On phones and tablets the stylesheet pins it to the corner, so it stays put while the browser's bars come and go */
   btn.style.left = cmp ? '' : px(S.x, 'x'); btn.style.top = cmp ? '' : px(S.y, 'y');
   var glide = (S.fly / 1000) + 's cubic-bezier(.45,.05,.2,1)';
@@ -1154,6 +1133,7 @@ function render() {
   btn.setAttribute('aria-expanded', S.open ? 'true' : 'false');
   bob.className = 'curio-body' + ((S.dragging || S.flying) ? '' : ' curio-bob') + (S.think ? ' curio-think' : '') + (size === 64 ? ' curio-sm' : '');
   img.style.width = size + 'px';
+  shade.className = 'curio-shade' + ((S.dragging || S.flying) ? '' : ' curio-shade-bob'); shade.style.width = Math.round(size * 0.54) + 'px';
   /* the label */
   var showH = !S.open && !S.small && !S.dragging;
   hintEl.style.display = showH ? '' : 'none'; hintEl.textContent = S.hintText;
@@ -1243,6 +1223,17 @@ function onScroll(e) {
     later('scroll', function () { sync(); }, SETTLE - 380);
   }, 380);
 }
+/* at rest, with nothing open, the label says that Curio can be asked. It steps aside while Curio flies or thinks, and where it would sit on the page's content */
+function restLabel(now) {
+  var idle = now - idleFrom, ready = !S.flying && idle > 450 && now - lastEnd > (lastSlow ? 2300 : 500) && now - introAt > 900, coming = canOffer(S.ctx) && !compact(), want = ready && !coming;
+  if (S.hint && S.hintText !== 'Ask me') return;
+  if (want && !labelClear()) want = false;
+  if (want && !S.hint) showHint(); else if (S.hint && !want && (S.flying || coming || idle > 450)) set({ hint: false });
+}
+function labelClear() {
+  if (!compact()) return true;
+  var x = VW() - sideGap() - PH, y = VH() - PGAP - PH - (S.lift || 0); return free(boxAt(x - 84, y + 2, 78, 42));
+}
 function mount() {
   d.body.appendChild(vpEl); d.body.appendChild(root);
   if (!HOME) {
@@ -1262,13 +1253,13 @@ function mount() {
   btn.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
   btn.addEventListener('pointerenter', function (e) { hoverIn('k', e); }); btn.addEventListener('pointerleave', function (e) { hoverOut('k', e); });
   card.addEventListener('pointerenter', function (e) { hoverIn('c', e); }); card.addEventListener('pointerleave', function (e) { hoverOut('c', e); });
-  closeBtn.addEventListener('click', function () { closeCard(true); });
+  closeBtn.addEventListener('click', function () { closeCard(); });
   okBtn.addEventListener('click', ok); noBtn.addEventListener('click', notNow); moreBtn.addEventListener('click', somethingElse); browseBtn.addEventListener('click', browse);
   turnBtn.addEventListener('click', function () { freshRows(); render(); });
   w.addEventListener('pointermove', onMove); w.addEventListener('pointerup', onUp); w.addEventListener('pointercancel', function () { if (drag) { drag = null; set({ dragging: false }, function () { sync(); }); } });
   d.addEventListener('scroll', onScroll, true);
   w.addEventListener('resize', function () { clearMark(); if (!HOME) autoCol(); onScroll(); });
-  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.open) { closeCard(true); } });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && S.open) { closeCard(); } });
   /* the visitor found the tree themselves: no need to point at it */
   d.addEventListener('click', function (e) {
     var t = e.target; if (!t || !t.closest || !t.closest('.hv-art')) return;
@@ -1312,15 +1303,17 @@ function mount() {
     /* a film or a lightbox opening (or closing) on another page: step aside (or come back) straight away */
     if ((!HOME || compact()) && !off()) { var cv = covered() || (compact() && !S.open && phoneLift() < 0); if (cv !== lastCov) { lastCov = cv; sync(); } }
     if (S.open || S.phase === 'typing' || drag || jumping || overlayOpen()) { idleFrom = now; return; }
-    if (off() || !introSaid || S.small || S.away || (corner() && !compact()) || S.flying || d.hidden) { if (S.think) unthink(); return; }
+    if (off() || !introSaid || S.small || S.away || (corner() && !compact()) || d.hidden) { if (S.think) unthink(); return; }
+    if (!S.think && !phone()) restLabel(now);
     if (now - idleFrom < THINK_AT || now - introAt < (compact() ? 6500 : 1500) || !canOffer(S.ctx)) { if (S.think) unthink(); return; }
     if (HOME && S.ctx === 'tree' && !treeSaid && !compact()) {
+      if (now - idleFrom < TREE_AT) return;
       var r = treeRect(); if (!r || !r.height) return;
       var vh = VH(), seenH = Math.min(r.bottom, vh) - Math.max(r.top, 0);
       if (seenH < r.height * 0.7) return;
     }
     if (!S.think) { thinkFrom = now; set({ think: true, hint: false }); if (!compact()) scanOn(S.ctx); return; }
-    if (now - thinkFrom < (reduce ? 300 : THINK)) return;
+    if (now - thinkFrom < (reduce ? 300 : THINK) || S.flying) return;
     offered[S.ctx] = true;
     /* on a phone the glow is all: it has something here, and waits to be tapped */
     if (compact()) { set({ think: false }); return; }
