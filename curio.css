@@ -110,3 +110,12 @@
 /* the deeper question under an answer */
 .curio-deep{border-top:1px solid #EEEDE8;margin-top:14px}
 .curio-deep + .curio-told{margin-top:4px}
+/* the question the visitor picked, while Curio goes to its answer */
+.curio-going{opacity:.5}
+.curio-back{margin-right:auto}
+/* the narrowest card, under the chapter list on a small laptop: a little smaller, so it fits without covering the list */
+#curio-root .curio-tight .curio-text{font-size:14px;line-height:20px;margin-bottom:6px}
+.curio-tight .curio-panel{padding:12px 14px 12px 16px}
+.curio-tight .curio-name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.curio-tight .curio-row{font-size:13.5px;line-height:19px;padding-top:10px;padding-bottom:10px}
+.curio-tight .curio-deep{margin-top:8px}

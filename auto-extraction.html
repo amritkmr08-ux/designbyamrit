@@ -850,7 +850,7 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 .shell header .glance figure{margin:44px 0 72px}
 @media (max-width:760px){.shell header .glance{margin-top:32px}.shell header .glance-pts{grid-template-columns:1fr;gap:26px}.shell header .glance figure{margin:32px 0 48px}}
 </style>
-<link rel="stylesheet" id="curio-css" href="curio.css?v=d290e248">
+<link rel="stylesheet" id="curio-css" href="curio.css?v=96fc795d">
 </head>
 <body><nav class="sn-menu sn-page has-rail" aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
 
@@ -883,7 +883,7 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
     </ol>
 
     <div class="foot">
-      <a href="index.html#work">&larr;&nbsp; All work</a>
+      <a href="work.html#wl-2">&larr;&nbsp; All work</a>
       <a href="mailto:amritkmr08@gmail.com">Email me</a>
     </div>
   </div>
@@ -1500,7 +1500,7 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 <footer>
   <div class="wrap footer-inner">
     <span>&copy; <span id="year"></span> Amrit Kumar</span>
-    <a href="index.html#work">All work &rarr;</a>
+    <a href="work.html#wl-2">All work &rarr;</a>
   </div>
 </footer>
 
@@ -1764,7 +1764,7 @@ window.addEventListener('load',function(){document.querySelectorAll('.reveal').f
   document.body.appendChild(btn);   /* a floating pill at the bottom, like the home page's bar */
   var scrim=document.createElement('div'); scrim.className='mc-scrim';
   var sheet=document.createElement('div'); sheet.className='mc-sheet'; sheet.setAttribute('role','dialog'); sheet.setAttribute('aria-label','Chapters');
-  sheet.innerHTML='<div class="mc-grab"></div><p class="mc-k">Chapters<span>'+items.length+' in this case study</span></p><ol class="mc-list">'+links.map(function(a,i){return '<li><i class="d"></i><a href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a></li>';}).join('')+'</ol><a class="mc-back" href="index.html#work">&larr;&nbsp; All work</a>';
+  sheet.innerHTML='<div class="mc-grab"></div><p class="mc-k">Chapters<span>'+items.length+' in this case study</span></p><ol class="mc-list">'+links.map(function(a,i){return '<li><i class="d"></i><a href="'+a.getAttribute('href')+'">'+a.textContent.trim()+'</a></li>';}).join('')+'</ol><a class="mc-back" href="work.html#wl-2">&larr;&nbsp; All work</a>';
   document.body.appendChild(scrim); document.body.appendChild(sheet);
   var lis=[].slice.call(sheet.querySelectorAll('.mc-list li'));
   function open(){ document.documentElement.classList.add('mc-open'); } function close(){ document.documentElement.classList.remove('mc-open'); }
@@ -1784,6 +1784,6 @@ html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#n
 html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
 }
 </style>
-<script defer id="curio-js" src="curio.js?v=d290e248"></script>
+<script defer id="curio-js" src="curio.js?v=96fc795d"></script>
 </body>
 </html>
