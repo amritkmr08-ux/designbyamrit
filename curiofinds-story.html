@@ -365,8 +365,62 @@ video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !impor
 html body .zp > h2{font:500 34px/40px 'Crimson Pro',Georgia,serif !important;letter-spacing:-.01em;margin:128px 0 24px !important;padding-top:26px;position:relative}
 html body .zp > h2::before{content:'';position:absolute;left:0;top:0;width:32px;height:2px;border-radius:1px;background:#191A18}
 @media(min-width:761px){html body .zp > h2{font-size:40px !important;line-height:46px !important;margin:160px 0 28px !important;padding-top:30px}}
-</style><link rel="stylesheet" id="curio-css" href="curio.css?v=3a20a26c">
+</style><link rel="stylesheet" id="curio-css" href="curio.css?v=08a8a272">
+<style id="mob-css">/* phones: one top bar on every page, and more room */
+.mbar{display:none}
+@media(max-width:760px){
+html{scroll-padding-top:88px}
+html body>header.mbar{display:flex !important;position:fixed !important;top:0;left:0;right:0;z-index:50;height:61px;box-sizing:border-box;align-items:center;justify-content:space-between;padding:0 20px;margin:0;background:rgba(239,239,236,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #E1E1DC;text-align:left}
+html body>header.mbar .mbar-a{display:flex;align-items:center;gap:10px;color:#191A18;text-decoration:none;font:500 16px/1 'Inter',sans-serif;letter-spacing:0}
+html body>header.mbar .mbar-a i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#191A18;color:#F7F7F5;font:500 18px/1 'Poppins',sans-serif;font-style:normal}
+html body>header.mbar nav{display:flex;gap:18px;position:static;margin:0;padding:0}
+html body>header.mbar nav a{padding:10px 0;margin:0;font:400 15.5px/22px 'Inter',sans-serif;letter-spacing:0;color:#5F625C;text-decoration:none}
+html body>header.mbar nav a[aria-current]{color:#191A18;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+html body>header.mbar a:focus-visible{outline:2px solid #2F5D46;outline-offset:3px;border-radius:4px}
+html body a.mark.mark.mark,html body a.site-mark,html body nav.menu,html body nav.sn-page,html body header#nav,html body .site-nav{display:none !important}
+
+html body main.zp{padding-top:117px !important}
+html body main.zp .top{grid-template-columns:minmax(0,1fr) !important;row-gap:48px !important}
+html body main.zp .top .meta{line-height:20px !important}
+html body main.zp .top h1{margin-top:24px !important}
+html body main.zp .top .lede{margin-top:24px !important}
+html body main.zp .top .links{margin-top:32px !important}
+html body main.zp>h2{margin-top:152px !important;margin-bottom:28px !important}
+html body main.zp>p+p{margin-top:24px !important}
+html body main.zp>.lbl{margin-top:80px !important;margin-bottom:24px !important}
+html body main.zp>.note{margin-top:20px !important}
+html body main.zp .vs,html body main.zp .dodont{row-gap:48px !important}
+html body main.zp .vs h4,html body main.zp .dodont h4{padding-bottom:12px !important;margin-bottom:4px !important}
+html body main.zp .hook{margin-top:48px !important;padding:36px 0 !important;row-gap:32px !important}
+html body main.zp>figure{margin-top:48px !important}
+html body main.zp>.rules{margin-top:48px !important}
+html body main.zp .rules li{padding:24px 0 !important}
+html body main.zp>blockquote{margin-top:48px !important}
+html body main.zp .loop{margin-top:40px !important;row-gap:12px !important}
+html body main.zp .loop+*{margin-top:40px !important}
+html body main.zp figcaption{margin-top:14px !important}
+html body main.zp .find{margin-top:72px !important}
+html body main.zp .tl{row-gap:32px !important}
+html body main.zp .nums{margin-top:44px !important;padding:36px 0 !important;row-gap:40px !important}
+html body main.zp .roles>*{padding:16px 0 32px !important}
+html body main.zp .maps{row-gap:48px !important;margin-top:44px !important}
+html body main.zp .steps{row-gap:36px !important}
+html body main.zp .steps li{padding-top:14px !important}
+html body main.zp .evo li{padding-bottom:34px !important}
+html body main.zp .tmap>div,html body main.zp .tbl>div{padding-top:18px !important;padding-bottom:18px !important}
+html body main.zp .tiles{row-gap:32px !important;margin-top:48px !important}
+html body main.zp .sw{row-gap:28px !important}
+html body main.zp .bars>div{margin-bottom:6px}
+html body main.zp .arch>div:not(.hd){padding-top:20px !important;padding-bottom:20px !important;row-gap:6px !important}
+html body main.zp .pf>div:not(.hd){padding-top:26px !important;padding-bottom:26px !important;row-gap:14px !important}
+html body main.zp .backs{margin-top:44px !important;row-gap:28px !important}
+html body main.zp .backs>div{padding-top:16px !important}
+html body main.zp .evals>div{padding-top:16px !important;padding-bottom:30px !important}
+html body main.zp .meta{text-wrap:balance}
+}
+</style>
 </head><body>
+<header class="mbar"><a class="mbar-a" href="index.html" aria-label="Amrit Kumar, home"><i aria-hidden="true">a</i>Amrit</a><nav aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav></header>
 <a class="mark" href="index.html" aria-label="Amrit Kumar, home">a</a>
 <nav class="menu"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav>
 <main class="zp">
@@ -673,5 +727,5 @@ html body nav.menu,html body nav.site-menu,html body header#nav nav,html body na
 /* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
 html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
 </style>
-<script defer id="curio-js" src="curio.js?v=3a20a26c"></script>
+<script defer id="curio-js" src="curio.js?v=08a8a272"></script>
 </body></html>

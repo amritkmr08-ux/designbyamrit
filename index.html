@@ -3740,9 +3740,45 @@ html body footer#rf2.rf2 .rf2-l{justify-content:flex-start !important}
 html body footer#rf2.rf2 > img.rf2-b{max-width:none !important;margin-left:0 !important;margin-right:0 !important;margin-top:calc(96 * var(--ou)) !important}
 }
 </style>
-<link rel="stylesheet" id="curio-css" href="curio.css?v=3a20a26c">
+<link rel="stylesheet" id="curio-css" href="curio.css?v=08a8a272">
+<style id="mob-css">/* phones: one top bar on every page, and more room */
+.mbar{display:none}
+@media(max-width:760px){
+html{scroll-padding-top:88px}
+html body>header.mbar{display:flex !important;position:fixed !important;top:0;left:0;right:0;z-index:50;height:61px;box-sizing:border-box;align-items:center;justify-content:space-between;padding:0 20px;margin:0;background:rgba(239,239,236,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #E1E1DC;text-align:left}
+html body>header.mbar .mbar-a{display:flex;align-items:center;gap:10px;color:#191A18;text-decoration:none;font:500 16px/1 'Inter',sans-serif;letter-spacing:0}
+html body>header.mbar .mbar-a i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#191A18;color:#F7F7F5;font:500 18px/1 'Poppins',sans-serif;font-style:normal}
+html body>header.mbar nav{display:flex;gap:18px;position:static;margin:0;padding:0}
+html body>header.mbar nav a{padding:10px 0;margin:0;font:400 15.5px/22px 'Inter',sans-serif;letter-spacing:0;color:#5F625C;text-decoration:none}
+html body>header.mbar nav a[aria-current]{color:#191A18;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+html body>header.mbar a:focus-visible{outline:2px solid #2F5D46;outline-offset:3px;border-radius:4px}
+html body a.mark.mark.mark,html body a.site-mark,html body nav.menu,html body nav.sn-page,html body header#nav,html body .site-nav{display:none !important}
+
+html body #lh{padding-top:121px !important}
+html body #lh .lh-h{margin-top:0 !important}
+html body #lh .lh-p{margin-top:28px !important}
+html body #lh .lh-chip{margin-top:32px !important}
+html body .hv{margin-top:0 !important;row-gap:112px !important}
+html body .hv .hv-art{margin:56px 0 0 !important;text-align:left !important}
+html body .hv .hv-art figcaption.tree-count{text-align:left !important;align-items:flex-start !important;margin-top:24px !important}
+html body .hv .hv-b,html body .hv .hv-b h3,html body .hv .hv-b p{text-align:left !important}
+html body .hv .hv-b h3{margin:0 0 20px !important}
+html body .hv .hv-b p+p{margin-top:22px !important}
+html body .hv .hv-b p.hv-go{margin-top:30px !important;justify-content:flex-start !important;row-gap:14px !important}
+html body .lh-band{margin-top:120px !important}
+html body .lh-band .lh-cap{margin-top:20px !important}
+html body #writing{margin-top:128px !important}
+html body #curiocast{margin-top:128px !important}
+html body #curiocast .cc-d{margin:22px 0 32px !important}
+html body #curiocast .cc-open{margin-top:32px !important}
+html body #rf2{padding-top:136px !important}
+html body #rf2 .rf2-t{margin-top:20px !important}
+html body #rf2 .rf2-e{margin-top:12px !important}
+}
+</style>
 </head>
 <body>
+<header class="mbar"><a class="mbar-a" href="#top" aria-label="Amrit Kumar, top"><i aria-hidden="true">a</i>Amrit</a><nav aria-label="Main"><a href="work.html">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tone-hi" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncG type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncB type="table" tableValues="0 0.25 0.45 0.58 0.66"/></feComponentTransfer></filter></svg>
 
 
@@ -7138,6 +7174,6 @@ html body nav.menu,html body nav.site-menu,html body header#nav nav,html body na
 /* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
 html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
 </style>
-<script defer id="curio-js" src="curio.js?v=3a20a26c"></script>
+<script defer id="curio-js" src="curio.js?v=08a8a272"></script>
 </body>
 </html>

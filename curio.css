@@ -126,6 +126,8 @@
 .curio-hint[data-pos="bottom"]{right:0;top:calc(100% + 10px)}
 
 .curio-hint-wide{max-width:172px}
+/* on a phone the Chapters button sits beside Curio: its label goes above it instead */
+body:has(.mc-btn) #curio-root.curio-compact .curio-hint[data-pos]{right:0;top:-38px}
 /* the summary: three short lines */
 .curio-sum{margin:0 0 4px}
 #curio-root .curio-sum dt{margin:10px 0 1px;font:500 12px/16px 'Inter',sans-serif;color:#6F716A}

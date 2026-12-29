@@ -3547,9 +3547,53 @@ html body .wl #wl-3 .wl-shot .wl-slot img{width:100%;height:auto;max-height:none
 video:fullscreen{object-fit:contain !important;aspect-ratio:auto !important;border-radius:0 !important;outline:0 !important;background:#000 !important}
 video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !important;border-radius:0 !important;outline:0 !important;background:#000 !important}
 </style>
-<style id="wk-mine-css">.wl-p b.hl{font-weight:600;color:#191A18;background:linear-gradient(transparent 62%,rgba(242,207,91,.45) 62%);padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}</style><link rel="stylesheet" id="curio-css" href="curio.css?v=3a20a26c">
+<style id="wk-mine-css">.wl-p b.hl{font-weight:600;color:#191A18;background:linear-gradient(transparent 62%,rgba(242,207,91,.45) 62%);padding:0 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}</style><link rel="stylesheet" id="curio-css" href="curio.css?v=08a8a272">
+<style id="mob-css">/* phones: one top bar on every page, and more room */
+.mbar{display:none}
+@media(max-width:760px){
+html{scroll-padding-top:88px}
+html body>header.mbar{display:flex !important;position:fixed !important;top:0;left:0;right:0;z-index:50;height:61px;box-sizing:border-box;align-items:center;justify-content:space-between;padding:0 20px;margin:0;background:rgba(239,239,236,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #E1E1DC;text-align:left}
+html body>header.mbar .mbar-a{display:flex;align-items:center;gap:10px;color:#191A18;text-decoration:none;font:500 16px/1 'Inter',sans-serif;letter-spacing:0}
+html body>header.mbar .mbar-a i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#191A18;color:#F7F7F5;font:500 18px/1 'Poppins',sans-serif;font-style:normal}
+html body>header.mbar nav{display:flex;gap:18px;position:static;margin:0;padding:0}
+html body>header.mbar nav a{padding:10px 0;margin:0;font:400 15.5px/22px 'Inter',sans-serif;letter-spacing:0;color:#5F625C;text-decoration:none}
+html body>header.mbar nav a[aria-current]{color:#191A18;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+html body>header.mbar a:focus-visible{outline:2px solid #2F5D46;outline-offset:3px;border-radius:4px}
+html body a.mark.mark.mark,html body a.site-mark,html body nav.menu,html body nav.sn-page,html body header#nav,html body .site-nav{display:none !important}
+
+html body .wk-head{padding:118px 0 56px !important;margin-left:0 !important;margin-right:0 !important}
+html body .wk-head .wk-h{margin-bottom:44px !important}
+html body .wk-role .wk-meta{margin-bottom:22px !important}
+html body .wk-meta span:last-child,html body .mini-f p{text-wrap:balance}
+html body .wk-role .pb{display:block}
+html body .wk-role .pb+.pb{margin-top:20px}
+html body .wk-role .wk-note{margin-top:28px !important}
+html body .wl{padding:72px 0 24px !important}
+html body .wl .wl-lbl{margin-bottom:44px !important}
+html body .wl .wl-p{margin-bottom:176px !important}
+html body .wl .wl-kick{margin-bottom:18px !important}
+html body .wl .wl-title{margin-top:48px !important}
+html body .wl .wl-title .wl-lede{margin-top:20px !important}
+html body .wl .wl-meta{display:block !important;margin-top:56px !important;border-bottom:1px solid #DCDCD6}
+html body .wl .wl-meta>div{display:grid !important;grid-template-columns:104px 1fr;gap:0 16px;padding:14px 0;border-top:1px solid #DCDCD6}
+html body .wl .wl-meta dt,html body .wl .wl-meta dd{margin:0 !important}
+html body .wl .wl-txt{margin-top:72px !important}
+html body .wl .wl-txt h3{margin:0 0 14px !important}
+html body .wl .wl-txt p+h3{margin-top:56px !important}
+html body .wl .wl-shot{margin-top:80px !important}
+html body .wl .wl-shot figcaption{padding:0 !important;margin-top:22px !important}
+html body .wl .wl-ih{margin-top:96px !important}
+html body .wl .wl-more .wl-grid{row-gap:112px !important}
+html body .wl .wl-mc h4{margin-top:12px !important}
+html body .wl .wl-mc .wl-md{margin-top:16px !important}
+html body .wk-rest{padding:72px 0 88px !important;margin-left:0 !important;margin-right:0 !important}
+html body .wk-rest .wk-role{margin-bottom:80px !important}
+html body .wk-rest .wk-rows li{padding:20px 0 !important}
+}
+</style>
 </head>
 <body>
+<header class="mbar"><a class="mbar-a" href="index.html" aria-label="Amrit Kumar, home"><i aria-hidden="true">a</i>Amrit</a><nav aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav></header>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="tone-hi" color-interpolation-filters="sRGB"><feComponentTransfer><feFuncR type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncG type="table" tableValues="0 0.25 0.45 0.58 0.66"/><feFuncB type="table" tableValues="0 0.25 0.45 0.58 0.66"/></feComponentTransfer></filter></svg>
 
 
@@ -3564,7 +3608,7 @@ video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !impor
 <section class="wk-head" aria-label="Work">
 <h1 class="wk-h">Work</h1>
 <div class="wk-role"><p class="wk-meta has-lg"><span class="wk-lg" aria-hidden="true"><i>S</i><img src="logos/sirion.webp" alt="" loading="lazy" onerror="this.remove()"></span><span>Sirion &middot; Senior UX Designer &middot; 2021 &ndash; now</span></p>
-<p>Sirion is a contract platform that manages <b class="hl">7M+ contracts</b> worth <b class="hl">nearly $800B</b> for companies like IBM and Vodafone, in <b class="hl">70+ countries</b>. I design it for legal teams at global companies, working with product managers, engineers, designers and legal experts. I designed <b class="hl">Auto Extraction</b>, our AI contract review, end to end. Month-four retention went <b class="hl">from 5% to 23%</b> while measured users grew from <b class="hl">860 to 2,380</b>. I also work on AI contract onboarding, on how contracts relate to each other, and on when AI should explain, suggest, act or stay out of the way. I review work and support other designers on the team.</p>
+<p><span class="pb">Sirion is a contract platform that manages <b class="hl">7M+ contracts</b> worth <b class="hl">nearly $800B</b> for companies like IBM and Vodafone, in <b class="hl">70+ countries</b>.</span> <span class="pb">I design it for legal teams at global companies, working with product managers, engineers, designers and legal experts.</span> <span class="pb">I designed <b class="hl">Auto Extraction</b>, our AI contract review, end to end. Month-four retention went <b class="hl">from 5% to 23%</b> while measured users grew from <b class="hl">860 to 2,380</b>.</span> <span class="pb">I also work on AI contract onboarding, on how contracts relate to each other, and on when AI should explain, suggest, act or stay out of the way. I review work and support other designers on the team.</span></p>
 <p class="wk-note">The projects below are from Sirion, plus Curiofinds, my side project.</p></div>
 </section>
 
@@ -3650,7 +3694,7 @@ video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !impor
 <figure class="wl-shot"><div class="wl-slot" style="background:#ECE5E0"><img src="reach-shot-ask.webp" width="1760" height="1292" alt="A contract clause with the Ask AI menu open, offering to make confidentiality mutual." loading="lazy"></div><figcaption>Select clause 8.1 and ask AI to make it mutual.</figcaption></figure><figure class="wl-shot"><div class="wl-slot" style="background:#ECE5E0"><img src="reach-shot-fix.webp" width="1760" height="1292" alt="Clause 1.1 flagged, with a suggested fix that widens Confidential Information to both parties." loading="lazy"></div><figcaption>The change lands in place, and the clause it affects, 1.1, is flagged with a fix ready to review.</figcaption></figure><figure class="wl-shot"><div class="wl-slot" style="background:#ECE5E0"><img src="reach-shot-terms.webp" width="1760" height="1292" alt="A question about 60-day payment terms, answered with figures from past supplier agreements." loading="lazy"></div><figcaption>A question about payment terms, answered from past contracts.</figcaption></figure></article><section class="wl-more" id="wl-more" aria-label="More work"><p class="wl-lbl">More work</p><div class="wl-grid"><article class="wl-mc" id="wl-m1"><div class="wl-mimg" style="background:#E8E6EE"><img src="list-still-q5.webp" alt="" loading="lazy"></div><p class="wl-mtag">Sensitivity · Concept</p><h4>Does it need me now, or can it wait?</h4><p class="wl-md">An agent’s findings ranked by what’s at stake, not by confidence: stay quiet, hint, or interrupt.</p><div class="wl-macts"><a class="wl-btn sm" href="sensitivity.html">See the UI samples</a><button type="button" class="ex-btn wl-peek" data-open="wv" data-ex="sensitivity" aria-label="Sneak peek: play a short narrated video"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><span>Sneak peek</span></button></div></article><article class="wl-mc" id="wl-m2"><div class="wl-mimg" style="background:#E3E8EA"><img src="list-still-q3.webp" alt="" loading="lazy"></div><p class="wl-mtag">Lineage · In development</p><h4>Is this information still true today?</h4><p class="wl-md">Read a clause as it stands today, with every change marked by date and source.</p><div class="wl-macts"><button type="button" class="ex-btn wl-peek" data-open="wv" data-ex="lineage" aria-label="Sneak peek: play a short narrated video"><svg width="12" height="12" viewBox="0 0 14 14" aria-hidden="true"><path d="M4 2.6v8.8c0 .5.5.8.9.5l6.6-4.4c.4-.3.4-.8 0-1L4.9 2.1c-.4-.3-.9 0-.9.5Z" fill="currentColor"/></svg><span>Sneak peek</span></button><span class="wl-off">Not public yet</span></div></article><article class="wl-mc" id="wl-m3"><div class="wl-mimg" style="background:#EAE8DF"><img src="curiofinds-mascot-poster.webp" alt="" loading="lazy"></div><p class="wl-mtag">Curiofinds · Side project</p><h4>Can AI write content people can trust?</h4><p class="wl-md">Curiofinds turns articles into small, source-backed ideas.</p><div class="wl-macts"><a class="wl-btn sm" href="curiofinds-story.html">The full story &rarr;</a><a class="wl-vis" href="https://getcuriofinds.com/about" target="_blank" rel="noopener">Visit Curiofinds ↗</a></div></article></div></section></section>
     <section class="wk-rest" aria-label="Before Sirion">
 <div class="wk-role"><p class="wk-meta has-lg"><span class="wk-lg" aria-hidden="true"><i>A</i><img src="logos/airtel.webp" alt="" loading="lazy" onerror="this.remove()"></span><span>Bharti Airtel &middot; UX Designer &middot; 2019 &ndash; 2021</span></p>
-<p>Airtel Thanks, an app with over <b class="hl">96 million users</b> by 2021. I redesigned help and support, used by more than <b class="hl">3 million people a day</b>, around what people were most likely calling about, instead of a menu. One issue alone was driving over <b class="hl">four million calls</b>. Call volume went <b class="hl">down 9%</b> and daily engagement went <b class="hl">up 15%</b>.</p></div>
+<p><span class="pb">Airtel Thanks, an app with over <b class="hl">96 million users</b> by 2021. I redesigned help and support, used by more than <b class="hl">3 million people a day</b>, around what people were most likely calling about, instead of a menu.</span> <span class="pb">One issue alone was driving over <b class="hl">four million calls</b>. Call volume went <b class="hl">down 9%</b> and daily engagement went <b class="hl">up 15%</b>.</span></p></div>
 <div class="wk-role"><p class="wk-meta">Earlier &middot; 2013 &ndash; 2019</p>
 <ul class="wk-list wk-rows"><li><span class="wk-lg" aria-hidden="true"><i>TM</i></span><span class="wk-who"><b>Think Matra</b><span>UI/UX Designer</span></span><span class="wk-chips"><span class="chip c-design">Design</span><span class="chip c-when">Aug &ndash; Nov 2019</span></span></li><li><span class="wk-lg" aria-hidden="true"><i>GP</i><img src="logos/gpts.webp" alt="" loading="lazy" onerror="this.remove()"></span><span class="wk-who"><b>Great Place to Study</b><span>Senior Creative UI Designer</span></span><span class="wk-chips"><span class="chip c-design">Design</span><span class="chip c-when">Nov 2018 &ndash; Jul 2019</span></span></li><li><span class="wk-lg" aria-hidden="true"><i>Z</i></span><span class="wk-who"><b><a href="zhero.html">Zhero Denim</a></b><span>Co-founder and Creative Director &middot; <a class="wk-story" href="zhero.html">the story &rarr;</a></span></span><span class="wk-chips"><span class="chip c-founder">Founder</span><span class="chip c-when">Feb 2017 &ndash; Oct 2018</span></span></li><li><span class="wk-lg" aria-hidden="true"><i>LC</i><img src="logos/leecooper.webp" alt="" loading="lazy" onerror="this.remove()"></span><span class="wk-who"><b>Lee Cooper</b><span>Graphic and Product Designer</span></span><span class="wk-chips"><span class="chip c-design">Design</span><span class="chip c-when">Jun 2013 &ndash; Feb 2017</span></span></li></ul></div>
 <div class="wk-role"><p class="wk-meta">Education and recognition</p>
@@ -6593,6 +6637,6 @@ html body nav.menu,html body nav.site-menu,html body header#nav nav,html body na
 /* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
 html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
 </style>
-<script defer id="curio-js" src="curio.js?v=3a20a26c"></script>
+<script defer id="curio-js" src="curio.js?v=08a8a272"></script>
 </body>
 </html>

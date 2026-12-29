@@ -2292,8 +2292,25 @@ html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !importa
 </style><style id="mark-scroll">/* below 1200px wide the fixed logo sat on top of the text while scrolling: let it scroll away */
 @media(max-width:1199px){html body a.mark,html body a.site-mark,html body header#nav a.mark{position:absolute !important}}
 </style>
+<style id="mob-css">/* phones: one top bar on every page, and more room */
+.mbar{display:none}
+@media(max-width:760px){
+html{scroll-padding-top:88px}
+html body>header.mbar{display:flex !important;position:fixed !important;top:0;left:0;right:0;z-index:50;height:61px;box-sizing:border-box;align-items:center;justify-content:space-between;padding:0 20px;margin:0;background:rgba(239,239,236,.97);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #E1E1DC;text-align:left}
+html body>header.mbar .mbar-a{display:flex;align-items:center;gap:10px;color:#191A18;text-decoration:none;font:500 16px/1 'Inter',sans-serif;letter-spacing:0}
+html body>header.mbar .mbar-a i{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#191A18;color:#F7F7F5;font:500 18px/1 'Poppins',sans-serif;font-style:normal}
+html body>header.mbar nav{display:flex;gap:18px;position:static;margin:0;padding:0}
+html body>header.mbar nav a{padding:10px 0;margin:0;font:400 15.5px/22px 'Inter',sans-serif;letter-spacing:0;color:#5F625C;text-decoration:none}
+html body>header.mbar nav a[aria-current]{color:#191A18;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:7px}
+html body>header.mbar a:focus-visible{outline:2px solid #2F5D46;outline-offset:3px;border-radius:4px}
+html body a.mark.mark.mark,html body a.site-mark,html body nav.menu,html body nav.sn-page,html body header#nav,html body .site-nav{display:none !important}
+
+html body{padding-top:97px !important}
+}
+</style>
 </head>
 <body>
+<header class="mbar"><a class="mbar-a" href="index.html" aria-label="Amrit Kumar, home"><i aria-hidden="true">a</i>Amrit</a><nav aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav></header>
 <script>
 /* ── A phone's address bar is not a resize ──────────────────────────────────
    Everything below that listens for resize is asking one question: how much
