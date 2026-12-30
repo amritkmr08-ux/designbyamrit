@@ -166,6 +166,7 @@ var DEAD = 78, LAG = 0.5, TOP_SPEED = 950, REST = 520;
 function walking() { return FOLLOW && mounted && !compact() && !off() && !S.open && !drag && !S.small && !S.away && !jumping && S.phase !== 'typing'; }
 function nearCurio() { if (ptr.y === null || lastScroll > ptr.at || (fol.tx !== null && Math.abs(fol.tx - S.x) > 14)) return false; var l = S.x - 44, r = S.x + 132; if (S.side === 'right') r = 1e9; else l = -1e9; return ptr.x > l && ptr.x < r && Math.abs(ptr.y - (S.y + 44)) < 150; }
 function damp(cur, to, vel, dt) { var om = 2 / LAG, x = om * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), ch = Math.max(-TOP_SPEED * LAG, Math.min(TOP_SPEED * LAG, cur - to)), t0 = cur - ch, tmp = (vel + om * ch) * dt; return [t0 + (ch + tmp) * ex, (vel - om * tmp) * ex]; }
+var placed = false;
 function walkFrame(ts) {
   w.requestAnimationFrame(walkFrame);
   var dt = Math.min(0.05, (ts - (fol.last || ts)) / 1000); fol.last = ts; if (!dt || !mounted || compact()) return;
@@ -182,6 +183,7 @@ function walkFrame(ts) {
   if (now - lastScroll > 260 && !nearCurio() && (Math.abs(ptr.fy - fol.aimY) > 18 || fol.aimS !== w.scrollY)) { fol.aimY = ptr.fy; fol.aimS = w.scrollY; aiming = true; sync(); aiming = false; }
   else if (now - lastScroll > 1000 && fol.again !== w.scrollY && !nearCurio()) { fol.again = w.scrollY; onNow.at = ''; boxesCache = null; aiming = true; sync(); aiming = false; }
   if (fol.tx === null) return;
+  if (!placed) { placed = true; S.x = fol.tx; S.y = fol.ty; fol.vx = fol.vy = 0; fol.go = false; btn.style.left = px(S.x, 'x'); btn.style.top = px(S.y, 'y'); btn.style.transition = 'opacity .5s ease'; btn.style.opacity = '1'; return; }
   var stay = nearCurio(), ty = stay ? S.y : fol.ty, gap = Math.abs(ty - S.y), gx = Math.abs(fol.tx - S.x);
   if (!fol.go) { if (gap > DEAD || gx > 8 || (gap > 3 && fol.must)) { if (!fol.far) fol.far = now; if (now - fol.far > 130) fol.go = true; } else fol.far = 0; }
   if (!fol.go) return;
@@ -192,6 +194,37 @@ function walkFrame(ts) {
   btn.style.transition = 'opacity .3s ease'; btn.style.left = px(S.x, 'x'); btn.style.top = px(S.y, 'y');
 }
 var aiming = false;
+/* how tall the card will be with the answer about to be given: laid out once, out of sight, and measured */
+var planText = '', tallAt = {};
+function tallNow(cw) {
+  var dq = deeper(S.ctx), key = cw + '|' + planText + '|' + (dq ? dq.item.q : ''); if (tallAt[key]) return tallAt[key];
+  var m = card.cloneNode(true), q = function (c) { return m.querySelector(c); }, h; m.hidden = false; m.removeAttribute('id');
+  m.style.cssText = 'left:0;top:0;visibility:hidden;pointer-events:none;animation:none;width:' + (cw / cal.k) + 'px'; m.classList.toggle('curio-narrow', cw < 290); m.classList.toggle('curio-tight', cw <= 256);
+  q('.curio-text').style.display = ''; q('.curio-text>span').textContent = planText; q('.curio-text').classList.remove('curio-going');
+  ['.curio-caret', '.curio-sr', '.curio-note', '.curio-exp', '.curio-sum', '.curio-ask', '.curio-ok', '.curio-back', '.curio-rowswrap'].forEach(function (c) { if (q(c)) q(c).style.display = 'none'; });
+  Array.prototype.forEach.call(m.querySelectorAll('.curio-no'), function (e) { e.style.display = e.classList.contains('curio-more') ? '' : 'none'; });
+  q('.curio-offer').style.display = ''; q('.curio-offer').classList.add('curio-told'); q('.curio-more').textContent = 'Want to know more?';
+  q('.curio-deep').style.display = dq ? '' : 'none'; if (dq) q('.curio-deep').firstChild.textContent = dq.item.q;
+  root.appendChild(m); h = m.getBoundingClientRect().height; m.remove(); tallAt[key] = h; return h;
+}
+/* speaking: Curio stays in its own column and the card opens towards the words, where the room is. Null when no height has room for both */
+function ownSpot(yT, loose) {
+  var vw = VW(), vh = VH(), right = S.home === 'right', x = place(yT, S.home).x, best = null, c, cw, H, yy, k, xs, tp, cost, ball, cv, full;
+  if (corner()) return null;
+  var b = boxes().filter(function (r) { return r.right - r.left > 3 && r.bottom - r.top > 3; });
+  /* how much of a place lies on pictures. 9: on words, or off the screen. Loose: when no height is quite clear, a picture may be covered a little, words never */
+  function on(q) { var m = 0, i; if (q.left < 6 || q.right > vw - 6 || q.top < 8 || q.bottom > vh - 8) return 9; for (i = 0; i < b.length; i++) if (hit(q, b[i])) { if (!loose || b[i].tx || b[i].tap || b[i].fx) return 9; m = Math.max(m, over(q, b[i]) / ((q.right - q.left) * (q.bottom - q.top))); } return m; }
+  for (c = 0; c < 3; c++) {
+    cw = [300, 264, 244][c]; H = planText ? tallNow(cw) + 6 : planLen ? tallOf(cw) : S.open && !card.hidden ? Math.max(170, card.getBoundingClientRect().height + 6) : 170;
+    for (yy = 84; yy <= vh - 108; yy += 12) {
+      cost = Math.abs(yy - yT) + c * 24; if (best && cost >= best.cost) continue;
+      ball = on(boxAt(x + 1, yy - 4, 87, 98)); if (ball > 0.5) continue;
+      xs = [[right ? x + 96 : x - cw - 8, 'side', false], [right ? x - cw - 8 : x + 96, 'side', true], [right ? Math.min(x, vw - cw - 8) : Math.max(8, x + 88 - cw), 'stack', false]];
+      for (k = 0; k < 3; k++) { tp = xs[k][1] === 'side' ? [yy - 6, yy + 94 - H] : [yy + 96, yy - 8 - H]; cv = Math.min(on(boxAt(xs[k][0] - 4, tp[0] - 2, cw + 8, H + 4)), on(boxAt(xs[k][0] - 4, tp[1] - 2, cw + 8, H + 4))); if (cv > 0.3) continue; full = cost + k + (cv + ball) * 700; if (best && full >= best.cost) continue; best = { cost: full, x: x, y: yy, layout: xs[k][1], inward: xs[k][2], cw: cw, cover: cv }; if (!cv) break; }
+    }
+  }
+  return best;
+}
 /* nowhere quite clear: the height where Curio itself covers least. Words count twenty times as much as pictures */
 function leastWalk(x, yT) {
   var b = boxes(), best = null, yy, i, c, r;
@@ -291,7 +324,7 @@ var turnBtn = el('button', 'curio-no curio-turn', 'More questions'); turnBtn.typ
 foot.appendChild(browseBtn); foot.appendChild(turnBtn); rowsWrap.appendChild(foot); panel.appendChild(rowsWrap);
 root.appendChild(card);
 var btn = el('button', 'curio-btn'); btn.type = 'button'; btn.setAttribute('aria-label', 'Curio, Amrit\u2019s agent. Press to ask it about this page.'); btn.setAttribute('aria-expanded', 'false');
-var hintEl = el('span', 'curio-hint'); hintEl.setAttribute('aria-hidden', 'true'); btn.appendChild(hintEl);
+btn.style.opacity = '0'; var hintEl = el('span', 'curio-hint'); hintEl.setAttribute('aria-hidden', 'true'); btn.appendChild(hintEl);
 var bob = el('span', 'curio-body curio-bob'); var ball = el('span', 'curio-ball'); ball.setAttribute('aria-hidden', 'true'); var img = el('img'); img.alt = ''; img.draggable = false; img.src = IMG; var face = el('span', 'curio-face'); face.appendChild(img); var eyeL = el('i', 'curio-eye curio-eye-l'), eyeR = el('i', 'curio-eye curio-eye-r'); face.appendChild(eyeL); face.appendChild(eyeR); bob.appendChild(face); bob.appendChild(ball);
 /* the small shadow on the ground: it stays put while Curio floats above it */
 var shade = el('span', 'curio-shade'); shade.setAttribute('aria-hidden', 'true'); btn.appendChild(shade); btn.appendChild(bob);
@@ -760,17 +793,19 @@ function sync(force) {
   else {
     /* other pages: the margin beside the words being shown, else the page's usual margin, else the opposite one
        (a chapter rail may have taken one of them) */
-    var tries = [side, S.home, S.home === 'right' ? 'left' : 'right'], found = false, tried = {};
+    var tries = FOLLOW ? [S.home] : [side, S.home, S.home === 'right' ? 'left' : 'right'], os1 = FOLLOW && S.open ? ownSpot(yT) : null, found = !!os1, tried = {};
+    if (os1) { side = S.home; t = os1; }
     for (var ti = 0; ti < tries.length && !found; ti++) {
       var s2 = tries[ti]; if (tried[s2]) continue; tried[s2] = true;
       var t2 = place(yT, s2); if (t2.layout === 'corner' || t2.edge) continue;
       var c2 = clearY(t2.x, t2.y, t2, s2); if (c2 === null) continue;
       side = s2; t = t2; t.y = c2; found = true;
     }
-    var ns = found ? null : nearSpot(yT);
+    var os2 = FOLLOW && S.open && !found ? ownSpot(yT, true) : null, ns = found || (os2 && os2.cover < 0.16) ? null : nearSpot(yT); if (ns) os2 = null;
+    if (os2) { side = S.home; t = os2; cover = os2.cover; found = true; }
     if (ns) { side = 'right'; t = ns; }
     else if (!found) { side = S.home; t = place(yT, side); if (t.layout !== 'corner') { ly = leastY(t, side); t.y = ly.y; cover = ly.cover; tightSpot = true;
-      var fs = ly.cover > 0.004 || textUnder(boxAt(t.x + 10, t.y + 6, 68, 76)) > 60 ? farSpot(yT) : null; if (fs) { side = 'left'; t = fs; cover = 0; tightSpot = false; }
+      var fs = (ly.cover > 0.004 || textUnder(boxAt(t.x + 10, t.y + 6, 68, 76)) > 60) ? farSpot(yT) : null; if (fs) { side = 'left'; t = fs; cover = 0; tightSpot = false; }
       /* nowhere clear at all: the narrower card, if that covers less */
       else if (ly.cover > 0.004 && t.cw > 244) { var t9 = { x: t.x, y: t.y, cw: 244, tight: true, edge: true, layout: t.layout }, l9 = leastY(t9, side); if (l9.cover < ly.cover) { t.cw = 244; t.y = l9.y; cover = l9.cover; } } } }
   }
@@ -778,7 +813,7 @@ function sync(force) {
   patch.away = away; patch.edge = tightSpot; patch.cover = cover;
   if (away) { patch.open = false; patch.pinned = false; patch.hint = false; patch.nudge = false; patch.think = false; clearTimeout(T.hintIn); clearTimeout(T.fade); clearInterval(T.typing); if (S.phase === 'typing') patch.phase = 'ready'; }
   var crossing = side !== S.side && !reduce && t.layout !== 'corner' && S.layout !== 'corner' && S.open;
-  patch.lift = t.lift || 0; patch.layout = t.layout; patch.beside = !!t.beside; patch.side = side; patch.cw = t.cw || 300;
+  patch.lift = t.lift || 0; patch.layout = t.layout; patch.beside = !!t.beside; patch.inward = !!t.inward; patch.side = side; patch.cw = t.cw || 300;
   if (walk) { fol.tx = t.x; fol.ty = t.y; fol.must = !free(boxAt(S.x - 2, S.y - 4, 92, 96)); patch.flying = false; patch.crossing = false; }
   else if (Math.abs(t.x - S.x) > 6 || Math.abs(t.y - S.y) > 6) {
     patch.x = t.x; patch.y = t.y; patch.flying = !reduce && !compact(); patch.fly = Math.round(Math.min(hurry ? 1000 : 1600, (hurry ? 420 : 620) + Math.sqrt((t.x - S.x) * (t.x - S.x) + (t.y - S.y) * (t.y - S.y)) * 1.15));
@@ -977,7 +1012,8 @@ function roomAt(all, by, top) {
   var vh = VH(), keep = hlRange, c, yT = top - by - 30; hlRange = null;
   boxesCache = []; all.forEach(function (r) { var k = r.fx ? 0 : by, t = r.top - k, b = r.bottom - k; if (b > -40 && t < vh + 40) boxesCache.push({ left: r.left, right: r.right, top: t, bottom: b, fx: r.fx, tx: r.tx, tap: r.tap }); });
   var t = place(yT, S.home);
-  if (t.layout === 'corner' || (!t.edge && clearY(t.x, t.y, t, S.home) !== null) || nearSpot(yT)) c = 0;
+  if ((FOLLOW && ownSpot(yT)) || t.layout === 'corner' || (!t.edge && clearY(t.x, t.y, t, S.home) !== null) || nearSpot(yT)) c = 0;
+  else if (FOLLOW) { var lo = ownSpot(yT, true); c = lo ? lo.cover : farSpot(yT) ? 0.05 : 1; }
   else { c = leastY(t, S.home).cover; if (c > 0.004 && farSpot(yT)) c = 0; }
   boxesCache = null; hlRange = keep; return c;
 }
@@ -1044,7 +1080,7 @@ function run(sec, st, prefix) {
   var at = range && !HOME ? secOf(range) || sec : sec; offered[at] = true;
   if (range) setMark(range, at, more); else clearMark();
   hold = false;
-  planLen = text && text.length > 60 ? text.length : 0; planMore = joined(sec, st) ? 60 : deeper(sec) && !st.go ? 46 : 0;
+  planLen = text && text.length > 60 ? text.length : 0; planText = st.exp ? '' : text || ''; planMore = joined(sec, st) ? 60 : deeper(sec) && !st.go ? 46 : 0;
   set({ prog: prog, pinned: true, think: !reduce });
   lead(st.scrollTo ? null : range, function (there) { arrive(at, there, say); });
   if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
@@ -1183,7 +1219,7 @@ function vanish(how) {
   hold = false;
   var patch = { open: false, pinned: false, nudge: false, think: false, auto: false };
   if (S.phase === 'typing') { patch.phase = 'ready'; patch.typed = S.full; }
-  planLen = 0; hov.c = false; set(patch);
+  planLen = 0; planText = ''; hov.c = false; set(patch);
   if (how === 'slow' && compact()) later('hintIn', function () { showHint(); }, reduce ? 0 : 2300);
 }
 /* the visitor touched Curio: it may speak up by itself again */
@@ -1719,7 +1755,7 @@ function askMore(ctx, m) {
   var at = range && !HOME ? secOf(range) || m.sec || ctx : ctx;
   /* Curio is pointing at the words, so it does not also need to say where they are */
   var note = (range && !HOME) || !it.from ? '' : (HOME || /page$|study$/.test(it.from) ? 'From ' + (/^the /.test(it.from) ? '' : 'the ') + it.from + '.' : 'From \u201c' + it.from + '\u201d.');
-  planLen = text.length > 60 ? text.length : 0; planMore = deeper(at) ? 46 : 0;
+  planLen = text.length > 60 ? text.length : 0; planText = text; planMore = deeper(at) ? 46 : 0;
   function say() { type(text, 'answer', note); }
   clearTimeout(T.say); hold = false; if (ctx) offered[ctx] = true; if (at) offered[at] = true;
   going(it.q);
@@ -1792,7 +1828,7 @@ function tellSum(x, label) {
   later('okT', function () {
     sumEl.textContent = ''; x.rows.forEach(function (r) { var g = el('div'); g.appendChild(el('dt', null, r[0])); g.appendChild(el('dd', null, r[1])); sumEl.appendChild(g); });
     function tall(cw) { var nar = cw < 290; return x.rows.reduce(function (t, r) { return t + (nar ? 8 : 26) + Math.ceil((r[1].length + (nar ? r[0].length + 2 : 0)) * 7.2 / (cw - 38)) * (nar ? 19 : 20); }, 0); }
-    planLen = 24; planMore = tall(Math.min(S.cw, 280)); syncNow(); planMore = tall(S.cw) - 46;
+    planText = ''; planLen = 24; planMore = tall(Math.min(S.cw, 280)); syncNow(); planMore = tall(S.cw) - 46;
     later('say', function () { type(x.name.charAt(0).toUpperCase() + x.name.slice(1) + ' in short', 'sum'); }, reduce ? 0 : S.flying ? Math.min(760, S.fly * 0.8) : 160);
   }, reduce ? 0 : human(480));
 }
@@ -1829,7 +1865,7 @@ function render() {
   var glide = (S.fly / 1000) + 's cubic-bezier(.45,.05,.2,1)';
   btn.style.transition = cmp ? '' : (S.flying ? 'left ' + glide + ', top ' + glide + ', opacity .3s ease' : 'opacity .3s ease');
   btn.style.cursor = cmp ? 'pointer' : (S.dragging ? 'grabbing' : 'grab');
-  btn.style.opacity = S.away ? '0' : '1'; btn.style.pointerEvents = S.away ? 'none' : 'auto'; btn.tabIndex = S.away ? -1 : 0;
+  btn.style.opacity = S.away || (!placed && walking()) ? '0' : '1'; btn.style.pointerEvents = S.away ? 'none' : 'auto'; btn.tabIndex = S.away ? -1 : 0;
   btn.setAttribute('aria-expanded', S.open ? 'true' : 'false');
   bob.className = 'curio-body' + ((S.dragging || S.flying) ? '' : ' curio-bob') + (S.think ? ' curio-think' : '') + (size === 64 ? ' curio-sm' : '');
   btn.classList.toggle('curio-watch', !!(HOME && playing() && !cmp && !S.open)); btn.classList.toggle('curio-watch-right', S.side === 'left');
@@ -1886,7 +1922,7 @@ function render() {
     /* places to try, best first. Each is [x, edge, kind]: kind 0 = the card's top sits at edge, kind 1 = its bottom does */
     var low = S.y > vh * 0.5, rightSide = (S.side === 'right' || S.beside), cands = [], xs, es, a, c2;
     if (S.dragging) { xs = [S.x + 396 <= vw - 12 ? S.x + 96 : S.x - 308]; es = low ? [[S.y + 94, 1], [S.y - 6, 0]] : [[S.y - 6, 0], [S.y + 94, 1]]; }
-    else if (S.layout === 'side') { xs = [rightSide ? S.x + 96 : S.x - cw - 8]; es = low ? [[S.y + 94, 1], [S.y - 6, 0]] : [[S.y - 6, 0], [S.y + 94, 1]]; }
+    else if (S.layout === 'side') { xs = [rightSide !== !!S.inward ? S.x + 96 : S.x - cw - 8]; es = low ? [[S.y + 94, 1], [S.y - 6, 0]] : [[S.y - 6, 0], [S.y + 94, 1]]; }
     else if (S.layout === 'stack') { xs = rightSide ? [S.x, vw - cw - 8] : [S.x + 88 - cw, 8]; es = low ? [[S.y - 8, 1], [S.y + 96, 0]] : [[S.y + 96, 0], [S.y - 8, 1]]; }
     else { xs = [vw - cw - 8]; es = [[S.y + 16, 1]]; }
     for (a = 0; a < xs.length; a++) for (c2 = 0; c2 < es.length; c2++) cands.push([Math.min(Math.max(8, xs[a]), Math.max(8, vw - cw - 8)), es[c2][0], es[c2][1]]);
@@ -2092,7 +2128,7 @@ function askPart(b, y, wait, all) {
     if (f.how === 'own') { give(f.it); return; }
     if (f.sec && f.sec !== S.ctx) syncNow(f.sec);
     if (f.how === 'part') {
-      var rg = d.createRange(); rg.selectNodeContents(b); ptRows = null; if (f.sec) offered[f.sec] = true; going('What does this part say?'); planLen = f.say.length > 60 ? f.say.length : 0; planMore = deeper(f.sec) ? 46 : 0;
+      var rg = d.createRange(); rg.selectNodeContents(b); ptRows = null; if (f.sec) offered[f.sec] = true; going('What does this part say?'); planLen = f.say.length > 60 ? f.say.length : 0; planText = f.say; planMore = deeper(f.sec) ? 46 : 0;
       later('okT', function () { setMark(rg, f.sec, null, true); lead(rg, function (there) { arrive(f.sec, there, function () { type(f.say, 'answer'); }); }); }, reduce ? 0 : human(480)); return;
     }
     /* honest: nothing about exactly this part, only about what is near it */
@@ -2228,7 +2264,7 @@ function mount() {
   render();
 }
 /* for the test scripts only: nothing on the site sets this */
-if (w.__curioTest === true) w.__curioTest = { S: S, ptr: ptr, fol: fol, on: onNow, SEC: SEC, ORDER: ORDER, STEPS: STEPS, MORE: MORE, far: farSpot, least: leastY, spots: function () { return spots; }, near: nearAsk, find: ptFind, cir: cir, cfind: cirFind, items: ptItems, sel: sel, sum: sumFor, tip: function () { return [tipSaid, tipEnd]; }, cards: function () { return cards().map(function (c) { return c.head + ': ' + c.rows.map(function (r) { return r.label; }).join(' / '); }); }, plan: function () { return [planLen, planMore, tallOf(244)]; }, AUTO: AUTO, col: colRect, mark: function (k, st) { return markFor(k, st); }, boxes: function () { boxesCache = null; return boxes(); } };
+if (w.__curioTest === true) w.__curioTest = { S: S, ptr: ptr, fol: fol, on: onNow, own: ownSpot, near1: nearSpot, SEC: SEC, ORDER: ORDER, STEPS: STEPS, MORE: MORE, far: farSpot, least: leastY, spots: function () { return spots; }, near: nearAsk, find: ptFind, cir: cir, cfind: cirFind, items: ptItems, sel: sel, sum: sumFor, tip: function () { return [tipSaid, tipEnd]; }, cards: function () { return cards().map(function (c) { return c.head + ': ' + c.rows.map(function (r) { return r.label; }).join(' / '); }); }, plan: function () { return [planLen, planMore, tallOf(244)]; }, AUTO: AUTO, col: colRect, mark: function (k, st) { return markFor(k, st); }, boxes: function () { boxesCache = null; return boxes(); } };
 if (HOME) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount(); }
 else {
   /* other pages are read once they have finished loading (or after 4 seconds, whichever comes first), so nothing is missed */
