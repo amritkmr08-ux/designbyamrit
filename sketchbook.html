@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script id="vt-quiet">/* a page change that the browser cuts short is not an error */
+['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){if(p)p.catch(function(){})})})});</script>
+
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <!-- Google Analytics (GA4), only after the visitor says yes. Nothing loads and no cookie is set until then -->
@@ -160,7 +163,7 @@ html body nav.sn-menu.sn-page.has-rail{display:none !important}
 html body aside.rail .rail-in{position:relative !important}
 html body nav.sn-menu.sn-rail{display:flex !important;position:absolute !important;top:50% !important;right:20px !important;transform:translateY(-50%)}
 }
-</style><link rel="stylesheet" id="curio-css" href="curio.css?v=23d27335">
+</style><link rel="stylesheet" id="curio-css" href="curio.css?v=ddd84c0c">
 <style id="mob-css">/* phones: one top bar on every page, and more room */
 .mbar{display:none}
 @media(max-width:760px){
@@ -177,6 +180,7 @@ html body a.mark.mark.mark,html body a.site-mark,html body nav.menu,html body na
 html body main.col{padding-top:61px !important}
 }
 </style>
+<style id="eng-css">@media(min-width:761px){html body a.site-mark{position:absolute !important}}</style>
 </head>
 <body>
 <header class="mbar"><a class="mbar-a" href="index.html" aria-label="Amrit Kumar, home"><i aria-hidden="true">a</i>Amrit</a><nav aria-label="Main"><a href="work.html">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav></header>
@@ -331,6 +335,6 @@ html body a.mark:not(aside.rail a.mark),html body a.site-mark,html body header#n
 html body nav.menu,html body nav.site-menu,html body header#nav nav,html body nav.sn-menu:not(.sn-rail){right:max(calc(24px*var(--nz,1)),calc(50% - 590px*var(--nz,1))) !important;left:auto !important}
 }
 </style>
-<script defer id="curio-js" src="curio.js?v=23d27335"></script>
+<script defer id="curio-js" src="curio.js?v=ddd84c0c"></script>
 </body>
 </html>

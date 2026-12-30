@@ -1,5 +1,8 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<html lang="en"><head>
+<script id="vt-quiet">/* a page change that the browser cuts short is not an error */
+['pageswap','pagereveal'].forEach(function(n){addEventListener(n,function(e){var v=e.viewTransition;if(v)[v.ready,v.finished,v.updateCallbackDone].forEach(function(p){if(p)p.catch(function(){})})})});</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Curiofinds · Amrit Kumar</title>
 <meta name="description" content="Curiofinds: a discovery feed where AI turns articles into short idea cards and code checks each one against its source. How I studied the market, wrote the rules and built it with AI.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23191A18'/%3E%3Ctext x='32' y='44' font-family='Poppins,sans-serif' font-weight='500' font-size='36' fill='%23F7F7F5' text-anchor='middle'%3Ea%3C/text%3E%3C/svg%3E" />
@@ -365,7 +368,7 @@ video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !impor
 html body .zp > h2{font:500 34px/40px 'Crimson Pro',Georgia,serif !important;letter-spacing:-.01em;margin:128px 0 24px !important;padding-top:26px;position:relative}
 html body .zp > h2::before{content:'';position:absolute;left:0;top:0;width:32px;height:2px;border-radius:1px;background:#191A18}
 @media(min-width:761px){html body .zp > h2{font-size:40px !important;line-height:46px !important;margin:160px 0 28px !important;padding-top:30px}}
-</style><link rel="stylesheet" id="curio-css" href="curio.css?v=23d27335">
+</style><link rel="stylesheet" id="curio-css" href="curio.css?v=ddd84c0c">
 <style id="mob-css">/* phones: one top bar on every page, and more room */
 .mbar{display:none}
 @media(max-width:760px){
@@ -518,7 +521,7 @@ html body main.zp .meta{text-wrap:balance}
 
 <h2 id="rules">I wrote the rules before the screens</h2>
 <p>AI tools forget. Every new chat with Claude or Codex could bring back an old decision or make up a new rule. So one master page holds <b>140 rules</b>, and a shorter rulebook ranks the 8 that matter most. When two clash, the lower number wins.</p>
-<figure class="pic card"><img src="curiofinds/cf-card.webp" alt="A Curiofinds card from Explore: a drawing, the topic, the title Progressive Onboarding, a short example, the takeaway in bold and a link to the source." loading="lazy"><figcaption>A card from Explore: one idea, an example, the takeaway, and its source.</figcaption></figure>
+<figure class="pic card"><img src="curiofinds/cf-card.webp" alt="A Curiofinds card from Explore: a drawing, the topic, the title Progressive Onboarding, a short example, the takeaway in bold and a link to the source." loading="lazy" width="900" height="1147"><figcaption>A card from Explore: one idea, an example, the takeaway, and its source.</figcaption></figure>
 <ol class="rules">
 <li><span><b>Every card is true <em>Hard gate</em></b>No exact quote from the source, no card. Every number in a card must appear in that quote.</span></li>
 <li><span><b>The source is one tap away <em>Hard gate</em></b>The link opens the article at the quoted passage where the browser allows it, and the plain article where it doesn&rsquo;t.</span></li>
@@ -563,7 +566,7 @@ html body main.zp .meta{text-wrap:balance}
 </div>
 <p class="under">13 &middot; A budget, model choice and recovery around every paid step</p>
 </div>
-<figure class="pic"><img src="curiofinds/cf-explore.webp" alt="The Explore screen: search on top, today's card in the feed, Curiocast on the right and a box to paste a link or text." loading="lazy"><figcaption>Explore: today&rsquo;s card in the feed, and the box where a reader pastes a link.</figcaption></figure>
+<figure class="pic"><img src="curiofinds/cf-explore.webp" alt="The Explore screen: search on top, today's card in the feed, Curiocast on the right and a box to paste a link or text." loading="lazy" width="1372" height="883"><figcaption>Explore: today&rsquo;s card in the feed, and the box where a reader pastes a link.</figcaption></figure>
 <p>The main choice was to split the jobs. One part finds, another writes, and a separate checker reads every card against the article, because the writer can&rsquo;t grade its own work.</p>
 
 <p class="lbl">The rules, turned into tests</p>
@@ -658,17 +661,17 @@ html body main.zp .meta{text-wrap:balance}
 </div>
 </div>
 <p class="lbl">New: tag people on a card</p>
-<figure class="sheet"><img src="curiofinds/cf-tagflow.webp" alt="The tagging flow in seven steps: the card, tap Share or @, search and pick people, add a note and send, done, the Updates screen, and the email a tagged address gets"><figcaption>Pick people or type an email, add a note, send. People on Curiofinds see it in Updates; an email address gets a short email with the card.</figcaption></figure>
+<figure class="sheet"><img src="curiofinds/cf-tagflow.webp" alt="The tagging flow in seven steps: the card, tap Share or @, search and pick people, add a note and send, done, the Updates screen, and the email a tagged address gets" style="height:auto" width="1600" height="1788"><figcaption>Pick people or type an email, add a note, send. People on Curiofinds see it in Updates; an email address gets a short email with the card.</figcaption></figure>
 
 <h2 id="brand">Curio, the mascot</h2>
 <p><span class="tl3">Curious. Thoughtful. Playful.</span> Curio is the character in the films, the name behind Ask Curio, and the mark in the logo. The rest of the site stays plain and quiet, so the cards are easy to read.</p>
 <div class="tiles">
-<figure><img src="curiofinds/cf-t-cream.webp" alt="The 3D Curio mascot on cream"><figcaption>3D, on cream</figcaption></figure>
-<figure><img src="curiofinds/cf-t-green.webp" alt="The 3D Curio mascot on green"><figcaption>On green</figcaption></figure>
-<figure><img src="curiofinds/cf-t-dark.webp" alt="The 3D Curio mascot on dark"><figcaption>On dark</figcaption></figure>
-<figure><img src="curiofinds/cf-t-logo.webp" alt="The flat Curio logo"><figcaption>Flat, for the logo</figcaption></figure>
+<figure><img src="curiofinds/cf-t-cream.webp" alt="The 3D Curio mascot on cream" style="height:auto" width="480" height="480"><figcaption>3D, on cream</figcaption></figure>
+<figure><img src="curiofinds/cf-t-green.webp" alt="The 3D Curio mascot on green" style="height:auto" width="480" height="480"><figcaption>On green</figcaption></figure>
+<figure><img src="curiofinds/cf-t-dark.webp" alt="The 3D Curio mascot on dark" style="height:auto" width="480" height="480"><figcaption>On dark</figcaption></figure>
+<figure><img src="curiofinds/cf-t-logo.webp" alt="The flat Curio logo" style="height:auto" width="480" height="480"><figcaption>Flat, for the logo</figcaption></figure>
 </div>
-<figure class="posestrip"><img src="curiofinds/cf-poses2.webp" alt="Eight poses of Curio: neutral, blink-half, blink, look-left, look-up, and a three-step hop"><figcaption>Poses for animation: a blink, two looks and a three-step hop.</figcaption></figure>
+<figure class="posestrip"><img src="curiofinds/cf-poses2.webp" alt="Eight poses of Curio: neutral, blink-half, blink, look-left, look-up, and a three-step hop" style="height:auto" width="1750" height="212"><figcaption>Poses for animation: a blink, two looks and a three-step hop.</figcaption></figure>
 <p class="lbl">Colours and type</p>
 <div class="sw">
 <div><i style="background:#435C48"></i><b>Curio green</b>#435C48</div>
@@ -685,7 +688,7 @@ html body main.zp .meta{text-wrap:balance}
 <div><i style="background:#DCE8FB"></i><b>Sky</b>#DCE8FB</div>
 <div><i style="background:#F1DFE5"></i><b>Rose</b>#F1DFE5</div>
 </div>
-<div class="wm"><img src="curiofinds/cf-wordmark.webp" alt="The curiofinds wordmark"><p>Two brand colours do the work: Curio green and the orange ball. Cards rotate through six soft pastels; everything else is ink on grey. Type is Inter throughout, with Instrument Serif Italic only for &ldquo;finds&rdquo; in the wordmark.</p></div>
+<div class="wm"><img src="curiofinds/cf-wordmark.webp" alt="The curiofinds wordmark" style="height:auto" width="575" height="165"><p>Two brand colours do the work: Curio green and the orange ball. Cards rotate through six soft pastels; everything else is ink on grey. Type is Inter throughout, with Instrument Serif Italic only for &ldquo;finds&rdquo; in the wordmark.</p></div>
 
 <h2>What I learned</h2>
 <p>Here the rules mattered more than the screens. A card is only useful if it&rsquo;s true, so most of my decisions were about what a card may say and what gets checked before anyone reads it. I&rsquo;d rather show fewer cards than fill the feed with weak ones.</p>
@@ -727,5 +730,5 @@ html body nav.menu,html body nav.site-menu,html body header#nav nav,html body na
 /* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
 html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
 </style>
-<script defer id="curio-js" src="curio.js?v=23d27335"></script>
+<script defer id="curio-js" src="curio.js?v=ddd84c0c"></script>
 </body></html>

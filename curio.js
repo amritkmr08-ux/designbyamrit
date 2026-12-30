@@ -167,6 +167,7 @@ function walking() { return FOLLOW && mounted && !compact() && !off() && !S.open
 function nearCurio() { if (ptr.y === null || lastScroll > ptr.at || (fol.tx !== null && Math.abs(fol.tx - S.x) > 14)) return false; var l = S.x - 44, r = S.x + 132; if (S.side === 'right') r = 1e9; else l = -1e9; return ptr.x > l && ptr.x < r && Math.abs(ptr.y - (S.y + 44)) < 150; }
 function damp(cur, to, vel, dt) { var om = 2 / LAG, x = om * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), ch = Math.max(-TOP_SPEED * LAG, Math.min(TOP_SPEED * LAG, cur - to)), t0 = cur - ch, tmp = (vel + om * ch) * dt; return [t0 + (ch + tmp) * ex, (vel - om * tmp) * ex]; }
 var placed = false;
+function putDown() { placed = true; S.x = fol.tx; S.y = fol.ty; fol.vx = fol.vy = 0; fol.go = false; btn.style.left = px(S.x, 'x'); btn.style.top = px(S.y, 'y'); btn.style.transition = 'opacity .5s ease'; btn.style.opacity = '1'; }
 function walkFrame(ts) {
   w.requestAnimationFrame(walkFrame);
   var dt = Math.min(0.05, (ts - (fol.last || ts)) / 1000); fol.last = ts; if (!dt || !mounted || compact()) return;
@@ -183,7 +184,7 @@ function walkFrame(ts) {
   if (now - lastScroll > 260 && !nearCurio() && (Math.abs(ptr.fy - fol.aimY) > 18 || fol.aimS !== w.scrollY)) { fol.aimY = ptr.fy; fol.aimS = w.scrollY; aiming = true; sync(); aiming = false; }
   else if (now - lastScroll > 1000 && fol.again !== w.scrollY && !nearCurio()) { fol.again = w.scrollY; onNow.at = ''; boxesCache = null; aiming = true; sync(); aiming = false; }
   if (fol.tx === null) return;
-  if (!placed) { placed = true; S.x = fol.tx; S.y = fol.ty; fol.vx = fol.vy = 0; fol.go = false; btn.style.left = px(S.x, 'x'); btn.style.top = px(S.y, 'y'); btn.style.transition = 'opacity .5s ease'; btn.style.opacity = '1'; return; }
+  if (!placed) { putDown(); return; }
   var stay = nearCurio(), ty = stay ? S.y : fol.ty, gap = Math.abs(ty - S.y), gx = Math.abs(fol.tx - S.x);
   if (!fol.go) { if (gap > DEAD || gx > 8 || (gap > 3 && fol.must)) { if (!fol.far) fol.far = now; if (now - fol.far > 130) fol.go = true; } else fol.far = 0; }
   if (!fol.go) return;
@@ -193,7 +194,7 @@ function walkFrame(ts) {
   face.style.setProperty('--lean', fol.lean.toFixed(2) + 'deg');
   btn.style.transition = 'opacity .3s ease'; btn.style.left = px(S.x, 'x'); btn.style.top = px(S.y, 'y');
 }
-var aiming = false;
+var aiming = false, bornAt = 0;
 /* how tall the card will be with the answer about to be given: laid out once, out of sight, and measured */
 var planText = '', tallAt = {};
 function tallNow(cw) {
@@ -2174,9 +2175,10 @@ function mount() {
     }
     autoCol();
     /* pictures and fonts arriving change where the content ends: measure again */
+    d.addEventListener('load', function (e) { if (e.target && /^(IMG|VIDEO|IFRAME)$/i.test(e.target.tagName || '')) later('col2', function again() { if (S.open || drag) { later('col2', again, 1500); return; } var was = AUTO.col; autoCol(); boxesCache = null; if (FOLLOW && AUTO.col && was && Math.abs(AUTO.col.right - was.right) + Math.abs(AUTO.col.left - was.left) > 6) { fol.aimS = -1; onNow.at = ''; } }, 450); }, true);
     w.addEventListener('load', function () { later('col', function () { autoCol(); boxesCache = null; sync(); }, 400); });
   }
-  mounted = true; calibrate(); setTimeout(prepSpots, 1500);
+  mounted = true; bornAt = Date.now(); calibrate(); setTimeout(prepSpots, 1500);
   w.addEventListener('pointermove', cirMove, { passive: true, capture: true }); d.addEventListener('scroll', function () { if (cir.path.length) cirClear(); }, true);
   d.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse' && !compact() && !off() && !root.contains(e.target)) setTimeout(selLook, 20); }, true);
   d.addEventListener('selectionchange', function () { var g = w.getSelection(); if (sel.on && (!g || g.isCollapsed)) selDrop(); });
@@ -2235,6 +2237,7 @@ function mount() {
      At the tree that is the line about the birds; anywhere else, its question for the place */
   setInterval(function () {
     var now = Date.now();
+    if (!placed && walking() && now - bornAt > 600) { sync(); if (fol.tx !== null) putDown(); }
     /* a film or a lightbox opening (or closing) on another page: step aside (or come back) straight away */
     if ((!HOME || compact()) && !off()) { var cv = covered() || (compact() && !S.open && phoneLift() < 0); if (cv !== lastCov) { lastCov = cv; sync(); } }
     if (S.open || S.phase === 'typing' || drag || jumping || overlayOpen()) { idleFrom = now; onNow.b = null; return; }
