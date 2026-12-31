@@ -161,13 +161,20 @@ var lastEnd = 0, lastSlow = false, lastScroll = 0, landAt = 0, readUntil = 0, ov
    Curio keeps to its own column. Up and down it goes with the visitor's mouse, a little late and never in a hurry; small moves it ignores.
    When the mouse comes over to Curio it stands still, so it is easy to press. Its eyes are on the mouse all the time. */
 var FOLLOW = !reduce && !coarse && !!(w.matchMedia && w.matchMedia('(hover: hover) and (pointer: fine)').matches);
-var ptr = { x: 0, y: null, fy: 0, el: null, at: 0, still: 0, sx: 0, sy: 0 }, fol = { tx: null, ty: null, vx: 0, vy: 0, go: false, far: 0, aimY: -1e9, aimS: -1, ex: 0, ey: 0, lean: 0, last: 0 };
+var ptr = { roll: false, rx: 0, ry: 0, dc: 1e9, px: 0, py: 0, come: 0, out: false, pull: null, x: 0, y: null, fy: 0, el: null, at: 0, still: 0, sx: 0, sy: 0 }, fol = { tx: null, ty: null, vx: 0, vy: 0, go: false, far: 0, aimY: -1e9, aimS: -1, ex: 0, ey: 0, lean: 0, last: 0 };
 var DEAD = 78, LAG = 0.5, TOP_SPEED = 950, REST = 520;
 function walking() { return FOLLOW && mounted && !compact() && !off() && !S.open && !drag && !S.small && !S.away && !jumping && S.phase !== 'typing'; }
-function nearCurio() { if (ptr.y === null || lastScroll > ptr.at || (fol.tx !== null && Math.abs(fol.tx - S.x) > 14)) return false; var l = S.x - 44, r = S.x + 132; if (S.side === 'right') r = 1e9; else l = -1e9; return ptr.x > l && ptr.x < r && Math.abs(ptr.y - (S.y + 44)) < 150; }
+function nearCurio() { if (ptr.y === null || ptr.out || (ptr.roll && !onLabel()) || lastScroll > ptr.at || (fol.tx !== null && Math.abs(fol.tx - S.x) > 14)) return false; var l = S.x - 44, r = S.x + 132; if (S.side === 'right') r = 1e9; else l = -1e9; return ptr.x > l && ptr.x < r && Math.abs(ptr.y - (S.y + 44)) < 150; }
 function damp(cur, to, vel, dt) { var om = 2 / LAG, x = om * dt, ex = 1 / (1 + x + 0.48 * x * x + 0.235 * x * x * x), ch = Math.max(-TOP_SPEED * LAG, Math.min(TOP_SPEED * LAG, cur - to)), t0 = cur - ch, tmp = (vel + om * ch) * dt; return [t0 + (ch + tmp) * ex, (vel - om * tmp) * ex]; }
 var placed = false;
 function putDown() { placed = true; S.x = fol.tx; S.y = fol.ty; fol.vx = fol.vy = 0; fol.go = false; btn.style.left = px(S.x, 'x'); btn.style.top = px(S.y, 'y'); btn.style.transition = 'opacity .5s ease'; btn.style.opacity = '1'; }
+function besideTitle(b) {
+  var k = null, h, r = b.getBoundingClientRect(), y0 = eye().y; if (HOME) ORDER.forEach(function (o) { if (boxEl(o) === b) k = o; }); else k = ptFind(b, y0, false).sec;
+  h = k ? headRect(k) : null; if (k === 'tree' || k === 'top') h = null;
+  if (h && h.height && h.top > 84 && h.bottom < VH() * 0.7 && (HOME || Math.abs(r.top - h.bottom) < 420 || r.top <= h.top)) return h.top + Math.min(h.height, 60) / 2;
+  return Math.max(110, Math.min(VH() - 130, Math.max(r.top + 34, Math.min(r.bottom - 20, y0))));
+}
+function coming() { return onLabel() && Date.now() - ptr.come < 420; }
 function walkFrame(ts) {
   w.requestAnimationFrame(walkFrame);
   var dt = Math.min(0.05, (ts - (fol.last || ts)) / 1000); fol.last = ts; if (!dt || !mounted || compact()) return;
@@ -180,12 +187,12 @@ function walkFrame(ts) {
     face.style.setProperty('--ex', fol.ex.toFixed(2) + 'px'); face.style.setProperty('--ey', fol.ey.toFixed(2) + 'px');
   }
   if (!walking()) { fol.vx = fol.vy = 0; fol.go = false; fol.aimS = -1; if (fol.lean) { fol.lean = 0; face.style.setProperty('--lean', '0deg'); } return; }
-  if (ptr.y === null) ptr.fy = VH() * 0.42; else ptr.fy += (ptr.y - ptr.fy) * (1 - Math.exp(-dt / 0.15));
+  if (ptr.y === null) ptr.fy = VH() * 0.42; else ptr.fy += ((ptr.pull !== null ? ptr.pull : ptr.out || ptr.roll ? VH() * readLine : ptr.y) - ptr.fy) * (1 - Math.exp(-dt / 0.15));
   if (now - lastScroll > 260 && !nearCurio() && (Math.abs(ptr.fy - fol.aimY) > 18 || fol.aimS !== w.scrollY)) { fol.aimY = ptr.fy; fol.aimS = w.scrollY; aiming = true; sync(); aiming = false; }
   else if (now - lastScroll > 1000 && fol.again !== w.scrollY && !nearCurio()) { fol.again = w.scrollY; onNow.at = ''; boxesCache = null; aiming = true; sync(); aiming = false; }
   if (fol.tx === null) return;
   if (!placed) { putDown(); return; }
-  var stay = nearCurio(), ty = stay ? S.y : fol.ty, gap = Math.abs(ty - S.y), gx = Math.abs(fol.tx - S.x);
+  var stay = nearCurio() || coming(), ty = stay ? S.y : fol.ty, gap = Math.abs(ty - S.y), gx = Math.abs(fol.tx - S.x);
   if (!fol.go) { if (gap > DEAD || gx > 8 || (gap > 3 && fol.must)) { if (!fol.far) fol.far = now; if (now - fol.far > 130) fol.go = true; } else fol.far = 0; }
   if (!fol.go) return;
   var a = damp(S.y, ty, fol.vy, dt), b = damp(S.x, stay ? S.x : fol.tx, fol.vx, dt); S.y = a[0]; fol.vy = a[1]; S.x = b[0]; fol.vx = b[1];
@@ -236,10 +243,18 @@ function leastWalk(x, yT) {
 /* how much of a place is taken, 0 to 1. Hairlines and whole-page backgrounds do not count */
 function coverOf(r) { var b = boxes(), sum = 0, i, wd, ht; for (i = 0; i < b.length; i++) { wd = b[i].right - b[i].left; ht = b[i].bottom - b[i].top; if (wd > 3 && ht > 3 && wd < VW() * 0.92) sum = Math.max(sum, over(r, b[i])); } return sum / ((r.right - r.left) * (r.bottom - r.top)); }
 function blink() { if (!compact() && !d.hidden) { face.classList.add('curio-blink'); setTimeout(function () { face.classList.remove('curio-blink'); }, 130); } setTimeout(blink, 3200 + Math.random() * 4200); }
+var readLine = 0.42;
+function eye() {
+  var o = ptr.out || ptr.roll, e; if (!o) { e = d.elementFromPoint(ptr.x, ptr.y); o = !!e && !root.contains(e) && inBar(e); }
+  if (!o) return { x: ptr.x, y: ptr.y };
+  var c = !HOME && AUTO.col ? AUTO.col : colRect(); return { x: c ? c.left + Math.min(200, (c.right - c.left) / 2) : VW() / 2, y: VH() * readLine };
+}
+function ptrOut(e) { if (e && e.relatedTarget) return; ptr.out = true; ptr.pull = null; ptr.still = Date.now(); }
 function ptrMove(e) {
   if (e.pointerType && e.pointerType !== 'mouse') return;
   var now = Date.now(); if (ptr.y === null) ptr.fy = e.clientY;
-  ptr.x = e.clientX; ptr.y = e.clientY; ptr.at = now; ptr.el = e.target;
+  if (ptr.roll && Math.abs(e.clientX - ptr.rx) + Math.abs(e.clientY - ptr.ry) < 8) return; ptr.roll = false;
+  ptr.x = e.clientX; ptr.y = e.clientY; ptr.at = now; ptr.el = e.target; if (ptr.out) { ptr.out = false; ptr.still = now; } var dc = Math.abs(S.x + 60 - ptr.x) + Math.abs(S.y + 44 - ptr.y); if (dc < ptr.dc - 3 && Math.abs(ptr.x - ptr.px) > Math.abs(ptr.y - ptr.py) * 0.6) ptr.come = now; ptr.dc = dc; ptr.px = ptr.x; ptr.py = ptr.y; if (!coming()) ptr.pull = null;
   if (Math.abs(ptr.x - ptr.sx) + Math.abs(ptr.y - ptr.sy) > 26) { ptr.sx = ptr.x; ptr.sy = ptr.y; ptr.still = now; }
 }
 /* what the mouse is resting on, and the first question about it the visitor has not had. A question they passed over twice is not shown again */
@@ -286,8 +301,21 @@ function onward(self) {
 /* the one thing that comes next: further down this part, then the next part, then the next page. Never back up */
 var lastAsked = { sec: null, i: -1, tab: null };
 function tabOf(it) { var m = it && it.show ? /(\d+)$/.exec(it.show) : null; return m ? +m[1] : null; }
+/* "Walk me through this page": part by part, down the page. One press for each; scrolling away or closing the card ends it */
+var tour = false, SKIP = { 'tree': 1, 'film': 1, 'essays': 1 };
+function walkNext(ctx) {
+  var i = ORDER.indexOf(ctx), k, l; if (i < 0) return null;
+  if (HOME) { for (i += 1; i < ORDER.length; i++) { k = ORDER[i]; if (!SKIP[k] && boxEl(k) && boxEl(k).offsetHeight) return { q: 'Next, ' + ABOUT[k], fn: stepTo(k, 'Next, ' + ABOUT[k]) }; } return null; }
+  if (pageName() === 'work.html') { l = SUMS['work.html'].filter(function (x) { return x.at > i && x.name; })[0]; return l ? { q: 'Next, ' + l.name, fn: function () { engaged(); tour = true; hear('Next, ' + l.name); going('Next, ' + l.name + '.'); later('okT', function () { visit(ORDER[l.at], function () { tour = true; tellSum(l, l.name); }); }, reduce ? 0 : human(420)); } } : null; }
+  for (i += 1; i < ORDER.length; i++) { k = ORDER[i]; var s0 = (STEPS[k] || [])[0]; if (s0 && !s0.go && !s0.act) return { q: labelOf(s0), fn: stepTo(k, labelOf(s0)) }; }
+  return null;
+}
+function stepTo(k, label) { return function () { engaged(); jump(k, '', label); }; }
+function walkOn() { var n = walkNext(S.ctx || ORDER[0]); if (!n) return; tour = true; n.fn(); }
 function ahead(ctx) {
-  if (HOME || !ctx) return null;
+  if (!ctx) return null;
+  if (HOME) return walkNext(ctx);
+  if (tour) { var tn = walkNext(lastAsked.sec && SEC[lastAsked.sec] && pageName() !== 'work.html' ? lastAsked.sec : ctx); if (tn) return tn; }
   /* the words of an answer can be far down the page. The way on starts from the part the question belongs to, not from there */
   if (lastAsked.sec && SEC[lastAsked.sec]) ctx = lastAsked.sec;
   var st = (STEPS[ctx] || [])[0], dq;
@@ -304,60 +332,134 @@ function inBar(e) {
 /* where the mouse is, or the words nearest to it when it rests in the empty space beside or between them */
 var nigh = { k: '', e: null };
 function blockAt() {
-  var e = d.elementFromPoint(ptr.x, ptr.y), b = e && e.closest ? e.closest(BLOCKS) : null; if (b || HOME || (e && (root.contains(e) || inBar(e)))) return e;
-  var k = w.scrollY + '|' + Math.round(ptr.y / 6) + '|' + Math.round(ptr.x / 30); if (nigh.k === k) return nigh.e || e;
-  var best = null, far = 300, vh = VH(); Array.prototype.forEach.call(d.body.querySelectorAll('p,li,h1,h2,h3,h4,figure,dd'), function (x) {
+  var at = eye();
+  var e = d.elementFromPoint(at.x, at.y), b = e && e.closest ? e.closest(BLOCKS) : null; if (b || HOME || (e && (root.contains(e) || inBar(e)))) return e;
+  var k = w.scrollY + '|' + Math.round(at.y / 6) + '|' + Math.round(at.x / 30); if (nigh.k === k) return nigh.e || e;
+  var best = null, far = 900, vh = VH(); Array.prototype.forEach.call(d.body.querySelectorAll('p,li,h1,h2,h3,h4,figure,dd'), function (x) {
     var r = x.getBoundingClientRect(); if (r.width < 60 || r.height < 14 || r.bottom < 40 || r.top > vh - 20) return;
-    var gy = ptr.y < r.top ? r.top - ptr.y : ptr.y > r.bottom ? ptr.y - r.bottom : 0, gx = ptr.x < r.left ? r.left - ptr.x : ptr.x > r.right ? ptr.x - r.right : 0, m = gy + gx * 0.25;
+    var gy = at.y < r.top ? r.top - at.y : at.y > r.bottom ? at.y - r.bottom : 0, gx = at.x < r.left ? r.left - at.x : at.x > r.right ? at.x - r.right : 0, m = gy + gx * 0.25;
     if (m < far && !root.contains(x) && !inBar(x) && vis(x) && !vis(x).hid) { far = m; best = x; }
   });
   nigh = { k: k, e: best }; return best || e;
 }
 /* no question for just these words: the next one in this part, or the first of the next part. At the end of the page, the next page */
+/* the short film of a project on the Work page. Offered beside its button, until it has been opened */
+var peeked = {};
+d.addEventListener('click', function (e) { var t = e.target && e.target.closest ? e.target.closest('.wl-peek') : null; if (t) peeked[t.dataset.ex] = true; }, true);
+function peekIn(e) { var a = e && pageName() === 'work.html' && e.closest ? e.closest('.wl-p,.wl-mc') : null, k = a ? a.querySelector('.wl-peek') : null; return k && !peeked[k.dataset.ex] && k.offsetHeight ? k : null; }
+/* the small projects stand side by side: say which one */
+function peekName(k) { var m = k.closest('.wl-mc'), p = m ? /^\s*([A-Z][a-z]+)\s*\u00b7/.exec(m.textContent) : null; return p ? p[1] + ' ' : ''; }
+function openPeek(k) { return function () { engaged(); if (S.open) vanish('quick'); set({ hint: false }); k.click(); }; }
+function peekFor(b) {
+  var k = peekIn(b), r, q, g, raw; if (!k) return null; raw = '*peek:' + k.dataset.ex; if ((passedBy[raw] || 0) >= 2) return null;
+  r = k.getBoundingClientRect(); if (r.top < 64 || r.bottom > VH() - 24) return null;
+  q = b.getBoundingClientRect(); g = q.top > r.bottom ? q.top - r.bottom : r.top > q.bottom ? r.top - q.bottom : 0; if (g > (passedBy[raw] ? 150 : 300)) return null;
+  return { q: 'Shall I open the ' + peekName(k) + 'sneak peek?', raw: raw, sec: S.ctx, part: raw, fn: openPeek(k), area: function () {
+    var t = k.closest('.wl-p,.wl-mc').querySelector('h2,h3,h4'), a = t ? t.getBoundingClientRect() : r, z = k.parentElement.getBoundingClientRect();
+    return { left: Math.max(0, Math.min(a.left, z.left) - 22), right: Math.min(VW(), Math.max(a.right, z.right) + 22), top: Math.max(0, Math.max(50, a.top) - 22), bottom: Math.min(VH(), z.bottom + 22) }; } };
+}
 function pick(b) {
+  var pk = b ? peekFor(b) : null; if (pk) return pk;
   var p = pickHere(b), sec, i, l; if (p) return p;
   if (atEnd() && !HOME) { var t = way(); if (t) return { q: t.say, raw: '*way', sec: S.ctx, fn: function () { onward(); } }; }
-  sec = b ? ptFind(b, ptr.y === null ? VH() * 0.42 : ptr.y, false).sec : null; sec = sec || S.ctx; if (!sec) return null;
+  sec = b ? ptFind(b, eye().y, false).sec : null; sec = sec || S.ctx; if (!sec) return null;
   for (i = ORDER.indexOf(sec); i >= 0 && i < ORDER.length; i++) {
     l = askable(ORDER[i], ORDER[i] === sec).filter(function (x) { return !x.nav && !heard[x.label] && (passedBy[x.label] || 0) < 3; });
     if (l.length) return { q: (ORDER[i] === sec ? '' : 'Next: ') + l[0].label, raw: l[0].label, sec: sec, still: true, fn: l[0].fn };
   }
   return null;
 }
+var eyeY = 0;
 function pickHere(b) {
+  eyeY = eye().y;
   var sec = null, list, i, it; if (!b) return null;
   function ok2(q) { return q && !heard[q] && (passedBy[q] || 0) < 2; }
   if (HOME) {
     ORDER.forEach(function (k) { var e = boxEl(k); if (e && e.contains(b)) sec = k; }); if (!sec) return null;
     list = askable(sec, true).filter(function (x) { return !x.nav && ok2(x.label); }); if (!list.length) return null;
-    var own = ptFind(b, ptr.y, false), hit2 = own.how === 'own' ? list.filter(function (x) { return x.label === own.it.q; })[0] : null, x0 = hit2 || list[0];
+    var own = ptFind(b, eyeY, false), hit2 = own.how === 'own' && !ptr.roll && !ptr.out ? list.filter(function (x) { return x.label === own.it.q; })[0] : null, x0 = hit2 || list[0];
     return { q: x0.label, sec: sec, fn: function () { S.ctx = sec; x0.fn(); } };
   }
   /* over a film or a big picture: the first question about the project it belongs to */
   if (/^(FIGURE|IMG|VIDEO|CANVAS|SVG)$/i.test(b.tagName) && S.ctx) { var lm = askable(S.ctx, true).filter(function (x) { return !x.nav && ok2(x.label) && !passedBy[x.label]; })[0]; if (lm) return { q: lm.label, sec: S.ctx, fn: lm.fn }; return null; }
-  var f = ptFind(b, ptr.y, false), r = b.getBoundingClientRect();
+  var f = ptFind(b, eyeY, false), r = b.getBoundingClientRect();
+  if ((ptr.roll || ptr.out) && f.sec) { var hf = headRect(f.sec), s1 = (STEPS[f.sec] || [])[0], q1 = s1 ? labelOf(s1) : ''; if (s1 && !s1.go && !s1.act && !s1.had && hf && hf.top > 50 && hf.top < VH() * 0.7 && ok2(q1) && !passedBy[q1]) return { q: q1, sec: f.sec, fn: function () { engaged(); hear(q1); going(q1); later('okT', function () { run(f.sec, s1, ''); }, human(480)); } }; }
   if (f.how === 'own' || f.how === 'near') {
-    var c = []; ptItems().forEach(function (z) { if (!z.rg || !ok2(z.q)) return; var n = z.rg.commonAncestorContainer, l = firstLine(z.rg); if (!l) return; var inn = b.contains(n) || (n.contains(b) && z.rg.intersectsNode(b)); if (inn) c.push([Math.abs((l.top + l.bottom) / 2 - ptr.y), z]); else if (z.sec === f.sec) { var g = l.bottom < r.top ? r.top - l.bottom : l.top - r.bottom; if (g < 150) c.push([400 + g, z]); } });
+    var c = []; ptItems().forEach(function (z) { if (!z.rg || !ok2(z.q)) return; var n = z.rg.commonAncestorContainer, l = firstLine(z.rg); if (!l) return; var inn = b.contains(n) || (n.contains(b) && z.rg.intersectsNode(b)); if (inn) c.push([Math.abs((l.top + l.bottom) / 2 - eyeY), z]); else if (z.sec === f.sec) { var g = l.bottom < r.top ? r.top - l.bottom : l.top - r.bottom; if (g < 150) c.push([400 + g, z]); } });
     c.sort(function (p, q) { return p[0] - q[0]; }); it = c.length ? c[0][1] : null; if (!it) return null;
     return { q: it.q, sec: it.sec, fn: function () { engaged(); if (it.it) askMore(S.ctx, { item: it.it, key: it.key, sec: it.sec }); else { hear(it.q); going(it.q); later('okT', function () { run(it.sec, it.st, ''); }, human(480)); } } };
   }
   return null;
 }
+var labelAt = 0, toldHere = {};
+function minutes(sel) { var e = d.querySelector(sel), m = e ? /(\d+)\s*min/.exec(e.textContent) : null; return m ? m[1] : ''; }
+function stepNamed(sec, row) { return function () { var st = (STEPS[sec] || []).filter(function (x) { return x.row === row; })[0]; engaged(); S.ctx = sec; if (st) { hear(row); going(row); later('okT', function () { run(sec, st, ''); }, reduce ? 0 : human(420)); } }; }
+function press(e) { return e ? function () { engaged(); set({ hint: false }); e.click(); } : null; }
+function playIt(v) { return v ? function () { engaged(); set({ hint: false }); var p = v.play(); if (p && p.catch) p.catch(function () {}); } : null; }
+/* home: one line for each part, about something the visitor can do there */
+var TELL = {
+  'top': function () { return { q: 'Click his name. His whole career opens.', fn: press(d.getElementById('lh-name')) }; },
+  'tree': function () { return birdCount().n ? null : { q: 'You can click this tree. Birds fly out.', fn: function () { engaged(); set({ hint: false }); var i = d.querySelector('.hv-art img'), r = i.getBoundingClientRect(); i.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: w, clientX: r.left + r.width / 2, clientY: r.top + r.height * 0.35 })); } }; },
+  'work': function () { return { q: 'You can read his projects. I\u2019ll take you there.', fn: stepNamed('work', 'Open the Work page') }; },
+  'writing': function () { return { q: 'His newest essays are further down. Shall we go?', fn: stepNamed('writing', 'Show me his latest essays') }; },
+  'talks': function () { return { q: 'You can watch the concept video of this talk.', fn: stepNamed('talks', 'Show me the concept video') }; },
+  'side projects': function () { return { q: 'You can read how he made Curiofinds.', fn: stepNamed('side projects', 'Open the Curiofinds story') }; },
+  'film': function () { return { q: 'There is a short film in this picture. I can play it.', fn: stepNamed('film', 'Play the short film') }; },
+  'essays': function () { var m = minutes('#writing a.blog-card'); return { q: m ? 'The top one is a ' + m + ' min read. I can open it.' : 'I can open the newest one for you.', fn: stepNamed('essays', 'Open the newest essay') }; },
+  'curiocast': function () { var m = minutes('#curiocast .cc-ep'); return { q: m ? 'You can listen here. The first one is ' + m + ' min.' : 'You can listen here. I can press play.', fn: stepNamed('curiocast', 'Play the first episode') }; },
+  'contact': function () { return { q: 'You can open his r\u00e9sum\u00e9 from here.', fn: stepNamed('contact', 'Open his r\u00e9sum\u00e9') }; }
+};
+/* the other pages: the things on them that can be used. [page, where it is, the line, what a press does] */
+var USE = [
+  ['auto-extraction.html', '.protoframe', 'This one works. Click Accept in it yourself.', null],
+  ['about.html', '.car-p,[role="tablist"]', 'Click the three names. Each opens a part of his career.', null],
+  ['about.html', 'figure.vid', 'You can play this film here.', function (e) { return playIt(e.querySelector('video')); }],
+  ['curiofinds-story.html', '.films', 'These are short films, about 20 seconds each. Press play.', function (e) { return playIt(e.querySelector('.is-on video')); }],
+  ['curiofinds-story.html', '.usefilm', 'You can watch the real product here, in 24 seconds.', function (e) { return playIt(e.querySelector('video')); }],
+  ['sensitivity-paper.html', '.spec', function (e) { var l = e.querySelector('.lab.live'), m = l ? /\u00b7\s*(.+)$/.exec(tx(l)) : null; return m ? 'You can use this one: ' + m[1] + '.' : ''; }, null],
+  ['sketchbook.html', 'main img,figure img', 'Click a board to see it bigger.', press],
+  ['*', '.ae-listen', 'You can also listen to this page.', function (e) { return press(e.querySelector('.tb-play')); }]
+];
+function tellFor(b) {
+  var i, u, l, k, e, r, t, best, y = eye().y;
+  if (!toldHere['*walk'] && (HOME ? boxEl('top') === b : S.ctx === ORDER[0]) && walkNext(ORDER[0])) { toldHere['*walk'] = true; return { q: 'Shall I walk you through this page?', fn: function () { S.ctx = ORDER[0]; walkOn(); } }; }
+  if (HOME) { var key = null; ORDER.forEach(function (o) { if (boxEl(o) === b) key = o; }); if (!key || toldHere[key] || !TELL[key]) return null; t = TELL[key](); if (!t) return null; toldHere[key] = true; return t; }
+  for (i = 0; i < USE.length; i++) {
+    u = USE[i]; if ((u[0] !== '*' && u[0] !== pageName()) || (toldHere[u[1]] && u[1] !== '.spec')) continue;
+    l = d.querySelectorAll(u[1]); best = null;
+    for (k = 0; k < l.length; k++) { e = l[k]; r = e.getBoundingClientRect(); if (!r.height || r.bottom < 90 || r.top > VH() - 60 || toldHere[u[1] + k]) continue; var g = y < r.top ? r.top - y : y > r.bottom ? y - r.bottom : 0; if (g < 230 && (!best || g < best[1])) best = [e, g, k]; }
+    if (!best) continue; t = typeof u[2] === 'function' ? u[2](best[0]) : u[2]; if (!t) continue;
+    toldHere[u[1]] = toldHere[u[1] + best[2]] = true; return { q: t, fn: u[3] ? u[3](best[0]) : null };
+  }
+  /* nothing to use here: the short version of the project, then another question */
+  var sm = sumFor(S.ctx); if (sm && !toldHere[sm.label]) { toldHere[sm.label] = true; return { q: 'Short on time? I can sum this up.', fn: sm.fn }; }
+  if (onNow.q) { passedBy[onNow.q.raw || onNow.q.q] = 3; var p = pick(b); if (p && p.q !== onNow.q.q) return { q: p.q, fn: p.fn, plain: true }; }
+  return null;
+}
+function tellNow(t, b) {
+  var was = onNow.q, fn = t.fn || (was && was.fn) || function () { openCard(true); };
+  set({ think: true, hint: false }); S.near = null;
+  later('walkL', function () { set({ think: false }); if (S.open || onNow.b !== b) return; labelAt = Date.now(); S.near = { item: { q: t.q }, key: 'walk', tell: !t.plain, sec: S.ctx, fn: fn }; S.hintPos = null; showHint(t.q, true); clearTimeout(T.hint); if (!S.hint && was) onNow.b = null; }, 620);
+}
 function walkLabel(now) {
   if (S.hint && S.hintText !== 'Ask me' && !onLabel()) return;
-  var over = now - lastScroll > 300 && now - ptr.at > 200 ? blockAt() : ptr.el;
-  if (ptr.y === null || !over || root.contains(over) || nearCurio()) return;
+  var over = ptr.out || ptr.roll || (now - lastScroll > 300 && now - ptr.at > 200) ? blockAt() || d.body : ptr.el;
+  if (ptr.y === null || !over || root.contains(over) || nearCurio() || coming()) return;
   var b = over.closest ? over.closest(BLOCKS) : null; if (b && (inBar(b) || root.contains(b))) b = null;
   /* on the home page a whole section counts, also the space between its lines */
-  if (HOME) { var hs = null; ORDER.forEach(function (k) { var e = boxEl(k), q = e ? e.getBoundingClientRect() : null; if (q && q.height && ptr.y > q.top - 24 && ptr.y < q.bottom + 24 && ptr.x > q.left - 60 && ptr.x < q.right + 60 && (!hs || (b && e.contains(b)))) hs = e; }); b = hs; }
+if (HOME) { var hs = null, hd = 1e9, hy = eye().y; ORDER.forEach(function (k) { var e = boxEl(k), q = e ? e.getBoundingClientRect() : null; if (!q || !q.height || q.bottom < 70 || q.top > VH() - 50) return; var g = b && e.contains(b) ? -1 : hy < q.top ? q.top - hy : hy > q.bottom ? hy - q.bottom : 0; if (g < hd) { hd = g; hs = e; } }); b = hs; }
+  /* resting in the space between two parts: Curio goes over to the nearest one */
+  if (b && !ptr.roll && !ptr.out && now - Math.max(ptr.still, lastScroll) > REST) { var br2 = b.getBoundingClientRect(), y0 = eye().y, lo = Math.max(110, br2.top + 34), hi = Math.max(lo, Math.min(VH() - 130, br2.bottom - 20)); ptr.pull = y0 < lo || y0 > hi ? Math.max(lo, Math.min(hi, y0)) : ptr.out ? y0 : null; }
+  if (b && (ptr.roll || ptr.out) && now - lastScroll > REST && b !== onNow.b) ptr.pull = besideTitle(b);
   /* Curio or the page has moved: is the label still clear of the words? */
   var at = Math.round(S.y) + '@' + w.scrollY;
   if (!HOME && S.hint && S.near && (S.near.key === 'walk' || S.near.key === 'tip') && !fol.go && now - lastScroll > 320 && at !== onNow.at) { onNow.at = at; showHint(S.hintText, true); clearTimeout(T.hint); if (!S.hint) { tipEnd = 0; return; } }
-  if (tipEnd) { if (now < tipEnd && S.hint && S.hintText === TIP) return; tipEnd = 0; onNow.b = null; S.near = null; if (S.hint) set({ hint: false }); return; }
+  if (tipEnd) { if (now < tipEnd && S.hint && S.hintText === TIP && lastScroll < tipEnd - 5000) return; tipEnd = 0; onNow.b = null; S.near = null; if (S.hint) set({ hint: false }); return; }
   var rest = now - Math.max(ptr.still, lastScroll);
   /* the mouse has left the words the label is about: the label goes, after the time it takes to come over to Curio */
   if (b === onNow.b) onNow.off = 0; else if (!onNow.off) onNow.off = now;
   if (onNow.off && now - onNow.off > 700 && S.hint && onLabel() && S.near.key === 'walk') { S.near = null; onNow.b = null; onNow.q = null; set({ hint: false }); }
+  if (b && b === onNow.b && !S.think && rest > 5600 && now - labelAt > 5200 && onNow.told !== b) { onNow.told = b; var tl = tellFor(b); if (tl) { tellNow(tl, b); return; } }
   if (b !== onNow.b && rest > REST) {
     onNow.b = b; var n = b ? pick(b) : null; onNow.q = n;
     if (n && onLabel() && S.near.key === 'walk' && S.near.item.q === n.q) { S.near.fn = n.fn; return; }
@@ -366,7 +468,7 @@ function walkLabel(now) {
       S.near = { item: { q: TIP }, key: 'tip' }; S.hintPos = null; showHint(TIP, true);
       if (S.hint && S.hintText === TIP) { tipSaid = true; tipEnd = now + 5000; try { w.sessionStorage.setItem('curioTip', String((+w.sessionStorage.getItem('curioTip') || 0) + 1)); } catch (e) {} n = onNow.q = null; } else { S.near = null; tipFrom = now; n = n9; }
     }
-    if (n) { set({ think: true }); later('walkL', function () { set({ think: false }); if (S.open || onNow.q !== n) return; passedBy[n.raw || n.q] = (passedBy[n.raw || n.q] || 0) + 1; S.near = { item: { q: n.q }, key: 'walk', sec: n.sec, fn: n.fn }; S.hintPos = null; showHint(n.q, true); clearTimeout(T.hint); }, S.hint ? 420 : 380); }
+    if (n) { var born = now, seenNow = scanPart(n.part || n.sec, b, n.area ? n.area() : null); set({ think: true }); later('walkL', function () { set({ think: false }); if (S.open || onNow.q !== n) return; if (lastScroll > born) { onNow.b = null; return; } passedBy[n.raw || n.q] = (passedBy[n.raw || n.q] || 0) + 1; labelAt = Date.now(); S.near = { item: { q: n.q }, key: 'walk', sec: n.sec, fn: n.fn }; S.hintPos = null; showHint(n.q, true); clearTimeout(T.hint); }, seenNow ? 1250 : S.hint ? 420 : 380); }
   }
 }
 function human(ms) { return Math.round(ms * (0.88 + Math.random() * 0.26)); }
@@ -1056,7 +1158,10 @@ function type(text, topic, note) {
   if (reduce) { set({ open: true, small: false, auto: auto, hint: false, topic: topic, typed: text, full: text, ask: null, note: '', phase: 'typing', keepCtx: S.ctx }); done(); return; }
   set({ open: true, small: false, auto: auto, hint: false, topic: topic, typed: '', full: text, ask: null, note: '', phase: 'typing', keepCtx: S.ctx });
   var i = 0, by = text.length > 150 ? 4 : 2, rest = 0;
+  var every = auto ? 44 : 34, tick = Date.now();
   T.typing = setInterval(function () {
+    /* a busy or sleeping browser skips beats: catch up, do not crawl */
+    var gone = Date.now() - tick; tick = Date.now(); if (gone > every * 4) { rest = 0; i += by * Math.floor(gone / every); }
     if (rest > 0) { rest -= 1; return; }
     var said = text.slice(i, i + by + 1); i += by;
     if (/[.?!]\s/.test(said)) rest = 8; else if (/[,:;]\s/.test(said)) rest = 3;
@@ -1133,7 +1238,8 @@ function going(text) { clearTimeout(T.fade); clearInterval(T.typing); clearTimeo
 function arrive(sec, there, say) {
   var over = syncNow(there ? sec : null);
   if (reduce) { say(); return; }
-  later('say', say, over ? S.fly + 80 : S.flying ? Math.min(760, S.fly * 0.8) : 160);
+  var led2 = HOME && sec && S.ctx === sec && scanPart(sec, null);
+  later('say', say, Math.max(led2 ? 900 : 0, over ? S.fly + 80 : S.flying ? Math.min(760, S.fly * 0.8) : 160));
 }
 /* things Curio does for the visitor when they press OK */
 function act(st, immediate) {
@@ -1236,14 +1342,23 @@ function scanArea(key) {
   var pad = 22; a.left = Math.max(0, a.left - pad); a.right = Math.min(VW(), a.right + pad); a.top = Math.max(0, a.top - pad); a.bottom = Math.min(VH(), a.bottom + pad, a.top + 460);
   return (a.right - a.left > 60 && a.bottom - a.top > 40) ? a : null;
 }
-function scanOn(key) {
+function scanOn(key, given) {
   scanOff(); if (reduce) return;
-  var a = scanArea(key); if (!a) return;
+  var a = given || scanArea(key); if (!a) return;
   var box = el('div', 'curio-scan'), beam = el('i'), wd = a.right - a.left; box.setAttribute('aria-hidden', 'true'); box.appendChild(beam);
   box.style.left = px(a.left, 'x'); box.style.top = px(a.top, 'y'); box.style.width = (wd / cal.k) + 'px'; box.style.height = ((a.bottom - a.top) / cal.k) + 'px';
   if (S.x + 44 < (a.left + a.right) / 2) box.className += ' curio-scan-left';
   root.insertBefore(box, root.firstChild); glare = box;
   setTimeout(function () { if (glare === box) glare = null; box.remove(); }, 2300);
+}
+var scanned = {}, scanAt = 0;
+/* the first time at a part of the page: the glare over it. true when it runs */
+function scanPart(key, b, area) {
+  if (!key || scanned[key] || reduce || compact() || Date.now() - scanAt < 3200) return false;
+  var a = area || (HOME ? scanArea(key) : null), r, h;
+  if (!a && b) { r = b.getBoundingClientRect(); h = SEC[key] ? headRect(key) : null; a = { left: r.left, right: r.right, top: r.top, bottom: r.bottom }; if (h && h.height && h.bottom <= r.top + 4 && r.top - h.bottom < 200) { a.top = h.top; a.left = Math.min(a.left, h.left); a.right = Math.max(a.right, h.right); } a.left = Math.max(0, a.left - 22); a.right = Math.min(VW(), a.right + 22); a.top = Math.max(50, a.top - 22); a.bottom = Math.min(VH(), a.bottom + 22, a.top + 460); }
+  if (!a || a.right - a.left < 60 || a.bottom - a.top < 40) return false;
+  scanned[key] = true; scanAt = Date.now(); scanOn(key, a); return true;
 }
 function scanOff() { if (!glare) return; var b = glare; glare = null; b.style.opacity = '0'; setTimeout(function () { b.remove(); }, 260); }
 /* the visitor moved while Curio was thinking: drop it quietly */
@@ -1291,6 +1406,7 @@ function smoke(how) {
 }
 /* close what is open. slow: it softens and lifts away. quick and soft: a short plain fade, because the visitor is already moving */
 function vanish(how) {
+  tour = false;
   ptRows = null;
   ['typing'].forEach(function (k) { clearInterval(T[k]); });
   ['askT', 'fade', 'say', 'okT', 'hint', 'hintIn'].forEach(function (k) { clearTimeout(T[k]); });
@@ -1921,7 +2037,7 @@ function cards() {
   var ctx = S.ctx, at = Math.max(0, ORDER.indexOf(ctx)), out = [], seen = {};
   function fresh(list) { return list.filter(function (x) { if (seen[x.label]) return false; seen[x.label] = true; return true; }); }
   function deal(head, list, three) { for (var i = 0; i < list.length;) { var n = out.length >= twoFrom ? 2 : list.length - i === 4 && !three ? 4 : 3; out.push({ head: head, rows: list.slice(i, i + n) }); i += n; } }
-  if (ctx) { var mine = fresh(askable(ctx, true)), sm = sumFor(ctx); if (sm) mine.splice(sm.first ? 0 : Math.min(2, twoFrom < 1e8 ? 1 : 2, mine.length), 0, sm); deal(HOME ? 'About ' + ABOUT[ctx] : 'About this part', mine, !!sm); }
+  if (ctx) { var mine = fresh(askable(ctx, true)), sm = sumFor(ctx); if (sm) mine.splice(sm.first ? 0 : Math.min(2, twoFrom < 1e8 ? 1 : 2, mine.length), 0, sm); var pw = SEC[ctx] && SEC[ctx].el ? peekIn(SEC[ctx].el) : null; if (pw) mine.unshift({ label: 'Open the ' + peekName(pw) + 'sneak peek', fn: openPeek(pw) }); if (!tour && at === 0 && walkNext(ctx)) mine.splice(Math.min(1, mine.length), 0, { label: 'Walk me through this page', fn: walkOn }); deal(HOME ? 'About ' + ABOUT[ctx] : 'About this part', mine, !!sm); }
   var below = ORDER.slice(ctx ? at + 1 : 0), above = ctx ? ORDER.slice(0, at) : [];
   if (HOME) {
     below.forEach(function (k) { var l = fresh(askable(k, false)).slice(0, 3); if (l.length) out.push({ head: 'Next, ' + ABOUT[k], rows: l }); });
@@ -1961,7 +2077,7 @@ function render() {
   hintEl.style.display = showH ? '' : 'none'; hintEl.textContent = S.hintText;
   hintEl.style.opacity = S.hint ? '1' : '0'; hintEl.style.pointerEvents = S.hint ? 'auto' : 'none';
   var qLab = !cmp && !!S.near && S.hintText === S.near.item.q, hw = 64;
-  hintEl.classList.toggle('curio-hint-q', qLab); hintEl.classList.toggle('curio-hint-wide', qLab && S.near.key === 'tip');
+  hintEl.classList.toggle('curio-hint-q', qLab); hintEl.classList.toggle('curio-hint-wide', qLab && (S.near.key === 'tip' || !!S.near.tell));
   if (qLab && showH && hintFit !== S.hintText) { hintEl.style.width = ''; var hrg = d.createRange(), wide = 0; hrg.selectNodeContents(hintEl); lineRects(hrg).forEach(function (r) { wide = Math.max(wide, r.right - r.left); }); if (wide) { hintEl.style.width = Math.ceil(wide / cal.k + 26) + 'px'; hintFit = S.hintText; } }
   else if (!qLab && hintFit) { hintEl.style.width = ''; hintFit = ''; }
   if (qLab) hw = hintEl.getBoundingClientRect().width;
@@ -1983,9 +2099,9 @@ function render() {
     offer.style.opacity = S.think ? '.45' : '1';
     askP.style.display = showOffer ? '' : 'none'; askP.textContent = S.ask || '';
     offer.style.display = showOffer || (told && !leavingNow) ? '' : 'none'; offer.classList.toggle('curio-told', told);
-    var dq = told && !leavingNow && S.topic !== 'sum' ? ahead(S.ctx) : null; deepRow.style.display = dq ? '' : 'none'; if (dq) deepTx.textContent = dq.q;
+    var dq = told && !leavingNow && (S.topic !== 'sum' || tour) ? ahead(S.ctx) : null; deepRow.style.display = dq ? '' : 'none'; if (dq) deepTx.textContent = dq.q;
     okBtn.style.display = noBtn.style.display = told ? 'none' : ''; moreBtn.textContent = told ? 'Want to know more?' : 'Something else';
-    backBtn.style.display = told && goBack ? '' : 'none'; textP.classList.toggle('curio-going', S.topic === 'going');
+    backBtn.style.display = told && goBack && !tour ? '' : 'none'; textP.classList.toggle('curio-going', S.topic === 'going');
     rowsWrap.style.display = showRows ? '' : 'none';
     if (showRows) {
       if (!curRows) freshRows();
@@ -2052,7 +2168,7 @@ function onScroll(e) {
   idleFrom = Date.now(); boxesCache = null;
   if (hlRange && !nativeHL) drawMark();
   if (S.think && !S.open) unthink();
-  var now = lastScroll = Date.now(); if (S.open && led()) openY = w.scrollY;
+  var now = lastScroll = Date.now(); if (S.open && led()) openY = w.scrollY; if (FOLLOW && !ptr.out && ptr.y !== null && !ptr.roll) { ptr.roll = true; ptr.rx = ptr.x; ptr.ry = ptr.y; }
   if (compact() && S.open) { if (led()) openY = w.scrollY; else if (Math.abs(w.scrollY - openY) > 120) vanish('quick'); }
   /* on wide screens what is open stays while they scroll, as a person would keep to what they were saying. It goes only once it has been lying over the page for a while */
   else if (S.open && !led() && !helloOn() && !onCard() && now - lastLook > 200) {
@@ -2266,6 +2382,7 @@ function mount() {
     w.addEventListener('load', function () { later('col', function () { autoCol(); boxesCache = null; sync(); }, 400); });
   }
   try { been = JSON.parse(w.sessionStorage.getItem('curioBeen') || '[]'); if (been.indexOf(pageName()) < 0) { been.push(pageName()); w.sessionStorage.setItem('curioBeen', JSON.stringify(been)); } } catch (e) { been = [pageName()]; }
+  if (FOLLOW) { ptr.out = true; ptr.x = VW() / 2; ptr.y = VH() * readLine; ptr.fy = ptr.y; ptr.still = Date.now(); d.documentElement.addEventListener('mouseleave', ptrOut); }
   mounted = true; mountedAt = bornAt = Date.now(); calibrate(); setTimeout(prepSpots, 1500);
   w.addEventListener('pointermove', cirMove, { passive: true, capture: true }); d.addEventListener('scroll', function () { if (cir.path.length) cirClear(); }, true);
   d.addEventListener('pointerup', function (e) { if (e.pointerType === 'mouse' && !compact() && !off() && !root.contains(e.target)) setTimeout(selLook, 20); }, true);
@@ -2311,6 +2428,8 @@ function mount() {
     later('hash', function () { try { w.history.replaceState(null, '', w.location.pathname + w.location.search); } catch (e) {} jump(hm[1], ''); }, 900);
   }
   later('intro', function hello() {
+    /* not in a tab nobody is looking at: it begins when they come to it */
+    if (d.hidden) { d.addEventListener('visibilitychange', function back() { if (d.hidden) return; d.removeEventListener('visibilitychange', back); later('intro', hello, 700); }); return; }
     /* not while the visitor is still scrolling */
     if (Date.now() - idleFrom < 700) { later('intro', hello, 300); return; }
     introSaid = true; introAt = Date.now(); sync();
@@ -2321,7 +2440,7 @@ function mount() {
     if (corner()) showHint(seen ? null : SHORT);
     else if (!seen) type(FULL, 'intro');
     else if (!canOffer(S.ctx) && !(FOLLOW && !compact())) showHint();
-  }, 2600);
+  }, 1500);
   if (FOLLOW) { w.addEventListener('pointermove', ptrMove, { passive: true, capture: true }); w.requestAnimationFrame(walkFrame); setTimeout(blink, 2500); }
   /* what Curio does without being asked, once the visitor has settled at a place it has not spoken at: it thinks (the ball glows), then offers one thing.
      At the tree that is the line about the birds; anywhere else, its question for the place */
@@ -2333,7 +2452,7 @@ function mount() {
     if (S.open || S.phase === 'typing' || drag || jumping || overlayOpen()) { idleFrom = now; onNow.b = null; return; }
     if (sel.on) { idleFrom = now; if (S.think) unthink(); selLabel(); return; }
     if (off() || !introSaid || S.small || S.away || (corner() && !compact()) || d.hidden) { if (S.think) unthink(); return; }
-    if (!HOME && !wayShown && atEnd() && now - lastScroll > 1500 && now - mountedAt > 9000 && now - lastEnd > 4000 && !(onLabel() && nearCurio())) {
+    if (!HOME && !wayShown && atEnd() && now - lastScroll > 1500 && now - mountedAt > 9000 && now - lastEnd > 4000 && (compact() || now - Math.max(ptr.at, labelAt) > 2200) && !(onLabel() && nearCurio())) {
       if (compact()) { var tw = way(); wayShown = true; if (tw) { S.near = { item: { q: tw.say }, key: 'walk', fn: function () { onward(); } }; showHint(tw.say, true); later('hint', function () { S.near = null; set({ hint: false }); }, 7000); } return; }
       onward(true); return;
     }
