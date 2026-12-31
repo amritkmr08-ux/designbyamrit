@@ -368,7 +368,25 @@ video:-webkit-full-screen{object-fit:contain !important;aspect-ratio:auto !impor
 html body .zp > h2{font:500 34px/40px 'Crimson Pro',Georgia,serif !important;letter-spacing:-.01em;margin:128px 0 24px !important;padding-top:26px;position:relative}
 html body .zp > h2::before{content:'';position:absolute;left:0;top:0;width:32px;height:2px;border-radius:1px;background:#191A18}
 @media(min-width:761px){html body .zp > h2{font-size:40px !important;line-height:46px !important;margin:160px 0 28px !important;padding-top:30px}}
-</style><link rel="stylesheet" id="curio-css" href="curio.css?v=3cb1255e">
+</style><style id="ig-css">
+/* the four drawings. Labels are page text, so they stay readable on a phone */
+html body main.zp .ig{display:grid;gap:36px;max-width:none;margin:56px 0 0;align-items:start}
+.ig svg{display:block;max-width:100%;height:auto;overflow:visible}
+html body main.zp .ig p{font:400 15px/22px 'Inter',sans-serif;color:#4A4944;margin:16px 0 0;max-width:none}
+.ig-a{grid-template-columns:1fr 1fr}
+.ig-b{grid-template-columns:390px 40px 1fr !important;align-items:start !important;column-gap:28px !important;row-gap:0 !important}
+.ig-ar{padding-top:27px}
+.ig-8{list-style:none;display:flex;gap:7px;margin:0;padding:14px 0 14px}
+.ig-8 li{width:40px;height:40px;flex:0 1 40px;min-width:0;border:1.5px solid #191A18;border-radius:50%;display:grid;place-items:center;font:420 19px/1 'Crimson Pro',Georgia,serif;color:#191A18}
+.ig-8 li.h{background:#435C48;border-color:#435C48;color:#fff}
+html body main.zp .ig .ig-key{grid-column:3;display:flex;align-items:center;gap:8px;margin:4px 0 0;color:#6B6A65;font-size:14px}.ig-key i{width:11px;height:11px;border-radius:50%;background:#435C48}
+.ig-c{grid-template-columns:196px 40px 136px 40px 1fr !important;gap:22px !important}
+.ig-c .ig-ar{padding-top:96px}
+html body main.zp .ig .ig-q{margin-top:4px;color:#8A887F}
+.ig-loop{margin:2px 0 14px}
+@media(max-width:860px){.ig-a{grid-template-columns:minmax(0,1fr)}.ig-b{grid-template-columns:minmax(0,1fr) !important;row-gap:26px !important}.ig-ar{display:none}.ig-8{padding:0;gap:6px}.ig-8 li{height:auto;aspect-ratio:1;font-size:17px}html body main.zp .ig .ig-key{grid-column:1;margin-top:-14px}.ig-c{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) !important;gap:28px 20px !important}.ig-c>div:not(.ig-ck) svg{height:168px;width:auto;margin:0}.ig-ck{grid-column:1/-1}}
+</style>
+<link rel="stylesheet" id="curio-css" href="curio.css?v=98249e5d">
 <style id="mob-css">/* phones: one top bar on every page, and more room */
 .mbar{display:none}
 @media(max-width:760px){
@@ -421,24 +439,6 @@ html body main.zp .backs>div{padding-top:16px !important}
 html body main.zp .evals>div{padding-top:16px !important;padding-bottom:30px !important}
 html body main.zp .meta{text-wrap:balance}
 }
-</style>
-<style id="ig-css">
-/* the four drawings. Labels are page text, so they stay readable on a phone */
-html body main.zp .ig{display:grid;gap:36px;max-width:none;margin:56px 0 0;align-items:start}
-.ig svg{display:block;max-width:100%;height:auto;overflow:visible}
-html body main.zp .ig p{font:400 15px/22px 'Inter',sans-serif;color:#4A4944;margin:16px 0 0;max-width:none}
-.ig-a{grid-template-columns:1fr 1fr}
-.ig-b{grid-template-columns:390px 40px 1fr !important;align-items:start !important;column-gap:28px !important;row-gap:0 !important}
-.ig-ar{padding-top:27px}
-.ig-8{list-style:none;display:flex;gap:7px;margin:0;padding:14px 0 14px}
-.ig-8 li{width:40px;height:40px;flex:0 1 40px;min-width:0;border:1.5px solid #191A18;border-radius:50%;display:grid;place-items:center;font:420 19px/1 'Crimson Pro',Georgia,serif;color:#191A18}
-.ig-8 li.h{background:#435C48;border-color:#435C48;color:#fff}
-html body main.zp .ig .ig-key{grid-column:3;display:flex;align-items:center;gap:8px;margin:4px 0 0;color:#6B6A65;font-size:14px}.ig-key i{width:11px;height:11px;border-radius:50%;background:#435C48}
-.ig-c{grid-template-columns:196px 40px 136px 40px 1fr !important;gap:22px !important}
-.ig-c .ig-ar{padding-top:96px}
-html body main.zp .ig .ig-q{margin-top:4px;color:#8A887F}
-.ig-loop{margin:2px 0 14px}
-@media(max-width:860px){.ig-a{grid-template-columns:minmax(0,1fr)}.ig-b{grid-template-columns:minmax(0,1fr) !important;row-gap:26px !important}.ig-ar{display:none}.ig-8{padding:0;gap:6px}.ig-8 li{height:auto;aspect-ratio:1;font-size:17px}html body main.zp .ig .ig-key{grid-column:1;margin-top:-14px}.ig-c{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr) !important;gap:28px 20px !important}.ig-c>div:not(.ig-ck) svg{height:168px;width:auto;margin:0}.ig-ck{grid-column:1/-1}}
 </style>
 </head><body>
 <header class="mbar"><a class="mbar-a" href="index.html" aria-label="Amrit Kumar, home"><i aria-hidden="true">a</i>Amrit</a><nav aria-label="Main"><a href="work.html" aria-current="page">Work</a><a href="about.html">About</a><a href="Amrit-Kumar-Resume.pdf" target="_blank" rel="noopener">R&eacute;sum&eacute;</a></nav></header>
@@ -762,5 +762,5 @@ html body nav.menu,html body nav.site-menu,html body header#nav nav,html body na
 /* the walking man in the footer: no extra darkening, a little lighter so his lines sit close to the grey of the tree, and drawn 15% taller */
 html body footer.rf2 > img.rf2-w{filter:none !important;opacity:.85 !important;aspect-ratio:540/923 !important;height:auto !important;object-fit:fill !important}
 </style>
-<script defer id="curio-js" src="curio.js?v=3cb1255e"></script>
+<script defer id="curio-js" src="curio.js?v=98249e5d"></script>
 </body></html>

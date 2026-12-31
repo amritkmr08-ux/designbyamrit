@@ -314,7 +314,7 @@ function stepTo(k, label) { return function () { engaged(); jump(k, '', label); 
 function walkOn() { var n = walkNext(S.ctx || ORDER[0]); if (!n) return; tour = true; n.fn(); }
 function ahead(ctx) {
   if (!ctx) return null;
-  if (HOME) return walkNext(ctx);
+  if (HOME) return walkNext(lastAsked.to && SEC[lastAsked.to] ? lastAsked.to : ctx);
   if (tour) { var tn = walkNext(lastAsked.sec && SEC[lastAsked.sec] && pageName() !== 'work.html' ? lastAsked.sec : ctx); if (tn) return tn; }
   /* the words of an answer can be far down the page. The way on starts from the part the question belongs to, not from there */
   if (lastAsked.sec && SEC[lastAsked.sec]) ctx = lastAsked.sec;
@@ -1271,7 +1271,7 @@ function run(sec, st, prefix) {
   planLen = text && text.length > 60 ? text.length : 0; planText = st.exp ? '' : text || ''; planMore = joined(sec, st) ? 60 : ahead(sec) && !st.go ? 46 : 0;
   set({ prog: prog, pinned: true, think: !reduce });
   lead(st.scrollTo ? null : range, function (there) { arrive(at, there, say); });
-  if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: (HOME && st.scrollTo === 'work') ? 'center' : 'start' }); }
+  if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t && HOME && st.scrollTo !== 'work') glide(function () { return t.getBoundingClientRect(); }, Math.min(130, VH() * 0.14), function () {}); else if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: HOME ? 'center' : 'start' }); lastAsked.to = st.scrollTo; }
 }
 /* OK: a short thought first, then the answer */
 function ok() {
@@ -1487,7 +1487,7 @@ var DYN = {
     var c = d.querySelector('#writing a.blog-card'); if (!c) return { say: 'The essays are listed lower on this page.' };
     var t = c.querySelector('.blog-t'), m = c.querySelector('.blog-meta'), rg = null;
     if (t && S.ctx === 'essays') { rg = d.createRange(); rg.selectNodeContents(t); }
-    return { say: 'The newest one here is \u201c' + tx(t) + '\u201d. ' + tx(m) + '.', range: rg };
+    return { say: 'The newest one here is \u201c' + tx(t) + (/[.?!]$/.test(tx(t)) ? '\u201d ' : '\u201d. ') + tx(m) + '.', range: rg };
   },
   episodes: function () {
     var eps = d.querySelectorAll('#curiocast .cc-ep .cc-tx'), parts = [];
@@ -2077,19 +2077,20 @@ function render() {
   hintEl.style.display = showH ? '' : 'none'; hintEl.textContent = S.hintText;
   hintEl.style.opacity = S.hint ? '1' : '0'; hintEl.style.pointerEvents = S.hint ? 'auto' : 'none';
   var qLab = !cmp && !!S.near && S.hintText === S.near.item.q, hw = 64;
-  hintEl.classList.toggle('curio-hint-q', qLab); hintEl.classList.toggle('curio-hint-wide', qLab && (S.near.key === 'tip' || !!S.near.tell));
+  var fading = !S.hint && !cmp && !!hintFit && hintFit === S.hintText;
+  if (!fading) hintEl.classList.toggle('curio-hint-q', qLab); if (!fading) hintEl.classList.toggle('curio-hint-wide', qLab && (S.near.key === 'tip' || !!S.near.tell));
   if (qLab && showH && hintFit !== S.hintText) { hintEl.style.width = ''; var hrg = d.createRange(), wide = 0; hrg.selectNodeContents(hintEl); lineRects(hrg).forEach(function (r) { wide = Math.max(wide, r.right - r.left); }); if (wide) { hintEl.style.width = Math.ceil(wide / cal.k + 26) + 'px'; hintFit = S.hintText; } }
-  else if (!qLab && hintFit) { hintEl.style.width = ''; hintFit = ''; }
+  else if (!qLab && hintFit && !fading) { hintEl.style.width = ''; hintFit = ''; }
   if (qLab) hw = hintEl.getBoundingClientRect().width;
   btn.setAttribute('aria-label', qLab && S.hint ? 'Curio. ' + S.hintText : 'Curio, Amrit\u2019s agent. Press to ask it about this page.');
-  hintEl.style.maxWidth = qLab && /l$/.test(S.hintPos || '') ? Math.max(104, Math.min(150, (vw - S.x) / cal.k - 34)) + 'px' : '';
-  hintEl.setAttribute('data-pos', S.hintPos && S.hint ? S.hintPos : crn || (!S.beside && S.side === 'right' && S.x + 96 + hw > vw) || (S.side === 'left' && S.x < hw + 8) ? (crn ? 'corner' : 'top') : ((S.side === 'right' || S.beside) ? 'right' : 'left'));
+  if (!fading) hintEl.style.maxWidth = qLab && /l$/.test(S.hintPos || '') ? Math.max(104, Math.min(150, (vw - S.x) / cal.k - 34)) + 'px' : '';
+  if (!fading) hintEl.setAttribute('data-pos', S.hintPos && S.hint ? S.hintPos : crn || (!S.beside && S.side === 'right' && S.x + 96 + hw > vw) || (S.side === 'left' && S.x < hw + 8) ? (crn ? 'corner' : 'top') : ((S.side === 'right' || S.beside) ? 'right' : 'left'));
   /* the card */
   /* what Curio opens by itself arrives slowly; what the visitor opens is there at once */
   if (S.open && card.hidden) { card.classList.toggle('curio-slow', S.nudge || S.auto); openY = w.scrollY; }
   card.hidden = !S.open || S.away;
   if (S.open && !S.away) {
-    whereSub.textContent = (!(ptRows && ptRows.way && !turned && S.topic === 'prompt') && S.ctx && SEC[S.ctx] && SEC[S.ctx].name) ? ' \u00b7 ' + SEC[S.ctx].name : '';
+    whereSub.textContent = (S.topic !== 'intro' && !(ptRows && ptRows.way && !turned && S.topic === 'prompt') && S.ctx && SEC[S.ctx] && SEC[S.ctx].name) ? ' \u00b7 ' + SEC[S.ctx].name : '';
     var hasText = !!S.typed || S.phase === 'typing';
     textP.style.display = hasText ? '' : 'none'; putText(textSpan, S.typed); caret.style.display = S.phase === 'typing' ? '' : 'none';
     noteP.style.display = (ready && S.note) ? '' : 'none'; noteP.textContent = S.note;
