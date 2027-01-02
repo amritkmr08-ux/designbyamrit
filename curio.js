@@ -57,7 +57,7 @@ var STEPS = {
     { row: "Show me his latest essays", ask: 'Should I take you to the latest essays?', say: 'Here are the latest three.', scrollTo: 'essays' }
   ],
   'talks': [
-    { row: "What was his talk?", ask: 'Should I tell you about Amrit\u2019s talk?', say: 'Amrit\u2019s concept for AI-assisted contract redlining was picked for a Lightning Talk at UX India 2023 in Bengaluru. The concept video is on the About page.', mark: 'My concept for AI-assisted contract redlining was picked for a Lightning Talk at UX India 2023 in Bengaluru.' },
+    { spot: '#talk', row: "What was his talk?", ask: 'Should I tell you about Amrit\u2019s talk?', say: 'Amrit\u2019s concept for AI-assisted contract redlining was picked for a Lightning Talk at UX India 2023 in Bengaluru. The concept video is on the About page.', mark: 'My concept for AI-assisted contract redlining was picked for a Lightning Talk at UX India 2023 in Bengaluru.' },
     { row: "What did the talk idea do?", ask: 'Should I tell you what the talk idea did?', say: 'It pointed reviewers to the risky parts of a contract, suggested fixes, and drafted replacement clauses. The initial concept and the talk were Amrit\u2019s; he did not work on the version that later shipped.', from: 'About page' },
     { row: "Show me the concept video", ask: 'Should I take you to the concept video?', say: 'Opening the About page at the video.', link: 'Watch the concept video', go: 'about.html#talk' },
     { row: "What is Curiocast?", ask: 'Should I tell you about Curiocast?', say: 'Curiocast is a short podcast on design and AI that Amrit makes, in English and Hinglish. Each episode is one idea, 4 to 10 minutes.', mark: 'I also make Curiocast, a short podcast on design and AI, in English and Hinglish.' },
@@ -90,12 +90,12 @@ var STEPS = {
 var MORE = {
   'top': [
     { q: 'How did Amrit get into product design?', say: 'Amrit came to product through graphic design, fashion, and a denim label he co-founded.', from: 'About page' },
-    { q: 'How does Amrit work?', say: 'He sits with the people doing the work and writes down what he thinks is true before he draws anything. Then he builds a working prototype in HTML, so people react to the real thing instead of a picture of it.', from: 'About page' },
+    { q: 'How does Amrit work?', proof: true, spot: '#process', say: 'He sits with the people doing the work and writes down what he thinks is true before he draws anything. Then he builds a working prototype in HTML, so people react to the real thing instead of a picture of it.', from: 'About page' },
     { q: 'Where is Amrit based?', say: 'Noida, India.', from: 'About page' }
   ],
   'work': [
     { q: 'What is Sirion?', say: 'Sirion is a contract platform that manages 7M+ contracts worth nearly $800B for companies like IBM and Vodafone, in 70+ countries.', from: 'Work page' },
-    { q: 'Which projects can I read about?', say: 'Search, Auto Extraction and Reach from Sirion, then Sensitivity, Lineage and Curiofinds.', from: 'Work page' },
+    { q: 'Which projects can I read about?', list: true, say: 'Search, Auto Extraction and Reach from Sirion, then Sensitivity, Lineage and Curiofinds.', from: 'Work page' },
     { q: 'Has his work won anything?', say: 'Yes. Best AI-Driven Design Concept, at Sirion, 2024.', from: 'Work page' }
   ],
   'writing': [
@@ -204,12 +204,42 @@ function walkFrame(ts) {
 var aiming = false, bornAt = 0;
 /* how tall the card will be with the answer about to be given: laid out once, out of sight, and measured */
 var planText = '', tallAt = {};
-function putText(host, t) { var l = String(t || '').split('\n\n'); host.textContent = l[0]; for (var i = 1; i < l.length; i++) { if (!l[i]) continue; host.appendChild(el('i', 'curio-gap')); host.appendChild(d.createTextNode(l[i])); } }
+var NAMES = [['working prototype', 'auto-extraction.html#review-loop'], ['review loop', 'auto-extraction.html#review-loop'], ['About page', 'about.html'], ['Work page', 'work.html'], ['Auto Extraction page', 'auto-extraction.html'], ['Auto Extraction', 'auto-extraction.html'], ['AI contract review', 'auto-extraction.html'],
+  ['full paper', 'sensitivity-paper.html'], ['story', 'sensitivity-scroll.html'], ['Sensitivity', 'sensitivity-scroll.html'], ['Zhero Denim', 'zhero.html'], ['Curiofinds', 'curiofinds-story.html'], ['Search', 'search.html'], ['Reach', 'work.html#wl-3']];
+/* the links in an answer: [from, to, page]. Each page once, never the page the visitor is on, never one the line under the answer already links */
+function namesIn(t, it) {
+  var out = [], here = pageName(), skip = HOME && it && it.from && SRC_PAGE[it.from];
+  if (/^(Opening|Playing)\b/.test(t)) return out;
+  NAMES.forEach(function (n) {
+    var i = t.indexOf(n[0]), e = i + n[0].length, before = t.slice(Math.max(0, i - 12), i); if (i < 0) return;
+    /* "builds a working prototype": the proof is the running one on the Auto Extraction page */
+    if (/#review-loop$/.test(n[1]) && (!(it && it.proof) || t.charAt(e) === 's')) return;
+    if (n[1] === here || (n[1] === skip && !(it && it.list)) || (/^sensitivity/.test(here) && n[0] === 'Sensitivity')) return;
+    if (n[0] === 'story' && !/\bwith a $/.test(before)) return;
+    /* "on Curiofinds" is the product, and Search and Reach are also everyday words */
+    if (n[0] === 'Curiofinds' && /\b(on|Medium and) $/i.test(before)) return; if ((n[0] === 'Search' || n[0] === 'Reach') && !(it && it.list) && !(n[0] === 'Search' && /\bIn $/.test(before))) return;
+    if (out.some(function (o) { return o[2] === n[1] || (i < o[1] && e > o[0]); })) return;
+    out.push([i, e, n[1]]);
+  });
+  return out.sort(function (x, y) { return x[0] - y[0]; });
+}
+/* an answer on the card, with its links. Drawn again only when the words change, so a click is never lost */
+function putAnswer(host, t, it) {
+  var k = (it ? 1 : 0) + t; if (host.curioKey === k) return; putText(host, t); host.curioKey = k; if (!it) return;
+  var ls = namesIn(t, it), at = 0;
+  Array.prototype.slice.call(host.childNodes).forEach(function (n) {
+    if (n.nodeType !== 3) { at += 2; return; }
+    var v = n.nodeValue, s0 = at, pos = 0, f = null; at += v.length;
+    ls.forEach(function (l) { if (l[0] < s0 || l[1] > s0 + v.length) return; f = f || d.createDocumentFragment(); f.appendChild(d.createTextNode(v.slice(pos, l[0] - s0))); var a = el('a', null, v.slice(l[0] - s0, l[1] - s0)); a.href = './' + l[2] + (l[2] === 'about.html' && it.spot || l[2] === 'auto-extraction.html' && it.proof && '#review-loop' || ''); f.appendChild(a); pos = l[1] - s0; });
+    if (f) { f.appendChild(d.createTextNode(v.slice(pos))); host.replaceChild(f, n); }
+  });
+}
+function putText(host, t) { host.curioKey = null; var l = String(t || '').split('\n\n'); host.textContent = l[0]; for (var i = 1; i < l.length; i++) { if (!l[i]) continue; host.appendChild(el('i', 'curio-gap')); host.appendChild(d.createTextNode(l[i])); } }
 function tallNow(cw) {
   var dq = ahead(S.ctx), key = cw + '|' + planText + '|' + (dq ? dq.q : ''); if (tallAt[key]) return tallAt[key];
   var m = card.cloneNode(true), q = function (c) { return m.querySelector(c); }, h; m.hidden = false; m.removeAttribute('id');
   m.style.cssText = 'left:0;top:0;visibility:hidden;pointer-events:none;animation:none;width:' + (cw / cal.k) + 'px'; m.classList.toggle('curio-narrow', cw < 290); m.classList.toggle('curio-tight', cw <= 256);
-  q('.curio-text').style.display = ''; putText(q('.curio-text>span'), planText); q('.curio-text').classList.remove('curio-going');
+  q('.curio-text').style.display = ''; putAnswer(q('.curio-text>span'), planText, planIt); q('.curio-text').classList.remove('curio-going');
   ['.curio-caret', '.curio-sr', '.curio-note', '.curio-exp', '.curio-sum', '.curio-ask', '.curio-ok', '.curio-back', '.curio-rowswrap'].forEach(function (c) { if (q(c)) q(c).style.display = 'none'; });
   Array.prototype.forEach.call(m.querySelectorAll('.curio-no'), function (e) { e.style.display = e.classList.contains('curio-more') ? '' : 'none'; });
   q('.curio-offer').style.display = ''; q('.curio-offer').classList.add('curio-told'); q('.curio-more').textContent = 'Want to know more?';
@@ -501,6 +531,15 @@ var moreBtn = el('button', 'curio-no curio-more', 'Something else'); moreBtn.typ
 var backBtn = el('button', 'curio-no curio-back', 'Take me back'); backBtn.type = 'button';
 offer.appendChild(okBtn); offer.appendChild(noBtn); offer.appendChild(backBtn); offer.appendChild(moreBtn); panel.appendChild(offer);
 var deepRow = el('button', 'curio-row curio-deep'); deepRow.type = 'button'; var deepTx = el('span'), deepAr = el('span', null, '\u2192'); deepAr.setAttribute('aria-hidden', 'true'); deepRow.appendChild(deepTx); deepRow.appendChild(deepAr); panel.insertBefore(deepRow, offer);
+/* the thing being said now, and the one about to be said */
+var curIt = null, nextIt = null, planIt = null;
+var SRC_PAGE = { 'About page': 'about.html', 'Work page': 'work.html', 'Curiofinds page': 'curiofinds-story.html', 'Zhero page': 'zhero.html', 'Sensitivity page': 'sensitivity-scroll.html', 'Search case study': 'search.html' };
+var noteKey = null;
+function putNote(note) {
+  var m = /^From the (.+ (?:page|case study))\.$/.exec(note || ''), to = m && SRC_PAGE[m[1]], k = note + '|' + (curIt && curIt.spot || ''); if (k === noteKey) return; noteKey = k;
+  if (!to || w.location.pathname.slice(-to.length) === to) { noteP.textContent = note; return; }
+  noteP.textContent = 'From the '; var a = el('a', null, m[1]); a.href = './' + to + (curIt && curIt.spot || ''); noteP.appendChild(a); noteP.appendChild(d.createTextNode('.'));
+}
 deepRow.addEventListener('click', function () { var dq = ahead(S.ctx); if (dq) dq.fn(); });
 var rowsWrap = el('div', 'curio-rowswrap'); var rowsEl = el('div', 'curio-rows'); rowsWrap.appendChild(rowsEl);
 var foot = el('div', 'curio-foot'); var browseBtn = el('button', 'curio-no curio-browse', 'Just browse'); browseBtn.type = 'button';
@@ -1135,6 +1174,7 @@ function showHint(text, stay) {
 var follow = null, passed = '';
 function joined(sec, st) { var n = nextStep(sec); return n && (n.ask === 'Should I go on?' || (n.joins && !st.joins)) ? n : null; }
 function type(text, topic, note) {
+  curIt = nextIt; nextIt = null;
   var fo = follow; follow = null;
   clearInterval(T.typing); clearTimeout(T.askT); clearTimeout(T.fade); stopSmoke();
   var auto = topic === 'intro' || topic === 'tip';
@@ -1262,13 +1302,13 @@ function run(sec, st, prefix) {
     if (as.length >= 2) { text = 'Email ' + as[0].textContent.trim() + ', or call ' + as[1].textContent.trim() + '.'; range = d.createRange(); range.setStartBefore(as[0]); range.setEndAfter(as[1]); }
   }
   var note = st.from ? 'From the ' + st.from + '.' : '';
-  function say() { follow = joined(sec, st); type((prefix || '') + text, st.exp ? 'exp' : 'answer', note); act(st, false); }
+  function say() { follow = joined(sec, st); nextIt = st; type((prefix || '') + text, st.exp ? 'exp' : 'answer', note); act(st, false); }
   clearTimeout(T.say);
   act(st, true);
   var at = range && !HOME ? secOf(range) || sec : sec; offered[at] = true;
   if (range) setMark(range, at, more); else clearMark();
   hold = false;
-  planLen = text && text.length > 60 ? text.length : 0; planText = st.exp ? '' : text || ''; planMore = joined(sec, st) ? 60 : ahead(sec) && !st.go ? 46 : 0;
+  planLen = text && text.length > 60 ? text.length : 0; planText = st.exp ? '' : text || ''; planIt = st; planMore = joined(sec, st) ? 60 : ahead(sec) && !st.go ? 46 : 0;
   set({ prog: prog, pinned: true, think: !reduce });
   lead(st.scrollTo ? null : range, function (there) { arrive(at, there, say); });
   if (st.scrollTo && SEC[st.scrollTo]) { ledUntil = Date.now() + 3500; offered[st.scrollTo] = true; var t = secEl(st.scrollTo); if (t && HOME && st.scrollTo !== 'work') glide(function () { return t.getBoundingClientRect(); }, Math.min(130, VH() * 0.14), function () {}); else if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: HOME ? 'center' : 'start' }); lastAsked.to = st.scrollTo; }
@@ -1597,7 +1637,7 @@ var DEEP = {
     { more: [{ mark: "What stayed: hierarchy, typography, rhythm, respect for constraints", show: "#ct0", q: "What did graphic design leave him with?", say: "Hierarchy, typography, rhythm and respect for constraints.\n\nTwo more things stayed from NIFT and Lee Cooper. Layout decides what people see first and what waits. And a beautiful idea still has to survive production, and the hands that make it." },
         { show: "#ct2", mark: "decision systems, provenance, actions you can undo", q: "What does he look for in AI design?", say: "He wants people to see where an answer came from, undo an action, and check before the next step.\n\nTwo of his projects show it. In Auto Extraction, one click opens the sentence a value came from. In Search, the AI asks first when a wrong guess could change the answer a lot." }],
       row: "What did he do at Airtel?", at: "A career made", show: "#ct1", ask: "Should I tell you about the Airtel years?", say: "He redesigned help and support in the Airtel Thanks app. More than 3 million people a day used it.\n\nOne issue alone was driving over four million calls. So instead of a menu, he designed help around what people were most likely calling about. Calls went down 9% and daily engagement went up 15%.", mark: "one unclear choice becomes millions of moments of friction" },
-    { more: [{ mark: "A working prototype in HTML, built with AI tools", q: "What does he build prototypes with?", say: "HTML, with AI tools. People react to the real thing instead of a picture of it.\n\nYou can try one. On the Auto Extraction page there is a working review screen: click Accept and it hands over to you." }],
+    { more: [{ mark: "A working prototype in HTML, built with AI tools", q: "What does he build prototypes with?", proof: true, say: "HTML, with AI tools. People react to the real thing instead of a picture of it.\n\nYou can try one. On the Auto Extraction page there is a working review screen: click Accept and it hands over to you." }],
       row: "How does he work?", at: "Hypothesis", ask: "Should I give you an example of how he works?", say: "In four steps: write down what he thinks is true, build it, let people try it, change it.\n\nIn his Sensitivity project he expected people to want a question from the AI when a payment date was missing. Seven people tried it, and nobody wanted to be asked. They didn\u2019t know the date. Finance did. So the design changed.", mark: "What they do counts for more than what they say." },
     { row: "What was his UX India idea?", at: "This idea was picked", ask: "Should I tell you about his UX India idea?", say: "An AI that helps people review a contract. It pointed to the risky parts, suggested fixes and drafted replacement clauses.\n\nIt was picked for a Lightning Talk at UX India 2023 in Bengaluru. The first concept and the talk were his. A version shipped in Sirion later, and he is clear that he didn\u2019t work on that one.", mark: "I didn\u2019t work on the version that later shipped" },
     { more: [{ mark: "Bachelor of Design", q: "Did he study design?", say: "Yes. A Bachelor of Design from NIFT Chennai.\n\nHe also did Design Thinking from Stanford, online. The latest is a strategy and leadership programme at XLRI, from 2025 to 2026, while working at Sirion." },
@@ -1713,7 +1753,7 @@ var DEEP = {
         { q: "Why is checking still hard with AI?", say: "The AI finds the values in seconds. But a reviewer can\u2019t sign off on a value until she has seen the exact words.\n\nTake a termination date. Is it the end date, or the notice date? Does another clause change it? She has to read the clause to know.", mark: "a reviewer can\u2019t sign off on a value just because the AI found it" },
         { q: "What changed for the reviewer?", say: "Before, she searched the contract for every value, read around it, and came back to accept or fix it.\n\nNow one click takes her to the sentence. She decides, and the next value opens on its own. With 128 fields in a contract, that search used to happen again and again.", mark: "Now one click takes her to the sentence" },
         { q: "What happens when the AI is wrong?", say: "She can mark the right text in one step.\n\nSometimes the value is right but the link to the passage fails. Then the extracted text still shows, so she is never stuck. That backup came out of a disagreement between Amrit and the PM.", mark: "She can re-tag the right text in one step" },
-        { q: "How did he use AI on this project?", say: "In 2024 he tested this project with a Figma prototype.\n\nToday he builds working prototypes in HTML with AI tools. The review loop on this page is one of them. You can click Accept in it yourself.", mark: "In 2024 I tested this with a Figma prototype." }],
+        { q: "How did he use AI on this project?", proof: true, say: "In 2024 he tested this project with a Figma prototype.\n\nToday he builds working prototypes in HTML with AI tools. The review loop on this page is one of them. You can click Accept in it yourself.", mark: "In 2024 I tested this with a Figma prototype." }],
       row: "What is Auto Extraction?", at: "An AI can extract", mark: "One click on an AI value opens the sentence it came from.", ask: "Should I explain the Auto Extraction project?", say: "AI pulls 128 fields out of a contract, like dates, parties and notice periods. A reviewer still has to check every one.\n\nThe old screen showed the answer and left her to search the contract for the proof. Amrit redesigned that check. Now one click opens the sentence a value came from." },
     { more: [{ q: "How did they know the old screen was a problem?", say: "Customers complained, and people inside Sirion said the same thing: the screen wasn\u2019t helping enough with the actual review.\n\nThe business also wanted more people to use it and less manual work. But making the AI faster would not fix that if checking stayed hard.", mark: "Customer complaints and feedback from internal users pointed to the same issue." },
         { q: "What question did he start with?", say: "How can we make it easier to check what the AI has found?\n\nMaking the AI faster wouldn\u2019t solve everything. It already took seconds. The reviewer still had to look for the proof herself, value by value.", mark: "How can we make it easier to check what the AI has found?" }],
@@ -1956,8 +1996,8 @@ function askMore(ctx, m) {
   var at = range && !HOME ? secOf(range) || m.sec || ctx : ctx;
   /* Curio is pointing at the words, so it does not also need to say where they are */
   var note = (range && !HOME) || !it.from ? '' : (HOME || /page$|study$/.test(it.from) ? 'From ' + (/^the /.test(it.from) ? '' : 'the ') + it.from + '.' : 'From \u201c' + it.from + '\u201d.');
-  planLen = text.length > 60 ? text.length : 0; planText = text; planMore = ahead(at) ? 46 : 0;
-  function say() { type(text, 'answer', note); }
+  planLen = text.length > 60 ? text.length : 0; planText = text; planIt = it; planMore = ahead(at) ? 46 : 0;
+  function say() { nextIt = it; type(text, 'answer', note); }
   clearTimeout(T.say); hold = false; if (ctx) offered[ctx] = true; if (at) offered[at] = true;
   going(it.q);
   later('okT', function () {
@@ -2092,8 +2132,8 @@ function render() {
   if (S.open && !S.away) {
     whereSub.textContent = (S.topic !== 'intro' && !(ptRows && ptRows.way && !turned && S.topic === 'prompt') && S.ctx && SEC[S.ctx] && SEC[S.ctx].name) ? ' \u00b7 ' + SEC[S.ctx].name : '';
     var hasText = !!S.typed || S.phase === 'typing';
-    textP.style.display = hasText ? '' : 'none'; putText(textSpan, S.typed); caret.style.display = S.phase === 'typing' ? '' : 'none';
-    noteP.style.display = (ready && S.note) ? '' : 'none'; noteP.textContent = S.note;
+    textP.style.display = hasText ? '' : 'none'; putAnswer(textSpan, S.typed || '', S.topic === 'answer' ? curIt : null); var lk = !!textSpan.querySelector('a'); if (lk) textSpan.removeAttribute('aria-hidden'); else textSpan.setAttribute('aria-hidden', 'true'); srSpan.hidden = lk && S.phase === 'ready'; caret.style.display = S.phase === 'typing' ? '' : 'none';
+    noteP.style.display = (ready && S.note) ? '' : 'none'; putNote(S.note);
     if (S.phase !== 'typing') { var srT = (S.typed || '') + (S.note ? ' ' + S.note : '') + (S.ask ? ' ' + S.ask : ''); if (srSpan.textContent !== srT) srSpan.textContent = srT; }
     expEl.style.display = (S.topic === 'exp' && ready) ? '' : 'none'; sumEl.style.display = (S.topic === 'sum' && ready) ? '' : 'none';
     var showOffer = ready && !!S.ask, told = ready && !S.ask && !S.auto && (S.topic === 'answer' || S.topic === 'exp' || S.topic === 'sum'), showRows = ready && !S.ask && !S.auto && !told && S.topic !== 'going', leavingNow = /^(Opening|Playing)\b/.test(S.typed);
@@ -2119,7 +2159,7 @@ function render() {
     if (!HOME) scrollEl.style.maxHeight = (Math.max(230, Math.min(430, vh - 230)) / cal.k) + 'px';
     var ch = card.getBoundingClientRect().height || 120, plan = ch;
     if (S.phase === 'typing') {
-      putText(textSpan, S.full); plan = card.getBoundingClientRect().height || ch; putText(textSpan, S.typed);
+      putAnswer(textSpan, S.full, S.topic === 'answer' ? curIt : null); plan = card.getBoundingClientRect().height || ch; putAnswer(textSpan, S.typed || '', S.topic === 'answer' ? curIt : null);
       if (!S.auto) plan += 46 + planMore;
     }
     /* places to try, best first. Each is [x, edge, kind]: kind 0 = the card's top sits at edge, kind 1 = its bottom does */
@@ -2333,7 +2373,7 @@ function askPart(b, y, wait, all) {
     if (f.how === 'own') { give(f.it); return; }
     if (f.sec && f.sec !== S.ctx) syncNow(f.sec);
     if (f.how === 'part') {
-      var rg = d.createRange(); rg.selectNodeContents(b); ptRows = null; lastAsked = { sec: f.sec, i: -1, tab: null }; if (f.sec) offered[f.sec] = true; going('What does this part say?'); planLen = f.say.length > 60 ? f.say.length : 0; planText = f.say; planMore = ahead(f.sec) ? 46 : 0;
+      var rg = d.createRange(); rg.selectNodeContents(b); ptRows = null; lastAsked = { sec: f.sec, i: -1, tab: null }; if (f.sec) offered[f.sec] = true; going('What does this part say?'); planLen = f.say.length > 60 ? f.say.length : 0; planText = f.say; planIt = null; planMore = ahead(f.sec) ? 46 : 0;
       later('okT', function () { setMark(rg, f.sec, null, true); lead(rg, function (there) { arrive(f.sec, there, function () { type(f.say, 'answer'); }); }); }, reduce ? 0 : human(480)); return;
     }
     /* honest: nothing about exactly this part, only about what is near it */
@@ -2481,7 +2521,7 @@ function mount() {
   render();
 }
 /* for the test scripts only: nothing on the site sets this */
-if (w.__curioTest === true) w.__curioTest = { S: S, way: way, ahead: ahead, onward: onward, atEnd: atEnd, ptr: ptr, fol: fol, on: onNow, own: ownSpot, near1: nearSpot, SEC: SEC, ORDER: ORDER, STEPS: STEPS, MORE: MORE, far: farSpot, least: leastY, spots: function () { return spots; }, near: nearAsk, find: ptFind, cir: cir, cfind: cirFind, items: ptItems, sel: sel, sum: sumFor, tip: function () { return [tipSaid, tipEnd]; }, cards: function () { return cards().map(function (c) { return c.head + ': ' + c.rows.map(function (r) { return r.label; }).join(' / '); }); }, plan: function () { return [planLen, planMore, tallOf(244)]; }, AUTO: AUTO, col: colRect, mark: function (k, st) { return markFor(k, st); }, boxes: function () { boxesCache = null; return boxes(); } };
+if (w.__curioTest === true) w.__curioTest = { names: namesIn, S: S, way: way, ahead: ahead, onward: onward, atEnd: atEnd, ptr: ptr, fol: fol, on: onNow, own: ownSpot, near1: nearSpot, SEC: SEC, ORDER: ORDER, STEPS: STEPS, MORE: MORE, far: farSpot, least: leastY, spots: function () { return spots; }, near: nearAsk, find: ptFind, cir: cir, cfind: cirFind, items: ptItems, sel: sel, sum: sumFor, tip: function () { return [tipSaid, tipEnd]; }, cards: function () { return cards().map(function (c) { return c.head + ': ' + c.rows.map(function (r) { return r.label; }).join(' / '); }); }, plan: function () { return [planLen, planMore, tallOf(244)]; }, AUTO: AUTO, col: colRect, mark: function (k, st) { return markFor(k, st); }, boxes: function () { boxesCache = null; return boxes(); } };
 if (HOME) { if (d.readyState === 'loading') d.addEventListener('DOMContentLoaded', mount); else mount(); }
 else {
   /* other pages are read once they have finished loading (or after 4 seconds, whichever comes first), so nothing is missed */
