@@ -2059,7 +2059,7 @@ var rowsKey = '';
 function render() {
   if (!mounted) return;
   var vw = VW(), vh = VH(), ready = S.phase === 'ready', crn = corner();
-  var cmp = compact(), size = cmp ? 50 : ((S.small || crn) ? 64 : 88);
+  var cmp = compact(), size = cmp ? 50 : ((S.small || crn) ? 64 : 80);
   root.classList.toggle('curio-compact', cmp); root.style.setProperty('--lift', S.lift + 'px');
   /* Curio. On phones and tablets the stylesheet pins it to the corner, so it stays put while the browser's bars come and go */
   btn.style.left = cmp ? '' : px(S.x, 'x'); btn.style.top = cmp ? '' : px(S.y, 'y');
